@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FearlessForge — вселенная 3D-печати</title>
+  <meta name="description" content="FearlessForge: готовые напечатанные 3D-модели на заказ. Каталог с номерами моделей, 3D-превью, избранное и заказ через WhatsApp.">
+  <meta name="theme-color" content="#07070a">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="src/tailwind-config.js?v=20261220o"></script>
+  <link rel="stylesheet" href="src/site.css?v=20261220o">
+  <link rel="stylesheet" href="src/effects.css?v=20261220o">
+</head>
+<body class="flex min-h-screen flex-col bg-base font-sans text-ink antialiased">
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="sticky top-0 z-40 border-b border-line bg-night/75 backdrop-blur-xl" data-fx-zone="header">
+    <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
+      <a href="index.html" class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl" aria-current="page">
+        <img data-header-logo src="assets/logo.jpg" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-glow-forge">
+        <span class="text-base font-extrabold tracking-tight sm:text-lg"><span data-brand-part1 style="color:#ffffff">Fearless</span><span data-brand-part2 style="color:#ff6a00">Forge</span></span>
+      </a>
+      <nav class="mx-auto hidden items-center gap-1 lg:flex" aria-label="Основная" data-header-menu>
+        <a class="inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold text-mute transition hover:bg-white/5 hover:text-ink aria-[current=page]:bg-white/5 aria-[current=page]:text-ink" href="catalog.html" data-menu-item>Каталог</a>
+      </nav>
+      <div class="ml-auto flex items-center gap-1.5 sm:gap-2 lg:ml-0">
+        <a data-header-action="favorites" class="relative inline-flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-panel text-mute transition hover:border-accent/50 hover:text-accent-soft" href="catalog.html?f=fav" aria-label="Избранное">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span data-fav-count class="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs font-bold text-white" hidden>0</span>
+        </a>
+        <a data-header-action="cart" class="inline-flex h-11 items-center gap-2 rounded-xl bg-ink px-3 text-sm font-bold text-night transition hover:bg-accent-soft aria-[current=page]:bg-accent-soft sm:px-4" href="cart.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="sr-only sm:not-sr-only">Корзина</span>
+          <span data-cart-count class="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-forge px-1.5 text-xs font-extrabold text-night" hidden>0</span>
+        </a>
+        <a data-header-action="whatsapp" class="hidden h-11 items-center gap-2 rounded-xl border border-success/40 bg-success/10 px-3 text-sm font-bold text-success transition hover:bg-success/20 sm:inline-flex" href="https://wa.me/972503318586" target="_blank" rel="noopener" data-whatsapp-direct>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.5 9.5c.4 1.9 1.6 3.4 3.5 4.3l1.2-1.2 2 1-.5 1.7c-3.6 0-6.9-3.2-7.2-6.8l1.7-.5 1 2Z"/></svg>
+          <span class="hidden md:inline">WhatsApp</span>
+          <span class="sr-only md:hidden">WhatsApp</span>
+        </a>
+        <details class="relative lg:hidden" data-menu>          <summary class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border border-line bg-panel text-ink transition hover:border-accent/50">
+            <span class="sr-only">Меню</span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </summary>
+          <nav class="absolute right-0 z-50 mt-2 w-64 rounded-2xl border border-line bg-panel/95 p-2 shadow-card backdrop-blur-xl" aria-label="Мобильная" data-header-menu-mobile>
+            <a class="flex min-h-11 items-center rounded-xl px-3 font-semibold transition hover:bg-white/5 aria-[current=page]:text-accent-soft" href="catalog.html" data-menu-item>Каталог</a>
+            <a class="flex min-h-11 items-center gap-2 rounded-xl px-3 font-semibold text-success transition hover:bg-white/5" href="https://wa.me/972503318586" target="_blank" rel="noopener" data-whatsapp-direct>WhatsApp: новинки и вопросы</a>
+          </nav>
+        </details>      </div>
+    </div>
+  </header>
+  <main id="main" class="flex-1">
+    <section class="hero" aria-labelledby="hero-title" data-fx-zone="hero">
+      <div id="hero-bg" class="hero__bg" aria-hidden="true" hidden></div>
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div id="hero-inner" class="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-2 lg:gap-14 lg:pb-20 lg:pt-16">
+        <div id="hero-copy" class="hero-copy min-w-0" data-align="left" data-valign="center">
+          <p id="hero-badge" class="hero-badge inline-flex items-center gap-2.5 rounded-full border border-line bg-panel/70 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-mute backdrop-blur">
+            <span id="hero-badge-dot" class="status-dot" aria-hidden="true"></span>
+            <span id="hero-count">Каталог 3D-моделей</span>
+          </p>
+          <h1 id="hero-title" class="hero-copy__title mt-6 font-extrabold leading-[0.95] tracking-[-0.045em]">
+            Вселенная<br><span class="text-gradient">3D-печати</span>
+          </h1>
+          <p id="hero-subtitle" class="hero-copy__subtitle hero-copy__block mt-5 max-w-md text-mute">Готовые 3D-модели для заказа</p>
+          <form id="hero-search-form" data-fx-zone="search" class="hero-copy__block mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-line bg-panel/90 p-2 shadow-card backdrop-blur transition focus-within:border-accent/60" action="catalog.html" method="get" role="search" data-catalog-search>
+            <label for="hero-q" class="sr-only">Поиск по названию или номеру модели</label>
+            <svg class="ml-2 shrink-0 text-mute" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="hero-q" name="q" type="search" placeholder="Найти модель или номер" autocomplete="off" enterkeyhint="search" class="min-h-11 min-w-0 flex-1 bg-transparent px-1 text-base text-ink focus:outline-none">
+            <button id="hero-search-btn" type="submit" class="hero-search-btn inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent-soft text-white shadow-glow transition hover:brightness-110 active:scale-95" aria-label="Найти">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+          <ul id="hero-tags" class="hero-copy__row mt-5 flex flex-wrap gap-2" aria-label="Быстрые фильтры">
+            <li><a class="inline-flex min-h-11 items-center rounded-full border border-line bg-panel/80 px-4 text-sm font-semibold text-mute transition hover:border-accent/50 hover:text-accent-soft" href="catalog.html?f=new">Новинки</a></li>
+            <li><a class="inline-flex min-h-11 items-center rounded-full border border-line bg-panel/80 px-4 text-sm font-semibold text-mute transition hover:border-accent/50 hover:text-accent-soft" href="catalog.html?f=cat%3Afigures">Фигуры</a></li>
+            <li><a class="inline-flex min-h-11 items-center rounded-full border border-line bg-panel/80 px-4 text-sm font-semibold text-mute transition hover:border-accent/50 hover:text-accent-soft" href="catalog.html?f=cat%3Adecor">Декор</a></li>
+          </ul>
+        </div>
+        <div id="hero-slider" class="hero-slider min-w-0">
+          <div class="hero-slider__frame">
+            <div class="hero-slider__media">
+              <model-viewer src="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@main/2.0/Fox/glTF-Binary/Fox.glb" alt="Трёхмерное превью лиса: модель можно вращать" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1"></model-viewer>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="catalog" class="border-t border-line" aria-labelledby="catalog-title">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="catalog-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Каталог моделей</h2>
+          <div class="flex items-center gap-2">
+            <label for="catalog-sort" class="sr-only">Сортировка</label>
+            <select id="catalog-sort" class="select min-h-11 cursor-pointer rounded-xl border border-line bg-panel py-2 pl-4 pr-10 text-sm font-semibold text-ink transition hover:border-white/20">
+              <option value="new">Сначала новые</option>
+              <option value="cheap">Сначала дешевле</option>
+              <option value="expensive">Сначала дороже</option>
+            </select>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <form class="relative w-full sm:max-w-sm" role="search" action="catalog.html" method="get">
+            <label for="catalog-q" class="sr-only">Поиск по названию или номеру модели</label>
+            <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="catalog-q" name="q" type="search" placeholder="Название или номер модели" autocomplete="off" class="min-h-11 w-full rounded-xl border border-line bg-panel py-2 pl-11 pr-4 text-sm text-ink transition hover:border-white/20 focus:border-accent/60">
+          </form>
+          <p id="catalog-count" class="text-sm text-mute" role="status">Загружаем каталог…</p>
+        </div>
+        <div id="filters" data-fx-zone="filters" class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Фильтры"></div>
+        <div id="catalog-grid" data-fx-zone="cards" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-heading="3"></div>
+      </div>
+    </section>
+
+    <section id="collections" data-fx-zone="collections" class="border-t border-line" aria-labelledby="collections-title">
+      <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="collections-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Коллекции</h2>
+          <p id="collections-subtitle" class="text-sm text-mute">Модели, собранные по коллекциям</p>
+        </div>
+        <ul id="collections-grid" class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <li class="text-mute">Загружаем коллекции…</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="order" class="px-4 pb-16 sm:px-6" aria-labelledby="order-title">
+      <div class="relative mx-auto flex max-w-7xl flex-col gap-6 overflow-hidden rounded-3xl border border-accent/30 bg-gradient-to-br from-accent/20 via-panel to-panel px-6 py-10 sm:px-10 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-xl">
+          <h2 id="order-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Заказ в WhatsApp</h2>
+          <p class="mt-3 text-mute">Соберите корзину и отправьте заявку в WhatsApp одной кнопкой — номера моделей и сумма подставятся сами. Регистрация не нужна, оплаты на сайте нет.</p>
+        </div>
+        <a class="inline-flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-accent to-accent-soft px-6 font-bold text-white shadow-glow transition hover:brightness-110 active:scale-95" href="#catalog">Выбрать модель</a>
+      </div>
+    </section>
+  </main>
+  <footer class="border-t border-line bg-night" data-fx-zone="footer">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6">
+      <div>
+        <p class="text-xl font-extrabold tracking-tight">Fearless<span class="text-forge">Forge</span></p>
+        <p class="mt-2 max-w-sm text-sm text-mute">Мастерская объёмной печати. Вещи делаем по одной, после подтверждения срока.</p>
+      </div>
+      <nav class="flex flex-wrap items-start gap-x-2 sm:justify-end" aria-label="Внизу страницы">
+        <a class="inline-flex min-h-11 items-center px-2 text-sm text-mute transition hover:text-ink" href="catalog.html">Каталог</a>
+        <a class="inline-flex min-h-11 items-center px-2 text-sm text-mute transition hover:text-ink" href="cart.html">Корзина</a>
+        <a class="inline-flex min-h-11 items-center px-2 text-sm text-success transition hover:text-ink" href="https://wa.me/972503318586" target="_blank" rel="noopener" data-whatsapp-direct>WhatsApp</a>
+        <a class="inline-flex min-h-11 items-center px-2 text-sm text-mute transition hover:text-ink" href="https://wa.me/972503318586" target="_blank" rel="noopener" data-whatsapp-group>Наша группа WhatsApp</a>
+      </nav>
+    </div>
+    <p class="mx-auto max-w-7xl px-4 pb-8 text-xs text-mute sm:px-6">2026. Превью в демо-каталоге — примеры glTF Khronos Group. Мы продаём готовые напечатанные модели, а не файлы для печати.</p>
+  </footer>
+  <noscript><p class="mx-auto max-w-7xl px-4 py-6">Каталог и корзина включаются скриптом. Без JavaScript останутся только текст и разделы этой страницы.</p></noscript>
+  <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+  <script src="src/store.js?v=20261220o"></script>
+  <script src="src/effects-catalog.js?v=20261220o"></script>
+  <script src="src/hero-atmosphere.js?v=20261220o"></script>
+  <script src="src/settings.js?v=20261220o"></script>
+  <script src="src/site.js?v=20261220o"></script>
+  <script src="src/header.js?v=20261220o"></script>
+  <script src="src/filter-icons.js?v=20261220o"></script>
+  <script src="src/catalog.js?v=20261220o"></script>
+  <script src="src/home.js?v=20261220o"></script>
+</body>
+</html>

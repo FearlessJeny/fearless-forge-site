@@ -1,0 +1,223 @@
+(function () {
+  var title = document.querySelector("#product-title");
+  var status = document.querySelector("#product-status");
+  var root = document.querySelector("#product-root");
+  var relatedSection = document.querySelector("#related-section");
+  var related = document.querySelector("#related");
+  if (!title || !root || !window.Forma) return;
+  if (relatedSection) relatedSection.hidden = true;
+
+  var id = new URLSearchParams(location.search).get("id");
+
+  function el(tag, className, text) {
+    var node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  }
+
+  function fail(message) {
+    title.textContent = "Товар не найден";
+    document.title = "Товар не найден — FearlessForge";
+    if (!status) return;
+    status.replaceChildren();
+    status.append(document.createTextNode(message + " "));
+    var link = el("a", "font-semibold text-accent-soft underline underline-offset-4", "Вернуться в каталог");
+    link.href = "catalog.html";
+    status.append(link);
+  }
+
+  function specRow(term, value) {
+    if (!value) return null;
+    var row = el("div", "flex items-baseline justify-between gap-4 border-t border-line py-3 first:border-t-0");
+    row.append(el("dt", "text-sm text-mute", term), el("dd", "text-right text-sm font-semibold", value));
+    return row;
+  }
+
+  function chip(text, tone) {
+    var tones = {
+      new: "bg-gradient-to-r from-forge-amber to-forge text-night",
+      accent: "border border-accent/40 bg-accent/15 text-accent-soft",
+      muted: "border border-line bg-panel text-mute",
+      number: "border border-forge/40 bg-forge/10 font-mono text-forge-amber"
+    };
+    return el("span", "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold " + (tones[tone] || tones.muted), text);
+  }
+
+  Forma.loadProducts()
+    .then(function (products) {
+      var order = products.findIndex(function (item) {
+        return item.id === id;
+      });
+      var product = products[order];
+      if (!product) {
+        fail("Такой позиции в каталоге нет.");
+        return;
+      }
+
+      document.title = (Forma.productNumber(product) ? Forma.productNumber(product) + " " : "") + product.name + " — FearlessForge";
+      var meta = document.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute("content", product.description || product.name);
+      title.textContent = product.name;
+      if (status) status.remove();
+
+      var imageUrl = Forma.safeImageUrl(product.image);
+      var videoUrl = Forma.safeVideoUrl ? Forma.safeVideoUrl(product.video) : "";
+      var modelUrl = Forma.safeModelUrl(product.model);
+
+      var layout = el("div", "mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12");
+
+      var mediaCol = el("div", "flex flex-col gap-4");
+      var frame = el("div", "viewer-frame shadow-card");
+      if (imageUrl) {
+        var photo = el("img");
+        photo.src = imageUrl;
+        photo.alt = product.name;
+        photo.width = 800;
+        photo.height = 800;
+        frame.append(photo);
+      } else if (videoUrl) {
+        var mainVideo = el("video", "h-full w-full object-cover");
+        mainVideo.src = videoUrl;
+        mainVideo.muted = true;
+        mainVideo.loop = true;
+        mainVideo.playsInline = true;
+        mainVideo.controls = true;
+        mainVideo.setAttribute("playsinline", "");
+        mainVideo.setAttribute("muted", "");
+        mainVideo.setAttribute("loop", "");
+        mainVideo.setAttribute("controls", "");
+        mainVideo.preload = "metadata";
+        mainVideo.setAttribute("aria-label", "Видеообзор: " + product.name);
+        frame.append(mainVideo);
+      } else if (modelUrl) {
+        var viewer = document.createElement("model-viewer");
+        viewer.setAttribute("src", modelUrl);
+        viewer.setAttribute("alt", "Объёмная модель: " + product.name);
+        viewer.setAttribute("camera-controls", "");
+        viewer.setAttribute("touch-action", "pan-y");
+        viewer.setAttribute("interaction-prompt", "none");
+        viewer.setAttribute("shadow-intensity", "1");
+        viewer.setAttribute("environment-image", "neutral");
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          viewer.setAttribute("auto-rotate", "");
+        }
+        frame.append(viewer);
+      } else {
+        var noModel = el("p", "flex h-full items-center justify-center p-6 text-center text-mute", "Для этого товара объёмная модель не указана.");
+        frame.append(noModel);
+      }
+      mediaCol.append(frame);
+
+      if (videoUrl && imageUrl) {
+        var videoWrap = el("div", "overflow-hidden rounded-2xl border border-line bg-panel shadow-card");
+        var videoEl = el("video", "block w-full");
+        videoEl.src = videoUrl;
+        videoEl.poster = imageUrl;
+        videoEl.muted = true;
+        videoEl.loop = true;
+        videoEl.playsInline = true;
+        videoEl.controls = true;
+        videoEl.setAttribute("playsinline", "");
+        videoEl.setAttribute("muted", "");
+        videoEl.setAttribute("loop", "");
+        videoEl.setAttribute("controls", "");
+        videoEl.preload = "metadata";
+        videoEl.setAttribute("aria-label", "Видеообзор: " + product.name);
+        videoWrap.append(videoEl);
+        mediaCol.append(videoWrap);
+      }
+
+      var info = el("div", "min-w-0 lg:sticky lg:top-24");
+      var chips = el("div", "flex flex-wrap gap-2");
+      var number = Forma.productNumber(product);
+      if (number) chips.append(chip("Модель " + number, "number"));
+      if (order < Forma.NEW_COUNT) chips.append(chip("Новинка", "new"));
+      chips.append(chip(Forma.categoryLabel(product.category), "muted"));
+      if (modelUrl) chips.append(chip("3D-превью", "accent"));
+      Forma.productTags(product).forEach(function (tag) {
+        chips.append(chip(tag, "muted"));
+      });
+
+      info.append(chips, title);
+
+      var price = el("p", "mt-5 text-4xl font-extrabold tracking-tight text-forge", Forma.formatPrice(product.price));
+      var lead = el("p", "mt-2 text-sm text-mute", product.leadTime ? "Срок печати: " + product.leadTime : "");
+      var description = el("p", "mt-5 max-w-prose leading-relaxed text-ink/85", product.description || "");
+
+      var actions = el("div", "mt-7 flex flex-wrap gap-3");
+      var button = el("button", "inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-accent to-accent-soft px-6 font-bold text-white shadow-glow transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none sm:flex-none");
+      button.type = "button";
+      var note = el("p", "mt-3 min-h-6 text-sm text-mute");
+      note.setAttribute("role", "status");
+
+      if (product.stock === false) {
+        button.disabled = true;
+        button.textContent = "Нет в наличии";
+      } else {
+        button.innerHTML = Forma.icon("bagPlus", 20) + "<span>В корзину</span>";
+        button.addEventListener("click", function () {
+          Forma.cart.add(product.id, 1);
+          note.textContent = "Товар в корзине. Количество меняется в корзине.";
+          Forma.toast("«" + product.name + "» в корзине");
+        });
+      }
+
+      var fav = el("button", "fav-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-5 font-semibold text-ink transition hover:border-accent/50 active:scale-95");
+      fav.type = "button";
+      fav.dataset.favId = product.id;
+      function paintFav() {
+        var active = Forma.favorites.has(product.id);
+        fav.innerHTML = Forma.icon("heart", 20) + "<span>" + (active ? "В избранном" : "В избранное") + "</span>";
+        Forma.paintFavButton(fav, active, product.name);
+      }
+      paintFav();
+      fav.addEventListener("click", function () {
+        var added = Forma.favorites.toggle(product.id);
+        Forma.toast(added ? "Добавлено в избранное" : "Убрано из избранного");
+      });
+      window.addEventListener("forma-favorites", paintFav);
+      actions.append(button, fav);
+
+      if (product.stock !== false) {
+        var quick = el("a", "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#25d366]/40 bg-[#25d366]/10 px-6 font-bold text-[#4ade80] transition hover:bg-[#25d366]/20 active:scale-95");
+        quick.href = Forma.whatsappLink(Forma.productOrderText(product, 1));
+        quick.target = "_blank";
+        quick.rel = "noopener";
+        quick.innerHTML = Forma.icon("whatsapp", 20) + "<span>Заказать в WhatsApp</span>";
+        actions.append(quick);
+      }
+
+      var specsBox = el("div", "mt-8 rounded-2xl border border-line bg-panel p-5");
+      specsBox.append(el("h2", "text-lg font-bold", "Параметры"));
+      var specs = el("dl", "mt-3");
+      [specRow("Материал", product.material), specRow("Размер", product.size), specRow("Срок", product.leadTime)].forEach(function (row) {
+        if (row) specs.append(row);
+      });
+      specsBox.append(specs);
+
+      info.append(price, lead, description, actions, note);
+      if (specs.children.length) info.append(specsBox);
+      layout.append(mediaCol, info);
+      root.append(layout);
+
+      var siblings = products.filter(function (item) {
+        return item.id !== product.id && item.category === product.category;
+      });
+      products.forEach(function (item) {
+        if (item.id !== product.id && siblings.indexOf(item) === -1) siblings.push(item);
+      });
+      siblings = siblings.slice(0, 5);
+      if (siblings.length && related && relatedSection) {
+        relatedSection.hidden = false;
+        siblings.forEach(function (item, index) {
+          related.append(Forma.createProductCard(item, index, 3, {
+            isNew: products.indexOf(item) < Forma.NEW_COUNT
+          }));
+        });
+      }
+    })
+    .catch(function () {
+      fail("Карточка не загрузилась. Откройте сайт через локальный адрес или GitHub Pages.");
+    });
+})();

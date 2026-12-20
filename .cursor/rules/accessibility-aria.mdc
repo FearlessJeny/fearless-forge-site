@@ -1,0 +1,27 @@
+---
+description: "Правила доступности HTML5 и паттерны W3C WAI-ARIA APG"
+globs: "**/*.html,**/*.js"
+alwaysApply: true
+---
+# Доступность и WAI-ARIA APG
+
+## Семантика и ориентиры (Landmarks)
+- Используй нативные ориентиры: `<header>`, `<nav aria-label="...">`, `<main>`, `<section>`, `<article>`, `<footer>`.
+- Не добавляй `role="..."` туда, где уже есть нативный HTML-тег (`<button>`, `<a href>`, `<nav>`, `<main>`).
+- У каждой страницы: `<html lang="ru">`, `<meta charset="UTF-8">`, `<meta name="viewport" content="width=device-width, initial-scale=1">`, уникальный `<title>` и `<meta name="description">`.
+
+## Ключевые паттерны APG для магазина
+- **Кнопки-переключатели** (избранное, фильтры, бургер): используй `aria-pressed="true|false"` (для тогглов) или `aria-expanded="true|false"` + `aria-controls="id"` (для раскрытия меню/панелей).
+- **Карусель (Hero-слайдер)**:
+  - Контейнер с `aria-roledescription="carousel"` и понятным `aria-label`.
+  - Кнопки «Предыдущий слайд» / «Следующий слайд» и индикаторы-точки — настоящие `<button>` с `aria-label` и `aria-current="true"` на активном.
+  - Автопрокрутка ставится на паузу при наведении/фокусе внутри карусели и учитывает `prefers-reduced-motion: reduce`.
+- **Формы и валидация**:
+  - У каждого поля есть связанный `<label for="...">`, корректные `type`, `name`, `autocomplete`, `required`.
+  - Ошибки и подсказки связывай через `aria-describedby` и `aria-invalid="true"`.
+- **Статусы и уведомления** (добавлено в корзину, сохранено в админке, ошибка):
+  - Ненавязчивые статусы — `role="status" aria-live="polite"`.
+  - Критические ошибки — `role="alert" aria-live="assertive"`.
+- **Клавиатура и движение**:
+  - Логичный порядок `Tab`, без `tabindex > 0`. Модалки и мобильное меню закрываются по `Escape`.
+  - Все переходы и анимации отключаются/сокращаются при `@media (prefers-reduced-motion: reduce)`.

@@ -1,0 +1,15 @@
+---
+description: Единый реестр визуальных эффектов FearlessForge (20 эффектов)
+globs: ["admin/effects-catalog.js", "src/effects-catalog.js", "src/effects.css", "src/settings.js", "admin/app.js"]
+alwaysApply: false
+---
+
+# Правила реестра эффектов FearlessForge
+
+> Перед работой с эффектами, масками, каруселью, фильтрами и темой прочитай скилл `.cursor/skills/fearless-web-effects/SKILL.md`.
+
+1. **Единый источник истины:** все визуальные эффекты сайта (текст, картинки, кнопки/карточки, фон) объявляются **только** в `admin/effects-catalog.js` (и синхронизируются в `src/effects-catalog.js` для публикации на GitHub Pages, так как `admin/` в `.gitignore`).
+2. **Без дублирования `@keyframes`:** все CSS-классы `.ff-fx-*` и `@keyframes ff-fx-*` хранятся исключительно в `src/effects.css`. Запрещено дублировать keyframes эффектов в `src/site.css`, `admin/styles.css` или других файлах.
+3. **Обязательные поля эффекта:** `id`, `title`, `category` (`text` | `image` | `surface` | `background`), `cssClass`, `cssVars`, `load` (`low` | `medium` | `heavy`); реестр сам добавляет `contractCategory` (`text` | `media` | `surface` | `ambient`), `defaultValue` и `fallback`.
+4. **Производительность и доступность:** каждый новый эффект обязан учитывать `--ff-fx-intensity`, отключаться при `prefers-reduced-motion: reduce`, а тяжёлые эффекты (`load: "heavy"`) — отключаться в режиме `lowPowerMode`.
+5. **Хранение:** конфигурация эффектов сохраняется в `data/settings.json` в блоке `effects: { enabled, preset, mode, intensity, lowPowerMode, global, zones }` с безопасным фолбэком.

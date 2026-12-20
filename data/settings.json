@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "currency": "₪",
+  "hero": {
+    "badge": {
+      "visible": true,
+      "textMode": "auto",
+      "customText": "",
+      "textColor": "#9ca3af",
+      "bgColor": "#121216",
+      "borderColor": "#27272a",
+      "dotColor": "#f91515",
+      "effect": "glow-neon"
+    },
+    "title": {
+      "part1Text": "Вселенная",
+      "part1Color": "#f4f4f5",
+      "part2Text": "3D-печати",
+      "part2Color": "#c084fc",
+      "fontSizePx": 92,
+      "offsetXpx": 0,
+      "offsetYpx": 0
+    },
+    "subtitle": {
+      "visible": false,
+      "text": "Готовые 3D-модели для заказа",
+      "color": "#9ca3af",
+      "fontSizePx": 18,
+      "offsetXpx": 0,
+      "offsetYpx": 0
+    },
+    "search": {
+      "visible": false,
+      "placeholder": "Найти модель или номер",
+      "buttonColor": "#a855f7",
+      "glowColor": "#00ff40"
+    },
+    "quickTags": [],
+    "layout": {
+      "titleSize": 92,
+      "subtitleSize": 18,
+      "offsetX": 0,
+      "offsetY": 0,
+      "align": "center",
+      "textAlign": "center",
+      "verticalAlign": "center",
+      "offsetYpx": 26
+    },
+    "maxWidthPx": 0,
+    "mediaLayout": "default",
+    "titlePlacement": "right",
+    "media": {
+      "source": "carousel",
+      "imageUrl": ""
+    },
+    "entrance": {
+      "preset": "slide-from-sides",
+      "durationMs": 750,
+      "delayMs": 280
+    },
+    "background": {
+      "mode": "default",
+      "color": "#09090b",
+      "gradientFrom": "#1a0b2e",
+      "gradientTo": "#07070a",
+      "gradientAngle": 135,
+      "imageUrl": "",
+      "blurPx": 35,
+      "overlayOpacity": 92,
+      "overlayColor": "#07070a",
+      "showStars": false,
+      "showGlow": true,
+      "starsEnabled": false,
+      "purpleGlow": true,
+      "overlayEffect": "snow",
+      "overlayIntensity": 55
+    }
+  },
+  "slider": {
+    "mode": "new",
+    "count": 4,
+    "selected": [],
+    "slides": [],
+    "autoplay": true,
+    "interval": 4
+  },
+  "whatsapp": {
+    "phone": "972503318586",
+    "chatUrl": "https://chat.whatsapp.com/GXquRkmW4RbEXYuDR7Nc7z"
+  },
+  "whatsappGroupUrl": "https://chat.whatsapp.com/GXquRkmW4RbEXYuDR7Nc7z",
+  "header": {
+    "logoUrl": "assets/logo.jpg",
+    "brandPart1Text": "Fearless",
+    "brandPart1Color": "#dc0909",
+    "brandPart2Text": "Forge",
+    "brandPart2Color": "#ff6a00",
+    "menuGapPx": 38,
+    "menuItems": [
+      {
+        "label": "Каталог",
+        "url": "catalog.html",
+        "visible": true,
+        "shape": "pill",
+        "textColor": "#f4f4f5",
+        "bgColor": "#18181f",
+        "bgTransparent": true,
+        "border": true,
+        "borderColor": "#a855f7",
+        "effect": "neon",
+        "glowColor": "#1e7124",
+        "radiusPx": 999,
+        "displayMode": "icon-text",
+        "iconType": "grid",
+        "iconUrl": ""
+      },
+      {
+        "label": "Домой",
+        "url": "index.html",
+        "visible": true,
+        "shape": "rounded",
+        "textColor": "#f4f4f5",
+        "bgColor": "#18181f",
+        "bgTransparent": true,
+        "border": false,
+        "borderColor": "#a855f7",
+        "effect": "neon",
+        "glowColor": "#a855f7",
+        "radiusPx": 12,
+        "displayMode": "icon-text",
+        "iconType": "home",
+        "iconUrl": ""
+      }
+    ],
+    "actions": {
+      "favorites": {
+        "visible": true,
+        "displayMode": "icon-only",
+        "label": "Избранное",
+        "iconSize": 28,
+        "fontSize": 14,
+        "height": 44,
+        "paddingX": 12,
+        "paddingY": 8,
+        "square": true,
+        "transparentBg": true,
+        "noBorder": true,
+        "borderWidth": 1,
+        "borderRadius": 12,
+        "borderColor": "#27272a",
+        "iconColor": "#9ca3af",
+        "textColor": "#f4f4f5",
+        "bgColor": "#121216",
+        "hoverColor": "#a855f7"
+      },
+      "cart": {
+        "visible": true,
+        "displayMode": "icon-only",
+        "label": "Корзина",
+        "iconSize": 30,
+        "fontSize": 14,
+        "height": 44,
+        "paddingX": 14,
+        "paddingY": 8,
+        "square": false,
+        "transparentBg": false,
+        "noBorder": false,
+        "borderWidth": 1,
+        "borderRadius": 12,
+        "borderColor": "#a855f7",
+        "iconColor": "#07070a",
+        "textColor": "#07070a",
+        "bgColor": "#f4f4f5",
+        "hoverColor": "#c084fc"
+      },
+      "whatsapp": {
+        "visible": true,
+        "displayMode": "icon-only",
+        "label": "WhatsApp",
+        "iconSize": 32,
+        "fontSize": 14,
+        "height": 50,
+        "paddingX": 19,
+        "paddingY": 12,
+        "square": false,
+        "transparentBg": true,
+        "noBorder": true,
+        "borderWidth": 1,
+        "borderRadius": 12,
+        "borderColor": "#22c55e",
+        "iconColor": "#22c55e",
+        "textColor": "#22c55e",
+        "bgColor": "#0d2618",
+        "hoverColor": "#22c55e"
+      }
+    }
+  },
+  "collectionsTitle": "Коллекции",
+  "collectionsSubtitle": "Модели, собранные по коллекциям",
+  "collections": [
+    {
+      "id": "figures",
+      "title": "GTA 6",
+      "description": "Коллекционные фигуры и персонажи",
+      "coverUrl": "assets/collections/figures-mxuj4rbd.webp",
+      "visible": true,
+      "showDescription": false,
+      "showCount": true,
+      "cardAspect": "auto",
+      "cardHeightPx": 310,
+      "cardSpan": 1,
+      "imageFit": "natural",
+      "objectPosition": "center"
+    }
+  ],
+  "catalog": {
+    "showFilters": true,
+    "gapPx": 8,
+    "animate": true,
+    "fontSizePx": 17,
+    "heightPx": 47,
+    "paddingY": 8,
+    "paddingX": 16,
+    "filterButtons": [
+      {
+        "id": "flt-all",
+        "label": "Все",
+        "filterType": "all",
+        "filterValue": "",
+        "visible": true,
+        "order": 0,
+        "radiusPx": 999,
+        "displayMode": "icon-text",
+        "icon": "printer",
+        "iconUrl": "",
+        "iconScale": 100,
+        "iconOffsetX": 0,
+        "iconOffsetY": 0,
+        "iconFit": "contain",
+        "textColor": "#9ca3af",
+        "bgColor": "#121216",
+        "transparentBg": false,
+        "borderColor": "#27272a",
+        "borderWidth": 1,
+        "activeTextColor": "#c084fc",
+        "activeBgColor": "#2a183d",
+        "activeBorderColor": "#a855f7",
+        "activeGlowColor": "#a855f7",
+        "effect": "shimmer",
+        "glowColor": "#a855f7"
+      },
+      {
+        "id": "flt-new",
+        "label": "Новинки",
+        "filterType": "tag",
+        "filterValue": "Новинки",
+        "visible": true,
+        "order": 1,
+        "radiusPx": 999,
+        "displayMode": "text-only",
+        "icon": "none",
+        "iconUrl": "",
+        "iconScale": 100,
+        "iconOffsetX": 0,
+        "iconOffsetY": 0,
+        "iconFit": "cover",
+        "textColor": "#9ca3af",
+        "bgColor": "#121216",
+        "transparentBg": false,
+        "borderColor": "#27272a",
+        "borderWidth": 1,
+        "activeTextColor": "#c084fc",
+        "activeBgColor": "#2a183d",
+        "activeBorderColor": "#a855f7",
+        "activeGlowColor": "#a855f7",
+        "effect": "none",
+        "glowColor": "#a855f7"
+      }
+    ]
+  },
+  "carousel": {
+    "shape": "square",
+    "radiusPx": 32,
+    "sizePct": 100,
+    "borderWidthPx": 0,
+    "borderColor": "#a855f7",
+    "glowSizePx": 0,
+    "glowColor": "#a855f7",
+    "softEdges": true,
+    "autoFitShape": true,
+    "imageFit": "contain-blur",
+    "imageScale": 120,
+    "imageOffsetX": -9,
+    "imageOffsetY": 8,
+    "mediaScale": 120,
+    "mediaOffsetX": -9,
+    "mediaOffsetY": 8,
+    "showPrice": false,
+    "showFilename": false,
+    "showBadge": false
+  },
+  "theme": {
+    "preset": "ice-blue",
+    "colors": {
+      "night": "#05070c",
+      "base": "#070a10",
+      "panel": "#10141c",
+      "panelHi": "#161b25",
+      "ink": "#f1f5f9",
+      "mute": "#94a3b8",
+      "accent": "#3b82f6",
+      "forge": "#f97316",
+      "accentSoft": "#93c5fd",
+      "statusSuccess": "#22c55e",
+      "forgeAmber": "#f59e0b"
+    }
+  },
+  "effects": {
+    "enabled": true,
+    "preset": "custom",
+    "mode": "zones",
+    "intensity": 100,
+    "lowPowerMode": false,
+    "global": {
+      "text": "gradient-flow",
+      "image": "ken-burns-soft",
+      "surface": "aurora-ring",
+      "background": "ambient-orbs"
+    },
+    "zones": {
+      "header": {
+        "text": "hover-bloom",
+        "image": "tilt-depth",
+        "surface": "frosted-glass",
+        "background": "ambient-orbs"
+      },
+      "hero": {
+        "text": "metallic-sheen",
+        "image": "inherit",
+        "surface": "lift-shadow",
+        "background": "inherit"
+      },
+      "search": {
+        "text": "extrude-3d",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
+      },
+      "filters": {
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
+      },
+      "cards": {
+        "text": "metallic-sheen",
+        "image": "tilt-depth",
+        "surface": "lift-shadow",
+        "background": "inherit"
+      },
+      "collections": {
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
+      },
+      "footer": {
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
+      }
+    },
+    "hero": {
+      "reveal": "flip-up",
+      "trigger": "once",
+      "durationMs": 700,
+      "delayMs": 100,
+      "staggerMs": 80,
+      "easing": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      "transitionMs": 1000,
+      "carousel": {
+        "transition": "cards",
+        "durationMs": 600,
+        "easing": "ease"
+      }
+    },
+    "header": {
+      "reveal": "fade-down",
+      "trigger": "once",
+      "durationMs": 600,
+      "delayMs": 0,
+      "staggerMs": 80,
+      "easing": "ease-out",
+      "transitionMs": 300
+    },
+    "productCards": {
+      "reveal": "fade-left",
+      "trigger": "once",
+      "durationMs": 600,
+      "delayMs": 0,
+      "staggerMs": 60,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "transitionMs": 300
+    },
+    "favorites": {
+      "reveal": "zoom-in",
+      "trigger": "on-change",
+      "durationMs": 400,
+      "delayMs": 0,
+      "staggerMs": 50,
+      "easing": "ease-out",
+      "transitionMs": 300
+    },
+    "filters": {
+      "reveal": "flip-up",
+      "trigger": "once",
+      "durationMs": 400,
+      "delayMs": 0,
+      "staggerMs": 40,
+      "easing": "ease-out",
+      "transitionMs": 250
+    },
+    "footer": {
+      "reveal": "fade-up",
+      "trigger": "once",
+      "durationMs": 800,
+      "delayMs": 0,
+      "staggerMs": 100,
+      "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
+      "transitionMs": 300
+    }
+  }
+}
