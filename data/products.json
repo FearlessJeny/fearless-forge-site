@@ -1,5 +1,27 @@
 [
   {
+    "id": "model-mxxh2cyo",
+    "sku": "05",
+    "name": "Mandy",
+    "price": 350,
+    "category": "figures",
+    "material": "PLA",
+    "size": "40 см",
+    "leadTime": "5 дней",
+    "description": "",
+    "stock": true,
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": [
+      "figures"
+    ],
+    "images": [
+      "assets/products/model-mxxh2cyo.webp"
+    ],
+    "image": "assets/products/model-mxxh2cyo.webp"
+  },
+  {
     "id": "model-mxxguo64",
     "sku": "04",
     "name": "Lucia",
