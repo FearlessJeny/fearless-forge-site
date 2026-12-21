@@ -125,6 +125,7 @@
     else if (cfg.square) classes.push("is-square");
     if (cfg.transparentBg) classes.push("is-transparent");
     if (cfg.noBorder) classes.push("is-noborder");
+    if (cfg.glowOnHover !== false) classes.push("has-glow");
     ["ff-m-timed", "ff-aos-in"].forEach(function (motionClass) {
       if (el.classList.contains(motionClass)) classes.push(motionClass);
     });

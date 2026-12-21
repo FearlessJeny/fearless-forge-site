@@ -572,7 +572,13 @@
     var s = source && typeof source === "object" ? source : {};
     var shape = MENU_SHAPES.indexOf(s.shape) !== -1 ? s.shape : "text";
     var effect = MENU_EFFECTS.indexOf(s.effect) !== -1 ? s.effect : "none";
-    var bgTransparent = typeof s.bgTransparent === "boolean" ? s.bgTransparent : true;
+    var bgTransparent = typeof s.bgTransparent === "boolean"
+      ? s.bgTransparent
+      : (typeof s.transparentBg === "boolean"
+        ? s.transparentBg
+        : (typeof s.transparent === "boolean"
+          ? s.transparent
+          : (typeof s.noBg === "boolean" ? s.noBg : true)));
     var radiusPx = clamp(s.radiusPx, 0, 999, shape === "pill" ? 999 : 12);
     var iconType = MENU_ICON_TYPES.indexOf(s.iconType) !== -1 ? s.iconType : "none";
     var iconUrl = safeImage(s.iconUrl);
@@ -616,7 +622,18 @@
       paddingX: clamp(s.paddingX, 0, 32, d.paddingX),
       paddingY: clamp(s.paddingY, 0, 24, d.paddingY),
       square: typeof s.square === "boolean" ? s.square : d.square,
-      transparentBg: typeof s.transparentBg === "boolean" ? s.transparentBg : d.transparentBg,
+      transparentBg: typeof s.transparentBg === "boolean"
+        ? s.transparentBg
+        : (typeof s.bgTransparent === "boolean"
+          ? s.bgTransparent
+          : (typeof s.transparent === "boolean"
+            ? s.transparent
+            : (typeof s.noBg === "boolean" ? s.noBg : d.transparentBg))),
+      glowOnHover: typeof s.glowOnHover === "boolean"
+        ? s.glowOnHover
+        : (typeof s.hoverGlow === "boolean"
+          ? s.hoverGlow
+          : (typeof s.glow === "boolean" ? s.glow : true)),
       noBorder: typeof s.noBorder === "boolean" ? s.noBorder : d.noBorder,
       borderWidth: clamp(s.borderWidth, 0, 6, d.borderWidth),
       borderRadius: clamp(s.borderRadius, 0, 999, d.borderRadius),
@@ -737,11 +754,21 @@
       shape: BURGER_SHAPES.indexOf(s.shape) !== -1 ? s.shape : d.shape,
       iconColor: color(s.iconColor, d.iconColor),
       bgColor: color(s.bgColor, d.bgColor),
-      transparentBg: typeof s.transparentBg === "boolean" ? s.transparentBg : d.transparentBg,
+      transparentBg: typeof s.transparentBg === "boolean"
+        ? s.transparentBg
+        : (typeof s.bgTransparent === "boolean"
+          ? s.bgTransparent
+          : (typeof s.transparent === "boolean"
+            ? s.transparent
+            : (typeof s.noBg === "boolean" ? s.noBg : d.transparentBg))),
       borderColor: color(s.borderColor, d.borderColor),
       borderWidth: clamp(s.borderWidth, 0, 4, d.borderWidth),
       glowColor: color(s.glowColor, d.glowColor),
-      glowOnHover: typeof s.glowOnHover === "boolean" ? s.glowOnHover : d.glowOnHover,
+      glowOnHover: typeof s.glowOnHover === "boolean"
+        ? s.glowOnHover
+        : (typeof s.hoverGlow === "boolean"
+          ? s.hoverGlow
+          : (typeof s.glow === "boolean" ? s.glow : d.glowOnHover)),
       openAnimation: BURGER_OPEN_ANIMS.indexOf(s.openAnimation) !== -1 ? s.openAnimation : d.openAnimation
     };
   }
