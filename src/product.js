@@ -66,37 +66,60 @@
       var videoUrl = Forma.safeVideoUrl ? Forma.safeVideoUrl(product.video) : "";
       var modelUrl = Forma.safeModelUrl(product.model);
 
+      var mediaSlides = images.map(function (src, i) {
+        return { type: "image", src: src, index: i };
+      });
+      if (videoUrl) {
+        mediaSlides.push({ type: "video", src: videoUrl, poster: imageUrl });
+      }
+
       var layout = el("div", "mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-12");
 
       var mediaCol = el("div", "flex flex-col gap-4");
       var frame = el("div", "viewer-frame shadow-card");
-      if (images.length) {
-        if (images.length > 1 && typeof Forma.createGallery === "function") {
+      if (mediaSlides.length) {
+        if (mediaSlides.length > 1 && typeof Forma.createGallery === "function") {
           var gCfg = Forma.normalizeGalleryConfig ? Forma.normalizeGalleryConfig(product) : { mode: "static", effect: "fade", intervalMs: 4000 };
           var pgal = el("div", "card-gal");
           pgal.dataset.effect = gCfg.effect || "fade";
           var pSlides = [];
+          var galleryVideo = null;
 
-          images.forEach(function (src, i) {
-            var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : ""));
-            img.src = src;
-            img.alt = product.name + (i > 0 ? " — фото " + (i + 1) : "");
-            img.width = 800;
-            img.height = 800;
-            img.loading = i === 0 ? "eager" : "lazy";
-            img.decoding = "async";
-            pgal.append(img);
-            pSlides.push(img);
+          mediaSlides.forEach(function (item, i) {
+            if (item.type === "video") {
+              var vid = el("video", "card-gal__slide card-gal__slide--video" + (i === 0 ? " is-active" : ""));
+              vid.src = item.src;
+              if (item.poster) vid.poster = item.poster;
+              vid.playsInline = true;
+              vid.controls = true;
+              vid.preload = "metadata";
+              vid.setAttribute("playsinline", "");
+              vid.setAttribute("controls", "");
+              vid.setAttribute("aria-label", "Видеообзор: " + product.name);
+              pgal.append(vid);
+              pSlides.push(vid);
+              galleryVideo = vid;
+            } else {
+              var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : ""));
+              img.src = item.src;
+              img.alt = product.name + (item.index > 0 ? " — фото " + (item.index + 1) : "");
+              img.width = 800;
+              img.height = 800;
+              img.loading = i === 0 ? "eager" : "lazy";
+              img.decoding = "async";
+              pgal.append(img);
+              pSlides.push(img);
+            }
           });
           frame.append(pgal);
 
           var prevBtn = el("button", "pgal-nav pgal-nav--prev", "‹");
           prevBtn.type = "button";
-          prevBtn.setAttribute("aria-label", "Предыдущее фото");
+          prevBtn.setAttribute("aria-label", "Предыдущий слайд");
           var nextBtn = el("button", "pgal-nav pgal-nav--next", "›");
           nextBtn.type = "button";
-          nextBtn.setAttribute("aria-label", "Следующее фото");
-          var counter = el("span", "pgal-counter", "1 / " + images.length);
+          nextBtn.setAttribute("aria-label", "Следующий слайд");
+          var counter = el("span", "pgal-counter", "1 / " + mediaSlides.length);
           frame.append(prevBtn, nextBtn, counter);
 
           var thumbsWrap = el("div", "pgal-thumbs");
@@ -114,6 +137,11 @@
             swipe: true,
             keyboard: true,
             onChange: function (idx, total) {
+              var isVideoSlide = mediaSlides[idx] && mediaSlides[idx].type === "video";
+              frame.classList.toggle("is-video-active", Boolean(isVideoSlide));
+              if (galleryVideo && !isVideoSlide) {
+                galleryVideo.pause();
+              }
               counter.textContent = (idx + 1) + " / " + total;
               thumbBtns.forEach(function (b, i) {
                 b.setAttribute("aria-current", i === idx ? "true" : "false");
@@ -121,17 +149,38 @@
             }
           });
 
-          images.forEach(function (src, i) {
-            var tb = el("button", "pgal-thumb" + (i === 0 ? " is-active" : ""));
+          if (galleryVideo) {
+            galleryVideo.addEventListener("play", function () {
+              productGallery.pause();
+            });
+          }
+
+          mediaSlides.forEach(function (item, i) {
+            var tb = el("button", "pgal-thumb" + (i === 0 ? " is-active" : "") + (item.type === "video" ? " pgal-thumb--video" : ""));
             tb.type = "button";
-            tb.setAttribute("aria-label", "Фото " + (i + 1) + " из " + images.length);
+            tb.setAttribute("aria-label", item.type === "video" ? "Видеообзор" : ("Фото " + (item.index + 1) + " из " + images.length));
             tb.setAttribute("aria-current", i === 0 ? "true" : "false");
-            var ti = el("img");
-            ti.src = src;
-            ti.alt = "";
-            ti.loading = "lazy";
-            ti.decoding = "async";
-            tb.append(ti);
+            if (item.type === "video") {
+              var tv = el("video");
+              tv.src = item.src;
+              if (item.poster) tv.poster = item.poster;
+              tv.muted = true;
+              tv.playsInline = true;
+              tv.preload = "metadata";
+              tv.setAttribute("muted", "");
+              tv.setAttribute("playsinline", "");
+              tv.setAttribute("aria-hidden", "true");
+              var playMark = el("span", "pgal-thumb__play", "▶");
+              playMark.setAttribute("aria-hidden", "true");
+              tb.append(tv, playMark);
+            } else {
+              var ti = el("img");
+              ti.src = item.src;
+              ti.alt = "";
+              ti.loading = "lazy";
+              ti.decoding = "async";
+              tb.append(ti);
+            }
             tb.addEventListener("click", function () { productGallery.slideTo(i); });
             thumbsWrap.append(tb);
             thumbBtns.push(tb);
@@ -144,30 +193,26 @@
           frame._ffCleanup = productGallery.destroy;
 
           mediaCol.append(frame, thumbsWrap);
-        } else {
+        } else if (mediaSlides[0].type === "image") {
           var photo = el("img");
-          photo.src = images[0];
+          photo.src = mediaSlides[0].src;
           photo.alt = product.name;
           photo.width = 800;
           photo.height = 800;
           frame.append(photo);
           mediaCol.append(frame);
+        } else {
+          var mainVideo = el("video", "h-full w-full object-contain bg-black");
+          mainVideo.src = mediaSlides[0].src;
+          mainVideo.playsInline = true;
+          mainVideo.controls = true;
+          mainVideo.preload = "metadata";
+          mainVideo.setAttribute("playsinline", "");
+          mainVideo.setAttribute("controls", "");
+          mainVideo.setAttribute("aria-label", "Видеообзор: " + product.name);
+          frame.append(mainVideo);
+          mediaCol.append(frame);
         }
-      } else if (videoUrl) {
-        var mainVideo = el("video", "h-full w-full object-cover");
-        mainVideo.src = videoUrl;
-        mainVideo.muted = true;
-        mainVideo.loop = true;
-        mainVideo.playsInline = true;
-        mainVideo.controls = true;
-        mainVideo.setAttribute("playsinline", "");
-        mainVideo.setAttribute("muted", "");
-        mainVideo.setAttribute("loop", "");
-        mainVideo.setAttribute("controls", "");
-        mainVideo.preload = "metadata";
-        mainVideo.setAttribute("aria-label", "Видеообзор: " + product.name);
-        frame.append(mainVideo);
-        mediaCol.append(frame);
       } else if (modelUrl) {
         var viewer = document.createElement("model-viewer");
         viewer.setAttribute("src", modelUrl);
@@ -186,25 +231,6 @@
         var noModel = el("p", "flex h-full items-center justify-center p-6 text-center text-mute", "Для этого товара объёмная модель не указана.");
         frame.append(noModel);
         mediaCol.append(frame);
-      }
-
-      if (videoUrl && imageUrl) {
-        var videoWrap = el("div", "overflow-hidden rounded-2xl border border-line bg-panel shadow-card");
-        var videoEl = el("video", "block w-full");
-        videoEl.src = videoUrl;
-        videoEl.poster = imageUrl;
-        videoEl.muted = true;
-        videoEl.loop = true;
-        videoEl.playsInline = true;
-        videoEl.controls = true;
-        videoEl.setAttribute("playsinline", "");
-        videoEl.setAttribute("muted", "");
-        videoEl.setAttribute("loop", "");
-        videoEl.setAttribute("controls", "");
-        videoEl.preload = "metadata";
-        videoEl.setAttribute("aria-label", "Видеообзор: " + product.name);
-        videoWrap.append(videoEl);
-        mediaCol.append(videoWrap);
       }
 
       var info = el("div", "min-w-0 lg:sticky lg:top-24");

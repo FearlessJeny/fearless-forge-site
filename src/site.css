@@ -1095,6 +1095,16 @@ input[type="search"]::-webkit-search-cancel-button {
   opacity: 1;
 }
 
+.card-gal__slide--video {
+  object-fit: contain;
+  background: #000;
+}
+
+.card-gal__slide--video.is-active {
+  pointer-events: auto;
+  z-index: 2;
+}
+
 .card-gal[data-effect="slide"] .card-gal__slide {
   opacity: 1;
   transform: translateX(100%);
@@ -1189,6 +1199,11 @@ input[type="search"]::-webkit-search-cancel-button {
   pointer-events: none;
 }
 
+.viewer-frame.is-video-active .pgal-counter {
+  top: 0.85rem;
+  bottom: auto;
+}
+
 .pgal-thumbs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1218,11 +1233,33 @@ input[type="search"]::-webkit-search-cancel-button {
   border-color: var(--accent-soft, #a78bfa);
 }
 
-.pgal-thumb img {
+.pgal-thumb img,
+.pgal-thumb video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  pointer-events: none;
+}
+
+.pgal-thumb__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding-left: 0.12rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 12, 20, 0.68);
+  color: #fff;
+  font-size: 0.78rem;
+  line-height: 1;
+  pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
