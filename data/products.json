@@ -58,14 +58,21 @@
     "price": 350,
     "category": "toys",
     "material": "PLA +",
-    "size": "30 см",
+    "size": "40 см",
     "leadTime": "5 дня",
     "description": "",
-    "stock": false,
+    "stock": true,
     "collections": [
-      "figures",
-      "collection-mxwknpkm"
+      "figures"
     ],
-    "image": "assets/products/model-mxwgj4pt.webp"
+    "image": "assets/products/model-mxwgj4pt.webp",
+    "images": [
+      "assets/products/model-mxwgj4pt.webp",
+      "assets/products/model-mxwgj4pt-3.webp",
+      "assets/products/model-mxwgj4pt-2.webp"
+    ],
+    "galleryMode": "auto",
+    "galleryEffect": "slide",
+    "galleryInterval": 4
   }
 ]
