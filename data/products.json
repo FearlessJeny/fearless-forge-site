@@ -40,16 +40,24 @@
   {
     "id": "model-mxwm0hsg",
     "sku": "02",
-    "name": "Новая 3D-модель",
-    "price": 1500,
+    "name": "Ada Wong",
+    "price": 700,
     "category": "figures",
-    "material": "PLA",
-    "size": "12 см",
-    "leadTime": "2 дня",
+    "material": "PLA +",
+    "size": "35 см",
+    "leadTime": "8 дней",
     "description": "",
     "stock": true,
-    "collections": [],
-    "image": "assets/products/model-mxwm0hsg.webp"
+    "collections": [
+      "collection-mxwknxgq"
+    ],
+    "image": "assets/products/model-mxwm0hsg.webp",
+    "images": [
+      "assets/products/model-mxwm0hsg.webp"
+    ],
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4
   },
   {
     "id": "model-mxwgj4pt",
