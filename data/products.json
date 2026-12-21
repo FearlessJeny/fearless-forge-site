@@ -57,7 +57,10 @@
     "description": "",
     "stock": true,
     "collections": [],
-    "image": "assets/products/model-mxwm0xbt.webp"
+    "image": "assets/products/model-mxwm0xbt.webp",
+    "images": [
+      "assets/products/model-mxwm0xbt.webp"
+    ]
   },
   {
     "id": "model-mxwm0hsg",
