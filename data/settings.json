@@ -95,16 +95,17 @@
     "brandPart1Color": "#dc0909",
     "brandPart2Text": "Forge",
     "brandPart2Color": "#ff6a00",
-    "menuGapPx": 40,
+    "menuGapPx": 39,
     "mobileMode": "compact",
     "menuItems": [
       {
+        "id": "mi-0",
         "label": "Каталог",
         "url": "catalog.html",
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 1,
+        "mobileOrder": 3,
         "shape": "pill",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -119,12 +120,13 @@
         "iconUrl": ""
       },
       {
+        "id": "mi-1",
         "label": "Домой",
         "url": "index.html",
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 0,
+        "mobileOrder": 4,
         "shape": "pill",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -136,26 +138,6 @@
         "radiusPx": 999,
         "displayMode": "icon-text",
         "iconType": "home",
-        "iconUrl": ""
-      },
-      {
-        "label": "Новая кнопка",
-        "url": "catalog.html",
-        "visible": true,
-        "showDesktop": true,
-        "showMobile": false,
-        "mobileOrder": 2,
-        "shape": "rounded",
-        "textColor": "#f4f4f5",
-        "bgColor": "#18181f",
-        "bgTransparent": true,
-        "border": false,
-        "borderColor": "#a855f7",
-        "effect": "none",
-        "glowColor": "#a855f7",
-        "radiusPx": 12,
-        "displayMode": "text",
-        "iconType": "none",
         "iconUrl": ""
       }
     ],
@@ -220,6 +202,35 @@
         "bgColor": "#0d2618",
         "hoverColor": "#22c55e"
       }
+    },
+    "layout": {
+      "desktop": {
+        "top": [
+          "mi-0",
+          "mi-1",
+          "sys:favorites",
+          "sys:cart",
+          "sys:whatsapp"
+        ],
+        "burger": []
+      },
+      "mobile": {
+        "top": [
+          "sys:favorites"
+        ],
+        "burger": [
+          "sys:whatsapp",
+          "sys:cart",
+          "mi-0",
+          "mi-1"
+        ]
+      }
+    },
+    "burgerWhatsapp": {
+      "showDesktop": false,
+      "showMobile": false,
+      "label": "WhatsApp: новинки и вопросы",
+      "url": ""
     }
   },
   "collectionsTitle": "Коллекции",
