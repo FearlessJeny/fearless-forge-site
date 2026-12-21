@@ -206,8 +206,8 @@
     "layout": {
       "desktop": {
         "top": [
-          "mi-0",
           "mi-1",
+          "mi-0",
           "sys:favorites",
           "sys:cart",
           "sys:whatsapp"
