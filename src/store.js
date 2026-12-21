@@ -6,7 +6,8 @@
 
   var CART_KEY = "forma-cart";
   var FAV_KEY = "forma-favorites";
-  var NEW_COUNT = 5;
+  var NEW_MAX_DAYS = 5;
+  var DAY_MS = 86400000;
   // Ключи совпадают с CATEGORIES в admin/app.js.
   var CATEGORIES = {
     figures: "Фигуры",
@@ -58,6 +59,22 @@
     var key = String(value == null ? "" : value).trim().toLowerCase().replace(/ё/g, "е");
     if (!key) return "";
     return CATEGORY_ALIASES[key] || key;
+  }
+
+  // Товары без newUntil и без пары newDays + дата старта бейдж не получают.
+  function newBadgeUntil(product) {
+    if (!product) return 0;
+    var until = Date.parse(product.newUntil || "");
+    if (!isNaN(until)) return until;
+    var days = Math.round(Number(product.newDays));
+    if (!(days >= 1 && days <= NEW_MAX_DAYS)) return 0;
+    var start = Date.parse(product.newSince || product.createdAt || product.addedAt || "");
+    return isNaN(start) ? 0 : start + days * DAY_MS;
+  }
+
+  function isNewProduct(product) {
+    var until = newBadgeUntil(product);
+    return until > 0 && Date.now() < until;
   }
 
   var SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -852,7 +869,7 @@
   });
 
   window.Forma = {
-    NEW_COUNT: NEW_COUNT,
+    isNewProduct: isNewProduct,
     formatPrice: formatPrice,
     setCurrency: setCurrency,
     getCurrency: getCurrency,

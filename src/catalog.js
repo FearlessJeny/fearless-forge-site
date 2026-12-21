@@ -119,7 +119,7 @@
     }
     var id = state.filter;
     if (id === "all") return true;
-    if (id === "new") return order < Forma.NEW_COUNT;
+    if (id === "new") return Forma.isNewProduct(product);
     if (id === "fav") return Forma.favorites.has(product.id);
     if (id.indexOf("btn:") === 0) {
       var btn = findFilterButtonById(id.slice(4));
@@ -371,7 +371,7 @@
     grid.replaceChildren();
     list.forEach(function (entry, index) {
       grid.append(Forma.createProductCard(entry.product, index, headingLevel, {
-        isNew: entry.order < Forma.NEW_COUNT
+        isNew: Forma.isNewProduct(entry.product)
       }));
     });
     if (!list.length) grid.append(emptyState());

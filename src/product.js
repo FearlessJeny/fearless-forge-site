@@ -211,7 +211,7 @@
       var chips = el("div", "flex flex-wrap gap-2");
       var number = Forma.productNumber(product);
       if (number) chips.append(chip("Модель " + number, "number"));
-      if (order < Forma.NEW_COUNT) chips.append(chip("Новинка", "new"));
+      if (Forma.isNewProduct(product)) chips.append(chip("Новинка", "new"));
       chips.append(chip(Forma.categoryLabel(product.category), "muted"));
       if (modelUrl) chips.append(chip("3D-превью", "accent"));
       Forma.productTags(product).forEach(function (tag) {
@@ -293,7 +293,7 @@
         related.replaceChildren();
         siblings.forEach(function (item, index) {
           related.append(Forma.createProductCard(item, index, 3, {
-            isNew: products.indexOf(item) < Forma.NEW_COUNT
+            isNew: Forma.isNewProduct(item)
           }));
         });
       }

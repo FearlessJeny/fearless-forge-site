@@ -423,7 +423,9 @@
         return productSlide(product, slider.mode === "cheap" ? "Выгодно" : "Премиум");
       });
     }
-    return products.slice(0, slider.count).map(function (product) { return productSlide(product, "Новинка"); });
+    return products.slice(0, slider.count).map(function (product) {
+      return productSlide(product, Forma.isNewProduct(product) ? "Новинка" : "");
+    });
   }
 
   function buildSlide(item, index, total, carousel) {
