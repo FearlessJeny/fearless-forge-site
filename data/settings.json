@@ -266,12 +266,12 @@
       "coverUrl": "assets/collections/figures-mxuj4rbd.webp",
       "visible": true,
       "showDescription": false,
-      "showCount": true,
+      "showCount": false,
       "cardAspect": "4/3",
-      "cardHeightPx": 310,
       "cardSpan": 1,
       "imageFit": "fill",
-      "objectPosition": "center"
+      "objectPosition": "center",
+      "imageZoom": 100
     },
     {
       "id": "collection-mxwknpkm",
@@ -280,12 +280,12 @@
       "coverUrl": "",
       "visible": true,
       "showDescription": false,
-      "showCount": true,
+      "showCount": false,
       "cardAspect": "4/3",
-      "cardHeightPx": 240,
       "cardSpan": 1,
       "imageFit": "contain",
-      "objectPosition": "center"
+      "objectPosition": "center",
+      "imageZoom": 100
     },
     {
       "id": "collection-mxwknxgq",
@@ -294,12 +294,12 @@
       "coverUrl": "",
       "visible": true,
       "showDescription": false,
-      "showCount": true,
+      "showCount": false,
       "cardAspect": "4/3",
-      "cardHeightPx": 240,
       "cardSpan": 1,
       "imageFit": "contain",
-      "objectPosition": "center"
+      "objectPosition": "center",
+      "imageZoom": 100
     }
   ],
   "catalog": {
@@ -519,5 +519,9 @@
       "easing": "cubic-bezier(0.22, 1, 0.36, 1)",
       "transitionMs": 300
     }
+  },
+  "collectionsGrid": {
+    "desktop": 3,
+    "mobile": 2
   }
 }
