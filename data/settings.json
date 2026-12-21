@@ -90,7 +90,7 @@
       "showGlow": true,
       "starsEnabled": false,
       "purpleGlow": true,
-      "overlayEffect": "snow",
+      "overlayEffect": "none",
       "overlayIntensity": 55
     }
   },
