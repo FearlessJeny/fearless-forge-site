@@ -56,11 +56,16 @@
     "leadTime": "2 дня",
     "description": "",
     "stock": true,
-    "collections": [],
+    "collections": [
+      "collection-mxwknpkm"
+    ],
     "image": "assets/products/model-mxwm0xbt.webp",
     "images": [
       "assets/products/model-mxwm0xbt.webp"
-    ]
+    ],
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4
   },
   {
     "id": "model-mxwm0hsg",
