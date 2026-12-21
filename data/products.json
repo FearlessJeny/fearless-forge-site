@@ -1,5 +1,24 @@
 [
   {
+    "id": "model-mxxwyw50",
+    "sku": "07",
+    "name": "Новая 3D-модель",
+    "price": 1500,
+    "category": "vases",
+    "material": "PLA",
+    "size": "12 см",
+    "leadTime": "2 дня",
+    "description": "",
+    "stock": true,
+    "newDays": 1,
+    "newSince": "2026-12-21T23:37:49.862Z",
+    "newUntil": "2026-12-22T23:37:49.862Z",
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": []
+  },
+  {
     "id": "model-mxxu05q0",
     "sku": "06",
     "name": "Новая 3D-модель",
