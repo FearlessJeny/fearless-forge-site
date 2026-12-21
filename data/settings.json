@@ -461,7 +461,7 @@
       },
       "search": {
         "text": "extrude-3d",
-        "image": "inherit",
+        "image": "none",
         "surface": "none",
         "background": "none"
       },
@@ -514,7 +514,7 @@
       "transitionMs": 300
     },
     "productCards": {
-      "reveal": "fade-left",
+      "reveal": "flip-up",
       "trigger": "once",
       "durationMs": 600,
       "delayMs": 0,
