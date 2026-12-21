@@ -574,7 +574,7 @@
     },
     "header": {
       "reveal": "fade-down",
-      "trigger": "once",
+      "trigger": "disabled",
       "durationMs": 600,
       "delayMs": 0,
       "staggerMs": 80,
@@ -583,7 +583,7 @@
     },
     "productCards": {
       "reveal": "fade-up",
-      "trigger": "once",
+      "trigger": "disabled",
       "durationMs": 600,
       "delayMs": 0,
       "staggerMs": 60,
@@ -592,7 +592,7 @@
     },
     "favorites": {
       "reveal": "none",
-      "trigger": "on-change",
+      "trigger": "disabled",
       "durationMs": 400,
       "delayMs": 0,
       "staggerMs": 50,
@@ -601,7 +601,7 @@
     },
     "filters": {
       "reveal": "none",
-      "trigger": "once",
+      "trigger": "disabled",
       "durationMs": 400,
       "delayMs": 0,
       "staggerMs": 40,
@@ -610,7 +610,7 @@
     },
     "footer": {
       "reveal": "none",
-      "trigger": "once",
+      "trigger": "disabled",
       "durationMs": 800,
       "delayMs": 0,
       "staggerMs": 100,
