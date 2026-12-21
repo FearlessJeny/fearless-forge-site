@@ -251,7 +251,7 @@
     },
     "menuAnimation": {
       "preset": "cards",
-      "durationMs": 280,
+      "durationMs": 600,
       "staggerMs": 50,
       "respectReducedMotion": true
     }
