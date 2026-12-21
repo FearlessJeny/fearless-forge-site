@@ -397,19 +397,19 @@
     "showBadge": false
   },
   "theme": {
-    "preset": "logo",
+    "preset": "ice-blue",
     "colors": {
-      "night": "#0a0705",
-      "base": "#0c0908",
-      "panel": "#171312",
-      "panelHi": "#1e1917",
-      "ink": "#f6f4f3",
-      "mute": "#ada29f",
-      "accent": "#f34a0c",
-      "forge": "#a046f6",
-      "accentSoft": "#f67d50",
+      "night": "#05070c",
+      "base": "#070a10",
+      "panel": "#10141c",
+      "panelHi": "#161b25",
+      "ink": "#f1f5f9",
+      "mute": "#94a3b8",
+      "accent": "#3b82f6",
+      "forge": "#f97316",
+      "accentSoft": "#93c5fd",
       "statusSuccess": "#22c55e",
-      "forgeAmber": "#cf59f7"
+      "forgeAmber": "#f59e0b"
     }
   },
   "effects": {
