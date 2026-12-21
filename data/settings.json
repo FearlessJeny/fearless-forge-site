@@ -573,7 +573,7 @@
       }
     },
     "header": {
-      "reveal": "fade-down",
+      "reveal": "none",
       "trigger": "disabled",
       "durationMs": 600,
       "delayMs": 0,
@@ -582,7 +582,7 @@
       "transitionMs": 300
     },
     "productCards": {
-      "reveal": "fade-up",
+      "reveal": "none",
       "trigger": "disabled",
       "durationMs": 600,
       "delayMs": 0,
