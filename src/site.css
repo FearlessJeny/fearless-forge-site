@@ -1107,6 +1107,24 @@ nav[data-header-menu] {
   gap: var(--ff-menu-gap, 14px);
 }
 
+.ff-header-mobile-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(4px, var(--ff-menu-gap, 14px), 12px);
+  padding: 0 12px 8px;
+}
+
+.ff-header-mobile-bar--scroll {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ff-header-mobile-bar[hidden] {
+  display: none;
+}
+
 nav[data-header-menu-mobile] {
   display: flex;
   flex-direction: column;
@@ -1445,6 +1463,25 @@ a.ff-nav-btn.ff-nav-btn--mode-icon-only .ff-nav-btn__icon {
 .ff-action-btn.is-noborder.is-transparent:hover {
   box-shadow: none;
   filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ffa-hover) 72%, transparent));
+}
+
+.ff-action-btn.ff-action-btn--in-burger {
+  width: 100%;
+  height: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  justify-content: flex-start;
+}
+
+.ff-action-btn.ff-action-btn--in-burger[data-ff-aos]:not(.ff-aos-in) {
+  opacity: 1;
+  transform: none;
+}
+
+.ff-action-btn--in-burger [data-fav-count],
+.ff-action-btn--in-burger [data-cart-count] {
+  position: static;
+  margin-left: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

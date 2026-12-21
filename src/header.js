@@ -2,7 +2,7 @@
   if (!window.FormaSettings) return;
 
   var DESKTOP_CLASS = "ff-nav-btn inline-flex min-h-10 items-center gap-2 px-3.5 text-sm font-semibold transition";
-  var MOBILE_CLASS = "ff-nav-btn ff-nav-btn--mobile flex min-h-11 items-center px-3.5 text-sm font-semibold transition";
+  var MOBILE_CLASS = "ff-nav-btn ff-nav-btn--mobile flex min-h-11 items-center gap-2 px-3.5 text-sm font-semibold transition";
 
   function pageName(pathname) {
     var name = String(pathname || "").split("/").pop();
@@ -92,6 +92,9 @@
     whatsapp: '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/><path d="M9.5 9.5c.4 1.9 1.6 3.4 3.5 4.3l1.2-1.2 2 1-.5 1.7c-3.6 0-6.9-3.2-7.2-6.8l1.7-.5 1 2Z"/>'
   };
 
+  var SYS_KEYS = ["favorites", "cart", "whatsapp"];
+  var DESKTOP_QUERY = "(min-width: 1024px)";
+
   function findActionNode(key) {
     var byAttr = document.querySelector('header [data-header-action="' + key + '"]');
     if (byAttr) return byAttr;
@@ -101,25 +104,25 @@
     return null;
   }
 
-  function applyActionButton(key, cfg) {
-    var el = findActionNode(key);
+  function hideNode(el) {
+    el.hidden = true;
+    el.style.display = "none";
+  }
+
+  function applyActionButton(key, cfg, el, inBurger) {
     if (!el || !cfg) return;
-    if (!cfg.visible) {
-      el.hidden = true;
-      el.style.display = "none";
-      return;
-    }
     el.hidden = false;
     el.style.display = "";
 
     var badge = el.querySelector("[data-fav-count], [data-cart-count]");
-    var mode = cfg.displayMode || "icon-text";
+    var mode = inBurger ? "icon-text" : (cfg.displayMode || "icon-text");
     var classes = [
       "ff-action-btn",
       "ff-action-btn--" + key,
       "ff-action-btn--mode-" + mode
     ];
-    if (cfg.square) classes.push("is-square");
+    if (inBurger) classes.push("ff-action-btn--in-burger");
+    else if (cfg.square) classes.push("is-square");
     if (cfg.transparentBg) classes.push("is-transparent");
     if (cfg.noBorder) classes.push("is-noborder");
     ["ff-m-timed", "ff-aos-in"].forEach(function (motionClass) {
@@ -174,11 +177,121 @@
     el.style.setProperty("--ffa-hover", FormaSettings.themeColor(cfg.hoverColor, "#a855f7"));
   }
 
-  function applyActions(actions) {
-    if (!actions) return;
-    ["favorites", "cart", "whatsapp"].forEach(function (key) {
-      applyActionButton(key, actions[key]);
+  function collectParts() {
+    var root = document.querySelector("header");
+    if (!root) return null;
+    var nodes = {};
+    SYS_KEYS.forEach(function (key) {
+      var el = findActionNode(key);
+      if (!el) return;
+      el.setAttribute("data-header-action", key);
+      nodes[key] = el;
     });
+    var details = root.querySelector("details[data-menu]");
+    var burger = root.querySelector("[data-header-menu-mobile]");
+    var anyNode = nodes.cart || nodes.favorites || nodes.whatsapp;
+    return {
+      root: root,
+      mobileBar: null,
+      nodes: nodes,
+      nav: root.querySelector("[data-header-menu]"),
+      row: details ? details.parentNode : (anyNode ? anyNode.parentNode : null),
+      details: details,
+      burger: burger,
+      burgerWa: burger ? burger.querySelector("a[data-whatsapp-direct]:not([data-header-action])") : null
+    };
+  }
+
+  function ensureMobileBar(parts) {
+    if (!parts.mobileBar) {
+      var bar = document.createElement("nav");
+      bar.setAttribute("aria-label", "Меню");
+      bar.setAttribute("data-header-mobile-bar", "");
+      bar.hidden = true;
+      parts.root.append(bar);
+      parts.mobileBar = bar;
+    }
+    return parts.mobileBar;
+  }
+
+  function renderLayout(header, parts) {
+    var isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
+    var layout = header.layout[isDesktop ? "desktop" : "mobile"];
+    var actions = header.actions;
+    var itemMap = {};
+    header.menuItems.forEach(function (item) { if (item.visible) itemMap[item.id] = item; });
+
+    function isRenderable(id) {
+      if (id.indexOf("sys:") === 0) {
+        var key = id.slice(4);
+        return Boolean(parts.nodes[key] && actions[key] && actions[key].visible);
+      }
+      return Boolean(itemMap[id]);
+    }
+
+    var topIds = layout.top.filter(isRenderable);
+    var burgerIds = layout.burger.filter(isRenderable);
+
+    document.querySelectorAll("header [data-menu-item]").forEach(function (node) { node.remove(); });
+    SYS_KEYS.forEach(function (key) {
+      var el = parts.nodes[key];
+      if (!el) return;
+      if (parts.row) parts.row.insertBefore(el, parts.details && parts.details.parentNode === parts.row ? parts.details : null);
+      hideNode(el);
+    });
+
+    function place(id, container, before, inBurger) {
+      var node;
+      if (id.indexOf("sys:") === 0) {
+        var key = id.slice(4);
+        node = parts.nodes[key];
+        applyActionButton(key, actions[key], node, inBurger);
+      } else {
+        node = createLink(itemMap[id], inBurger ? MOBILE_CLASS : DESKTOP_CLASS);
+      }
+      container.insertBefore(node, before);
+    }
+
+    var rowBefore = parts.details && parts.details.parentNode === parts.row ? parts.details : null;
+    var bar = ensureMobileBar(parts);
+    if (isDesktop) {
+      bar.hidden = true;
+      var leadingInNav = 0;
+      if (parts.nav) {
+        while (leadingInNav < topIds.length && topIds[leadingInNav].indexOf("sys:") !== 0) leadingInNav++;
+        topIds.slice(0, leadingInNav).forEach(function (id) { place(id, parts.nav, null, false); });
+      }
+      if (parts.row) topIds.slice(leadingInNav).forEach(function (id) { place(id, parts.row, rowBefore, false); });
+    } else {
+      var barIds = topIds.filter(function (id) { return id.indexOf("sys:") !== 0; });
+      if (parts.row) {
+        topIds.filter(function (id) { return id.indexOf("sys:") === 0; }).forEach(function (id) { place(id, parts.row, rowBefore, false); });
+      }
+      barIds.forEach(function (id) { place(id, bar, null, false); });
+      bar.className = "ff-header-mobile-bar" + (header.mobileMode === "scroll" ? " ff-header-mobile-bar--scroll" : "");
+      bar.style.setProperty("--ff-menu-gap", header.menuGapPx + "px");
+      bar.hidden = barIds.length === 0;
+    }
+
+    var wa = header.burgerWhatsapp;
+    var showWa = Boolean(parts.burgerWa && (isDesktop ? wa.showDesktop : wa.showMobile));
+    if (parts.burgerWa) {
+      if (showWa) {
+        parts.burgerWa.hidden = false;
+        parts.burgerWa.style.display = "";
+        parts.burgerWa.textContent = wa.label;
+      } else {
+        hideNode(parts.burgerWa);
+      }
+    }
+    if (parts.burger) {
+      burgerIds.forEach(function (id) { place(id, parts.burger, parts.burgerWa, true); });
+    }
+    if (parts.details) {
+      var hasBurger = burgerIds.length > 0 || showWa;
+      parts.details.style.display = hasBurger ? (isDesktop ? "block" : "") : "none";
+      if (!hasBurger) parts.details.open = false;
+    }
   }
 
   function apply(header) {
@@ -194,25 +307,20 @@
       node.style.color = FormaSettings.themeColor(header.brandPart2Color);
     });
 
-    var items = header.menuItems.filter(function (item) { return item.visible; });
     var gap = typeof header.menuGapPx === "number" ? header.menuGapPx : 14;
 
     document.querySelectorAll("[data-header-menu], [data-header-menu-mobile]").forEach(function (nav) {
       nav.style.setProperty("--ff-menu-gap", gap + "px");
     });
 
-    document.querySelectorAll("[data-header-menu]").forEach(function (nav) {
-      nav.textContent = "";
-      items.forEach(function (item) { nav.append(createLink(item, DESKTOP_CLASS)); });
-    });
+    var parts = collectParts();
+    if (!parts) return;
+    renderLayout(header, parts);
 
-    document.querySelectorAll("[data-header-menu-mobile]").forEach(function (nav) {
-      nav.querySelectorAll("[data-menu-item]").forEach(function (node) { node.remove(); });
-      var anchor = nav.firstChild;
-      items.forEach(function (item) { nav.insertBefore(createLink(item, MOBILE_CLASS), anchor); });
-    });
-
-    if (header.actions) applyActions(header.actions);
+    var query = window.matchMedia(DESKTOP_QUERY);
+    var rerender = function () { renderLayout(header, parts); };
+    if (query.addEventListener) query.addEventListener("change", rerender);
+    else if (query.addListener) query.addListener(rerender);
   }
 
   FormaSettings.load().then(function (result) {

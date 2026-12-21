@@ -568,7 +568,7 @@
   var MENU_DISPLAY_MODES = ["text", "icon-text", "icon-only"];
   var MENU_ICON_TYPES = ["none", "home", "grid", "layers", "cart", "phone", "sparkles", "custom"];
 
-  function normalizeMenuItem(source) {
+  function normalizeMenuItem(source, index) {
     var s = source && typeof source === "object" ? source : {};
     var shape = MENU_SHAPES.indexOf(s.shape) !== -1 ? s.shape : "text";
     var effect = MENU_EFFECTS.indexOf(s.effect) !== -1 ? s.effect : "none";
@@ -578,9 +578,13 @@
     var iconUrl = safeImage(s.iconUrl);
     if (iconType === "custom" && !iconUrl) iconType = "none";
     return {
+      id: String(s.id || "").trim().replace(/[^\w:-]/g, "").slice(0, 40) || ("mi-" + (index || 0)),
       label: text(s.label, 40),
       url: safeHref(s.url),
       visible: !(s.visible === false),
+      showDesktop: !(s.showDesktop === false),
+      showMobile: !(s.showMobile === false),
+      mobileOrder: clamp(s.mobileOrder, 0, 999, index || 0),
       shape: radiusPx >= 999 ? "pill" : (radiusPx > 0 ? "rounded" : "text"),
       radiusPx: radiusPx,
       displayMode: MENU_DISPLAY_MODES.indexOf(s.displayMode) !== -1 ? s.displayMode : "text",
@@ -634,9 +638,72 @@
     };
   }
 
+  var HEADER_SYS_KEYS = ["favorites", "cart", "whatsapp"];
+  var HEADER_MOBILE_MODES = ["burger", "compact", "scroll"];
+
+  function defaultHeaderLayout(items, actions, mobileMode) {
+    var sys = HEADER_SYS_KEYS.filter(function (key) { return actions[key].visible; })
+      .map(function (key) { return "sys:" + key; });
+    var deskTop = items.filter(function (item) { return item.visible && item.showDesktop; })
+      .map(function (item) { return item.id; }).concat(sys);
+    var mobItems = items.filter(function (item) { return item.visible && item.showMobile; })
+      .sort(function (a, b) { return a.mobileOrder - b.mobileOrder; })
+      .map(function (item) { return item.id; });
+    var mobInTop = mobileMode === "compact" || mobileMode === "scroll";
+    return {
+      desktop: { top: deskTop, burger: [] },
+      mobile: { top: sys.concat(mobInTop ? mobItems : []), burger: mobInTop ? [] : mobItems }
+    };
+  }
+
+  function normalizeHeaderLayout(source, items, actions, mobileMode) {
+    var fallback = defaultHeaderLayout(items, actions, mobileMode);
+    var valid = {};
+    HEADER_SYS_KEYS.forEach(function (key) { valid["sys:" + key] = true; });
+    items.forEach(function (item) { valid[item.id] = true; });
+    var data = source && typeof source === "object" ? source : null;
+    var result = {};
+    ["desktop", "mobile"].forEach(function (device) {
+      var dev = data && data[device];
+      if (!dev || typeof dev !== "object" || (!Array.isArray(dev.top) && !Array.isArray(dev.burger))) {
+        result[device] = fallback[device];
+        return;
+      }
+      var seen = {};
+      var clean = function (list) {
+        return (Array.isArray(list) ? list : []).map(function (id) {
+          return String(id || "").trim();
+        }).filter(function (id) {
+          if (!id || !valid[id] || seen[id]) return false;
+          seen[id] = true;
+          return true;
+        });
+      };
+      result[device] = { top: clean(dev.top), burger: clean(dev.burger) };
+    });
+    return result;
+  }
+
+  function normalizeBurgerWhatsapp(source) {
+    var s = source && typeof source === "object" ? source : {};
+    return {
+      showDesktop: s.showDesktop === true,
+      showMobile: typeof s.showMobile === "boolean" ? s.showMobile : true,
+      label: text(s.label, 60, "WhatsApp: новинки и вопросы") || "WhatsApp: новинки и вопросы",
+      url: s.url ? safeHref(s.url) : ""
+    };
+  }
+
   function normalizeHeader(source) {
     var data = source && typeof source === "object" ? source : {};
     var base = DEFAULTS.header;
+    var menuItems = Array.isArray(data.menuItems)
+      ? data.menuItems.slice(0, MAX_MENU_ITEMS).map(normalizeMenuItem).filter(function (item) {
+        return item.label && item.url;
+      })
+      : clone(base.menuItems).map(normalizeMenuItem);
+    var actions = normalizeHeaderActions(data.actions);
+    var mobileMode = HEADER_MOBILE_MODES.indexOf(data.mobileMode) !== -1 ? data.mobileMode : "burger";
     return {
       logoUrl: safeImage(data.logoUrl) || base.logoUrl,
       brandPart1Text: text(data.brandPart1Text, 30, base.brandPart1Text),
@@ -644,12 +711,11 @@
       brandPart2Text: text(data.brandPart2Text, 30, base.brandPart2Text),
       brandPart2Color: color(data.brandPart2Color, base.brandPart2Color),
       menuGapPx: clamp(data.menuGapPx, 0, 48, base.menuGapPx),
-      menuItems: Array.isArray(data.menuItems)
-        ? data.menuItems.slice(0, MAX_MENU_ITEMS).map(normalizeMenuItem).filter(function (item) {
-          return item.label && item.url;
-        })
-        : clone(base.menuItems),
-      actions: normalizeHeaderActions(data.actions)
+      mobileMode: mobileMode,
+      menuItems: menuItems,
+      actions: actions,
+      layout: normalizeHeaderLayout(data.layout, menuItems, actions, mobileMode),
+      burgerWhatsapp: normalizeBurgerWhatsapp(data.burgerWhatsapp)
     };
   }
 
