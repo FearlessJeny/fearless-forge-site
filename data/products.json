@@ -1,5 +1,19 @@
 [
   {
+    "id": "model-mxwm0hsg",
+    "sku": "02",
+    "name": "Новая 3D-модель",
+    "price": 1500,
+    "category": "figures",
+    "material": "PLA",
+    "size": "12 см",
+    "leadTime": "2 дня",
+    "description": "",
+    "stock": true,
+    "collections": [],
+    "image": "assets/products/model-mxwm0hsg.webp"
+  },
+  {
     "id": "model-mxwgj4pt",
     "sku": "01",
     "name": "Джейсон",
