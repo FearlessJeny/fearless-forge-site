@@ -94,7 +94,7 @@
     "sku": "01",
     "name": "Джейсон",
     "price": 350,
-    "category": "Игрушки",
+    "category": "toys",
     "material": "PLA +",
     "size": "40 см",
     "leadTime": "5 дня",
@@ -110,8 +110,8 @@
       "assets/products/model-mxwgj4pt-2.webp"
     ],
     "galleryMode": "auto",
-    "galleryEffect": "fade",
-    "galleryInterval": 4,
+    "galleryEffect": "slide",
+    "galleryInterval": 8,
     "video": "assets/products/model-mxwgj4pt.mp4"
   }
 ]
