@@ -462,8 +462,8 @@
       "search": {
         "text": "extrude-3d",
         "image": "inherit",
-        "surface": "inherit",
-        "background": "inherit"
+        "surface": "none",
+        "background": "none"
       },
       "filters": {
         "text": "inherit",
@@ -478,9 +478,9 @@
         "background": "inherit"
       },
       "collections": {
-        "text": "inherit",
-        "image": "inherit",
-        "surface": "inherit",
+        "text": "hover-bloom",
+        "image": "glass-sweep",
+        "surface": "frosted-glass",
         "background": "inherit"
       },
       "footer": {
