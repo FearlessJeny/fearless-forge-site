@@ -710,6 +710,14 @@
     start();
   }
 
+  var COL_POSITIONS = {
+    center: "center center",
+    top: "center top",
+    bottom: "center bottom",
+    left: "left center",
+    right: "right center"
+  };
+
   function initCollections(products, settings) {
     var root = document.querySelector("#collections-grid");
     if (!root) return;
@@ -734,7 +742,12 @@
     }
 
     var allProducts = Array.isArray(products) ? products : [];
-    root.className = "mt-8 grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-3";
+    var grid = (settings && settings.collectionsGrid) || {};
+    var colsDesktop = Math.min(4, Math.max(1, Number(grid.desktop) || 3));
+    var colsMobile = Math.min(3, Math.max(1, Number(grid.mobile) || 1));
+    root.className = "col-grid mt-8 grid items-start gap-4";
+    root.style.setProperty("--col-cols-d", String(colsDesktop));
+    root.style.setProperty("--col-cols-m", String(colsMobile));
     list.forEach(function (col) {
       var items = allProducts.filter(function (p) {
         return Forma.productCollections(p).indexOf(col.id) !== -1;
@@ -748,7 +761,8 @@
       var fit = col.imageFit || "contain";
       var aspect = col.cardAspect || "4/3";
       var pos = col.objectPosition || "center";
-      var span = col.cardSpan || 1;
+      var span = Math.max(1, Number(col.cardSpan) || 1);
+      var zoom = Math.min(200, Math.max(100, Number(col.imageZoom) || 100));
 
       var link = el("a", "col-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50");
       link.href = "catalog.html?collection=" + encodeURIComponent(col.id);
@@ -756,17 +770,18 @@
       var media = el("div", "col-card__media relative w-full overflow-hidden bg-night/80");
       if (fit === "natural" || aspect === "auto") {
         media.style.aspectRatio = "auto";
-      } else if (aspect === "custom") {
-        media.style.height = (col.cardHeightPx || 240) + "px";
       } else {
         media.style.aspectRatio = aspect;
       }
 
       if (coverUrl) {
-        var img = el("img", "col-card__img transition duration-500 group-hover:scale-[1.03]");
+        var img = el("img", "col-card__img");
         img.src = coverUrl;
         img.alt = col.title || "";
         img.loading = "lazy";
+        var cssPos = COL_POSITIONS[pos] || COL_POSITIONS.center;
+        img.style.setProperty("--col-zoom", String(zoom / 100));
+        img.style.transformOrigin = cssPos;
         if (fit === "natural") {
           img.style.width = "100%";
           img.style.height = "auto";
@@ -775,7 +790,7 @@
           img.style.width = "100%";
           img.style.height = "100%";
           img.style.objectFit = fit;
-          img.style.objectPosition = pos;
+          img.style.objectPosition = cssPos;
         }
         media.append(img);
       } else {
@@ -798,8 +813,8 @@
       link.append(body);
 
       var item = el("li");
-      if (span === 2) item.className = "sm:col-span-2";
-      else if (span === 3) item.className = "sm:col-span-2 lg:col-span-3";
+      item.style.setProperty("--col-span-d", String(Math.min(span, colsDesktop)));
+      item.style.setProperty("--col-span-m", String(Math.min(span, colsMobile)));
       item.append(link);
       root.append(item);
     });

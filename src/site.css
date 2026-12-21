@@ -1635,9 +1635,43 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
   animation: ffMenuCurtain var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+.col-grid {
+  grid-template-columns: repeat(var(--col-cols-d, 3), minmax(0, 1fr));
+}
+
+.col-grid > li {
+  min-width: 0;
+  grid-column: span var(--col-span-d, 1);
+}
+
+@media (max-width: 768px) {
+  .col-grid {
+    grid-template-columns: repeat(var(--col-cols-m, 1), minmax(0, 1fr));
+  }
+
+  .col-grid > li {
+    grid-column: span var(--col-span-m, 1);
+  }
+}
+
+.col-card__img {
+  transform: scale(var(--col-zoom, 1));
+  transition: transform 0.5s ease;
+}
+
+.col-card:hover .col-card__img,
+.col-card:focus-visible .col-card__img {
+  transform: scale(calc(var(--col-zoom, 1) * 1.03));
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .col-card:hover .col-card__img,
+  .col-card:focus-visible .col-card__img {
+    transform: scale(var(--col-zoom, 1));
   }
 
   *,

@@ -325,6 +325,7 @@
     },
     collectionsTitle: "Коллекции",
     collectionsSubtitle: "Модели, собранные по коллекциям",
+    collectionsGrid: { desktop: 3, mobile: 1 },
     collections: [],
     catalog: {
       showFilters: true,
@@ -811,9 +812,17 @@
     };
   }
 
-  var COLLECTION_ASPECTS = ["4/3", "16/10", "1/1", "3/4", "auto", "custom"];
+  var COLLECTION_ASPECTS = ["4/3", "16/10", "1/1", "3/4", "auto"];
   var COLLECTION_FITS = ["contain", "cover", "fill", "natural"];
   var COLLECTION_POSITIONS = ["center", "top", "bottom", "left", "right"];
+
+  function normalizeCollectionsGrid(source) {
+    var s = source && typeof source === "object" ? source : {};
+    return {
+      desktop: clamp(s.desktop, 1, 4, 3),
+      mobile: clamp(s.mobile, 1, 3, 1)
+    };
+  }
 
   function normalizeCollection(source) {
     var s = source && typeof source === "object" ? source : {};
@@ -830,10 +839,10 @@
       showDescription: !(s.showDescription === false),
       showCount: !(s.showCount === false),
       cardAspect: cardAspect,
-      cardHeightPx: clamp(s.cardHeightPx, 140, 640, 240),
-      cardSpan: clamp(s.cardSpan, 1, 3, 1),
+      cardSpan: clamp(s.cardSpan, 1, 4, 1),
       imageFit: imageFit,
-      objectPosition: objectPosition
+      objectPosition: objectPosition,
+      imageZoom: clamp(s.imageZoom, 100, 200, 100)
     };
   }
 
@@ -1069,6 +1078,7 @@
       header: normalizeHeader(data.header),
       collectionsTitle: text(data.collectionsTitle, 60, base.collectionsTitle),
       collectionsSubtitle: text(data.collectionsSubtitle, 140, base.collectionsSubtitle),
+      collectionsGrid: normalizeCollectionsGrid(data.collectionsGrid),
       collections: Array.isArray(data.collections)
         ? data.collections.slice(0, MAX_COLLECTIONS).map(normalizeCollection).filter(function (c) {
           return c.id && c.title;
