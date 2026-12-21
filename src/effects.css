@@ -177,21 +177,18 @@
    3. BUTTON & CARD SURFACE EFFECTS (5)
    ========================================================================== */
 .ff-fx-border-trace article,
-.ff-fx-border-trace button,
-.ff-fx-border-trace .cat-filter-btn,
+.ff-fx-border-trace button:not(.cat-filter-btn),
 .ff-fx-border-trace .fx-t-surface {
   animation: ff-fx-border-trace 5s ease-in-out infinite;
 }
 
 .ff-fx-pulse-glow article,
-.ff-fx-pulse-glow .cat-filter-btn,
 .ff-fx-pulse-glow .hero-search-btn,
 .ff-fx-pulse-glow .fx-t-surface {
   animation: ff-fx-pulse-glow 3.2s ease-in-out infinite;
 }
 
 .ff-fx-frosted-glass article,
-.ff-fx-frosted-glass .cat-filter-btn,
 .ff-fx-frosted-glass .fx-t-surface {
   backdrop-filter: blur(calc(10px * var(--ff-fx-intensity, 0.5)));
   -webkit-backdrop-filter: blur(calc(10px * var(--ff-fx-intensity, 0.5)));
@@ -200,7 +197,6 @@
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .ff-fx-frosted-glass article,
-  .ff-fx-frosted-glass .cat-filter-btn,
   .ff-fx-frosted-glass .fx-t-surface {
     background-color: rgba(18, 18, 22, 0.88) !important;
   }
@@ -214,19 +210,16 @@
 }
 
 .ff-fx-lift-shadow article,
-.ff-fx-lift-shadow .cat-filter-btn,
 .ff-fx-lift-shadow .fx-t-surface {
   transition: transform 0.22s ease, box-shadow 0.22s ease;
 }
 .ff-fx-lift-shadow article:hover,
-.ff-fx-lift-shadow .cat-filter-btn:hover,
 .ff-fx-lift-shadow .fx-t-surface:hover {
   transform: translateY(calc(-4px * var(--ff-fx-intensity, 0.5)));
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.4), 0 0 calc(16px * var(--ff-fx-intensity, 0.5)) rgba(var(--ff-accent-rgb, 168, 85, 247), calc(0.25 * var(--ff-fx-intensity, 0.5)));
 }
 
 .ff-fx-aurora-ring article,
-.ff-fx-aurora-ring .cat-filter-btn,
 .ff-fx-aurora-ring .fx-t-surface {
   animation: ff-fx-aurora-ring 7s ease-in-out infinite;
 }

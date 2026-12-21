@@ -92,7 +92,6 @@
   var MAX_COLLECTIONS = 30;
   var MAX_FILTER_BUTTONS = 20;
 
-  var FILTER_TYPES = ["all", "tag", "collection", "search"];
   var FILTER_DISPLAY_MODES = ["text-icon", "icon-text", "text-only", "icon-only"];
   var FILTER_EFFECTS = ["none", "glow-soft", "glow-neon", "gradient", "pulse", "shimmer", "scale-hover"];
   var FILTER_ICON_SCALE = [100, 220];
@@ -336,9 +335,9 @@
       paddingY: 8,
       paddingX: 16,
       filterButtons: [
-        { id: "flt-all", label: "Все", filterType: "all", filterValue: "", visible: true, order: 0 },
-        { id: "flt-new", label: "Новинки", filterType: "tag", filterValue: "Новинки", visible: true, order: 1 },
-        { id: "flt-figures", label: "Фигуры", filterType: "collection", filterValue: "figures", visible: true, order: 2 }
+        { id: "flt-all", label: "Все", filterCategory: "all", visible: true, order: 0 },
+        { id: "flt-figures", label: "Фигуры", filterCategory: "figures", visible: true, order: 1 },
+        { id: "flt-toys", label: "Игрушки", filterCategory: "toys", visible: true, order: 2 }
       ]
     }
   };
@@ -991,11 +990,35 @@
     }
   }
 
+  function resolveFilterCategory(s) {
+    var direct = text(s.filterCategory, 120);
+    if (direct) {
+      var dLow = direct.toLowerCase();
+      return (dLow === "all" || dLow === "все") ? "all" : direct;
+    }
+    var catalogCat = text(s.catalogCategory, 120);
+    if (catalogCat && catalogCat.toLowerCase() !== "all" && catalogCat.toLowerCase() !== "все") {
+      return catalogCat;
+    }
+    var catVal = text(s.category, 120);
+    if (catVal && catVal.toLowerCase() !== "all" && catVal.toLowerCase() !== "все") {
+      return catVal;
+    }
+    var rawFt = String(s.filterType || "all").trim().toLowerCase();
+    var rawFv = text(s.filterValue, 120);
+    if (rawFv && rawFt !== "all" && rawFt !== "new") {
+      var fvLow = rawFv.toLowerCase();
+      if (fvLow !== "all" && fvLow !== "все" && fvLow !== "новинки" && fvLow !== "new") {
+        return rawFv;
+      }
+    }
+    return "all";
+  }
+
   function normalizeFilterButton(source, idx) {
     var s = source && typeof source === "object" ? source : {};
     var d = FILTER_BTN_DEFAULTS;
     var rawId = String(s.id || ("flt-" + (idx + 1))).replace(/[^a-z0-9_-]+/gi, "-").slice(0, 40) || ("flt-" + (idx + 1));
-    var filterType = FILTER_TYPES.indexOf(s.filterType) !== -1 ? s.filterType : "all";
     var rawIcon = String(s.icon || s.iconType || "").toLowerCase();
     var icon = /^[a-z0-9-]{1,24}$/.test(rawIcon) ? rawIcon : d.icon;
     var iconUrl = safeImage(s.iconUrl);
@@ -1005,8 +1028,7 @@
     return {
       id: rawId,
       label: text(s.label, 40),
-      filterType: filterType,
-      filterValue: text(s.filterValue, 120),
+      filterCategory: resolveFilterCategory(s),
       visible: !(s.visible === false),
       order: clamp(s.order, 0, 999, idx),
       radiusPx: clamp(s.radiusPx, 0, 999, d.radiusPx),

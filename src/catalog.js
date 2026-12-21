@@ -28,9 +28,9 @@
     showFilters: true,
     gapPx: 8,
     filterButtons: [
-      { id: "flt-all", label: "Все", filterType: "all", filterValue: "", visible: true, order: 0 },
-      { id: "flt-new", label: "Новинки", filterType: "tag", filterValue: "Новинки", visible: true, order: 1 },
-      { id: "flt-figures", label: "Фигуры", filterType: "collection", filterValue: "figures", visible: true, order: 2 }
+      { id: "flt-all", label: "Все", filterCategory: "all", visible: true, order: 0 },
+      { id: "flt-figures", label: "Фигуры", filterCategory: "figures", visible: true, order: 1 },
+      { id: "flt-toys", label: "Игрушки", filterCategory: "toys", visible: true, order: 2 }
     ]
   };
   var loaded = false;
@@ -45,45 +45,72 @@
     return null;
   }
 
+  function normCat(value) {
+    if (window.Forma && typeof Forma.normalizeCategory === "function") {
+      return Forma.normalizeCategory(value);
+    }
+    return String(value == null ? "" : value).trim().toLowerCase().replace(/ё/g, "е");
+  }
+
+  function buttonCategory(btn) {
+    if (!btn) return "all";
+    var raw = btn.filterCategory != null && String(btn.filterCategory).trim() !== ""
+      ? String(btn.filterCategory).trim()
+      : String(btn.catalogCategory || btn.category || "").trim();
+    if (!raw) return "all";
+    var low = normCat(raw);
+    if (!low || low === "all" || low === "все") return "all";
+    return raw;
+  }
+
+  function isAllButton(btn) {
+    return Boolean(btn && buttonCategory(btn) === "all");
+  }
+
   function filterKeyForButton(btn) {
     if (!btn) return "all";
-    if (btn.filterType === "all") return "all";
+    if (isAllButton(btn)) return "all";
     return "btn:" + btn.id;
   }
 
-  function isButtonActive(btn) {
-    var f = state.filter;
-    if (btn.filterType === "all") return f === "all" || f === "btn:" + btn.id;
-    if (f === "btn:" + btn.id) return true;
-    if (f === "new" && btn.filterType === "tag" && String(btn.filterValue || "").toLowerCase() === "новинки") return true;
-    if (f.indexOf("tag:") === 0 && btn.filterType === "tag" && f.slice(4).toLowerCase() === String(btn.filterValue || "").toLowerCase()) return true;
-    if (f.indexOf("cat:") === 0 && btn.filterType === "collection" && f.slice(4) === String(btn.filterValue || "")) return true;
-    return false;
+  function resolveActiveButtonId(list) {
+    if (!Array.isArray(list) || !list.length) return null;
+    var f = state.filter || "all";
+    if (f === "fav") return null;
+
+    if (f.indexOf("btn:") === 0) {
+      var targetId = f.slice(4);
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && list[i].id === targetId) return list[i].id;
+      }
+      return null;
+    }
+
+    if (f === "all") {
+      for (var j = 0; j < list.length; j++) {
+        if (isAllButton(list[j])) return list[j].id;
+      }
+      return null;
+    }
+
+    if (f.indexOf("cat:") === 0) {
+      var catKey = normCat(f.slice(4));
+      for (var n = 0; n < list.length; n++) {
+        var bCat = list[n];
+        if (bCat && !isAllButton(bCat) && normCat(buttonCategory(bCat)) === catKey) {
+          return bCat.id;
+        }
+      }
+      return null;
+    }
+
+    return null;
   }
 
-  function matchesConfiguredButton(btn, product, order) {
-    var val = String(btn.filterValue || "").trim();
-    var valLow = val.toLowerCase();
-    if (btn.filterType === "all") return true;
-    if (btn.filterType === "tag") {
-      if (!val) return true;
-      var hasTag = Forma.productTags(product).some(function (t) { return String(t).toLowerCase() === valLow; });
-      if (hasTag) return true;
-      if (valLow === "новинки" || valLow === "new") return order < Forma.NEW_COUNT;
-      if (String(product.category || "").toLowerCase() === valLow) return true;
-      if (String(Forma.categoryLabel(product.category) || "").toLowerCase() === valLow) return true;
-      return false;
-    }
-    if (btn.filterType === "collection") {
-      if (!val) return true;
-      if (Forma.productCollections(product).indexOf(val) !== -1) return true;
-      if ((product.category || "") === val) return true;
-      return false;
-    }
-    if (btn.filterType === "search") {
-      return val ? Forma.matchesQuery(product, val) : true;
-    }
-    return true;
+  function matchesConfiguredButton(btn, product) {
+    var cat = buttonCategory(btn);
+    if (cat === "all") return true;
+    return normCat(product.category) === normCat(cat);
   }
 
   function matchesFilter(product, order) {
@@ -96,9 +123,9 @@
     if (id === "fav") return Forma.favorites.has(product.id);
     if (id.indexOf("btn:") === 0) {
       var btn = findFilterButtonById(id.slice(4));
-      return btn ? matchesConfiguredButton(btn, product, order) : true;
+      return btn ? matchesConfiguredButton(btn, product) : true;
     }
-    if (id.indexOf("cat:") === 0) return (product.category || "") === id.slice(4);
+    if (id.indexOf("cat:") === 0) return normCat(product.category) === normCat(id.slice(4));
     if (id.indexOf("tag:") === 0) return Forma.productTags(product).indexOf(id.slice(4)) !== -1;
     return true;
   }
@@ -188,9 +215,11 @@
       .slice()
       .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
 
+    var activeBtnId = resolveActiveButtonId(list);
+
     list.forEach(function (btn) {
       var button = document.createElement("button");
-      var active = isButtonActive(btn);
+      var active = Boolean(activeBtnId && btn.id === activeBtnId);
       var mode = btn.displayMode === "text" ? "text-only" : (btn.displayMode || "text-only");
       var iconNode = mode !== "text-only" ? buildFilterIcon(btn) : null;
       var effectiveMode = iconNode ? mode : "text-only";
@@ -198,6 +227,7 @@
 
       var customMedia = Boolean(iconNode && btn.icon === "custom");
       var cls = "cat-filter-btn";
+      if (active) cls += " is-active";
       if (effectiveMode === "icon-only") cls += " cat-filter-btn--icon-only";
       if (customMedia) cls += " cat-filter-btn--custom-media";
       if (btn.effect && btn.effect !== "none") cls += " cat-filter-btn--" + btn.effect;
@@ -205,6 +235,7 @@
       button.type = "button";
       button.className = cls;
       button.setAttribute("aria-pressed", active ? "true" : "false");
+      button.setAttribute("data-active", active ? "true" : "false");
 
       var radius = typeof btn.radiusPx === "number" ? btn.radiusPx : 999;
       var bw = typeof btn.borderWidth === "number" ? btn.borderWidth : 1;
@@ -243,14 +274,15 @@
         button.style.backgroundColor = FormaSettings.themeColor(btn.activeBgColor, "#2a183d");
         button.style.borderColor = bw > 0 ? FormaSettings.themeColor(btn.activeBorderColor, "#a855f7") : "transparent";
         button.style.setProperty("--flt-glow", FormaSettings.themeColor(btn.activeGlowColor || btn.glowColor, "#a855f7"));
-        if (btn.effect === "none" && btn.activeGlowColor) {
+        if (btn.activeGlowColor && btn.effect !== "glow-soft" && btn.effect !== "glow-neon" && btn.effect !== "pulse") {
           button.style.boxShadow = "0 0 14px color-mix(in srgb, " + FormaSettings.themeColor(btn.activeGlowColor) + " 40%, transparent)";
         }
       } else {
         button.style.color = FormaSettings.themeColor(btn.textColor, "#9ca3af");
         button.style.backgroundColor = btn.transparentBg ? "transparent" : FormaSettings.themeColor(btn.bgColor, "#121216");
-        button.style.borderColor = bw > 0 ? (btn.borderColor || "#27272a") : "transparent";
+        button.style.borderColor = bw > 0 ? FormaSettings.themeColor(btn.borderColor, "#27272a") : "transparent";
         button.style.setProperty("--flt-glow", FormaSettings.themeColor(btn.glowColor, "#a855f7"));
+        button.style.boxShadow = "";
       }
 
       if (effectiveMode === "icon-only") {
@@ -335,6 +367,7 @@
     }
 
     grid.setAttribute("data-ff-view", state.filter === "fav" ? "favorites" : "all");
+    if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(grid);
     grid.replaceChildren();
     list.forEach(function (entry, index) {
       grid.append(Forma.createProductCard(entry.product, index, headingLevel, {

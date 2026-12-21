@@ -7,13 +7,58 @@
   var CART_KEY = "forma-cart";
   var FAV_KEY = "forma-favorites";
   var NEW_COUNT = 5;
+  // Ключи совпадают с CATEGORIES в admin/app.js.
   var CATEGORIES = {
-    light: "Свет",
-    decor: "Декор",
     figures: "Фигуры",
+    statuettes: "Статуэтки",
+    toys: "Игрушки",
+    decor: "Декор",
+    lamps: "Лампы",
+    light: "Свет",
+    vases: "Вазы",
+    kitchen: "Кухня",
+    cutters: "Формы для резки",
     furniture: "Мебель",
-    object: "Предметы"
+    object: "Предметы",
+    "keychains-nfc": "Брелоки и NFC",
+    "stands-organizers": "Подставки и органайзеры",
+    planters: "Кашпо и горшки",
+    "cosplay-masks": "Косплей и маски",
+    "accessories-gadgets": "Аксессуары и гаджеты",
+    "seasonal-gifts": "Сезонное и подарки"
   };
+
+  var CATEGORY_ALIASES = {
+    toys: "toys",
+    toy: "toys",
+    "игрушки": "toys",
+    "игрушка": "toys",
+    figures: "figures",
+    figure: "figures",
+    "фигуры": "figures",
+    "фигура": "figures",
+    "фигурки": "figures",
+    "фигурка": "figures",
+    decor: "decor",
+    "декор": "decor",
+    furniture: "furniture",
+    "мебель": "furniture",
+    light: "light",
+    "свет": "light",
+    object: "object",
+    "предметы": "object",
+    "предмет": "object"
+  };
+  Object.keys(CATEGORIES).forEach(function (key) {
+    CATEGORY_ALIASES[key] = key;
+    CATEGORY_ALIASES[CATEGORIES[key].toLowerCase().replace(/ё/g, "е")] = key;
+  });
+
+  function normalizeCategory(value) {
+    var key = String(value == null ? "" : value).trim().toLowerCase().replace(/ё/g, "е");
+    if (!key) return "";
+    return CATEGORY_ALIASES[key] || key;
+  }
 
   var SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   var ICON_PATHS = {
@@ -56,7 +101,8 @@
 
   function categoryLabel(value) {
     if (!value) return "Без категории";
-    return CATEGORIES[value] || value;
+    var norm = normalizeCategory(value);
+    return CATEGORIES[norm] || CATEGORIES[value] || value;
   }
 
   function plural(count, one, few, many) {
@@ -382,10 +428,287 @@
     return el("span", "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold backdrop-blur-md " + (tones[tone] || tones.muted), text);
   }
 
+  function productImages(product) {
+    var out = [];
+    if (product && Array.isArray(product.images)) {
+      product.images.forEach(function (item) {
+        var u = safeImageUrl(item);
+        if (u && out.indexOf(u) === -1 && out.length < 8) out.push(u);
+      });
+    }
+    if (!out.length && product && product.image) {
+      var single = safeImageUrl(product.image);
+      if (single) out.push(single);
+    }
+    return out;
+  }
+
+  function normalizeGalleryConfig(product) {
+    var p = product || {};
+    var rawMode = p.galleryMode;
+    if (rawMode == null || rawMode === "") rawMode = p.photoMode;
+    if (rawMode == null || rawMode === "") rawMode = p.cardGalleryMode;
+    if (rawMode == null || rawMode === "") rawMode = p.imageMode;
+    if (rawMode == null || rawMode === "") rawMode = p.sliderMode;
+    var mKey = String(rawMode || "static").trim().toLowerCase().replace(/[\s+-]+/g, "_");
+    var mode = "static";
+    if (mKey === "auto" || mKey === "autoplay" || mKey === "slideshow") mode = "auto";
+    else if (mKey === "hover" || mKey === "swipe" || mKey === "manual") mode = "hover";
+    else if (mKey === "auto_hover" || mKey === "hover_auto" || mKey === "both" || mKey === "all") mode = "auto_hover";
+
+    var rawEffect = p.galleryEffect;
+    if (rawEffect == null || rawEffect === "") rawEffect = p.transitionEffect;
+    if (rawEffect == null || rawEffect === "") rawEffect = p.photoEffect;
+    if (rawEffect == null || rawEffect === "") rawEffect = p.cardGalleryEffect;
+    if (rawEffect == null || rawEffect === "") rawEffect = p.sliderEffect;
+    var eKey = String(rawEffect || "fade").trim().toLowerCase().replace(/[\s_]+/g, "-");
+    var effect = "fade";
+    if (eKey === "slide" || eKey === "push" || eKey === "shift") effect = "slide";
+    else if (eKey === "zoom" || eKey === "scale" || eKey === "zoom-in") effect = "zoom";
+
+    var rawInt = p.galleryInterval;
+    if (rawInt == null || rawInt === "") rawInt = p.photoInterval;
+    if (rawInt == null || rawInt === "") rawInt = p.slideInterval;
+    if (rawInt == null || rawInt === "") rawInt = p.autoInterval;
+    if (rawInt == null || rawInt === "") rawInt = p.autoplayInterval;
+    var num = Number(rawInt);
+    if (!isFinite(num) || num <= 0) num = 4;
+    if (num > 100) num = num / 1000;
+    var intervalSec = Math.min(8, Math.max(2, Math.round(num)));
+
+    return {
+      mode: mode,
+      effect: effect,
+      intervalMs: intervalSec * 1000
+    };
+  }
+
+  function cleanupCards(container) {
+    if (!container || !container.querySelectorAll) return;
+    container.querySelectorAll("[data-ff-card-cleanup]").forEach(function (node) {
+      if (typeof node._ffCleanup === "function") {
+        node._ffCleanup();
+        node._ffCleanup = null;
+      }
+    });
+  }
+
+  function createGallery(opts) {
+    var container = opts && opts.container;
+    var slides = (opts && opts.slides) || [];
+    var dots = (opts && opts.dots) || [];
+    var total = slides.length;
+    if (!container || total <= 1) {
+      return {
+        slideTo: function () {},
+        next: function () {},
+        prev: function () {},
+        pause: function () {},
+        resume: function () {},
+        destroy: function () {}
+      };
+    }
+
+    var autoplay = !!(opts.autoplay);
+    var intervalMs = Math.max(2000, Number(opts.intervalMs) || 4000);
+    var hoverScrub = !!(opts.hoverScrub);
+    var resetOnLeave = !!(opts.resetOnLeave);
+    var swipe = opts.swipe !== false;
+    var keyboard = !!(opts.keyboard);
+    var onChange = typeof opts.onChange === "function" ? opts.onChange : null;
+
+    var cur = 0;
+    var paused = false;
+    var inView = true;
+    var timer = null;
+    var io = null;
+    var destroyed = false;
+
+    function isReducedMotion() {
+      return (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+        document.documentElement.classList.contains("ff-low-power");
+    }
+
+    function slideTo(nextIdx) {
+      if (destroyed) return;
+      var n = ((nextIdx % total) + total) % total;
+      if (n === cur) return;
+      slides.forEach(function (s, idx) {
+        s.classList.toggle("is-active", idx === n);
+        s.classList.toggle("is-prev", idx < n);
+      });
+      dots.forEach(function (d, idx) {
+        d.classList.toggle("is-active", idx === n);
+      });
+      cur = n;
+      if (onChange) onChange(cur, total);
+    }
+
+    function next() { slideTo(cur + 1); }
+    function prev() { slideTo(cur - 1); }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startAuto() {
+      if (destroyed || !autoplay) return;
+      if (timer || paused || !inView || document.hidden || isReducedMotion()) return;
+      timer = setInterval(function () {
+        if (!container.isConnected) {
+          destroy();
+          return;
+        }
+        if (document.hidden || paused || !inView || isReducedMotion()) return;
+        next();
+      }, intervalMs);
+    }
+
+    function pause() {
+      paused = true;
+      stopAuto();
+    }
+
+    function resume() {
+      paused = false;
+      startAuto();
+    }
+
+    function onVisibility() {
+      if (document.hidden) stopAuto();
+      else startAuto();
+    }
+
+    function onKeyDown(e) {
+      if (!keyboard || destroyed) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prev();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        next();
+      }
+    }
+
+    container.addEventListener("mouseenter", pause);
+    if (hoverScrub) {
+      container.addEventListener("mousemove", function (e) {
+        var rect = container.getBoundingClientRect();
+        if (!rect.width) return;
+        var ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+        slideTo(Math.floor(ratio * total));
+      });
+    }
+    container.addEventListener("mouseleave", function () {
+      paused = false;
+      if (resetOnLeave) slideTo(0);
+      else startAuto();
+    });
+
+    if (swipe) {
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var touchHoriz = null;
+      var swiped = false;
+
+      container.addEventListener("touchstart", function (e) {
+        if (!e.touches || !e.touches[0]) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchHoriz = null;
+        swiped = false;
+        pause();
+      }, { passive: true });
+
+      container.addEventListener("touchmove", function (e) {
+        if (!e.touches || !e.touches[0] || touchHoriz !== null) return;
+        var dx = e.touches[0].clientX - touchStartX;
+        var dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 6 || Math.abs(dy) > 6) {
+          touchHoriz = Math.abs(dx) > Math.abs(dy);
+        }
+      }, { passive: true });
+
+      container.addEventListener("touchend", function (e) {
+        if (e.changedTouches && e.changedTouches[0] && touchHoriz !== false) {
+          var dx = e.changedTouches[0].clientX - touchStartX;
+          if (Math.abs(dx) > 28) {
+            swiped = true;
+            if (dx < 0) next();
+            else prev();
+          }
+        }
+        touchHoriz = null;
+        resume();
+      }, { passive: true });
+
+      container.addEventListener("touchcancel", function () {
+        touchHoriz = null;
+        resume();
+      }, { passive: true });
+
+      if (opts.clickGuardEl) {
+        opts.clickGuardEl.addEventListener("click", function (e) {
+          if (swiped) {
+            e.preventDefault();
+            swiped = false;
+          }
+        });
+      }
+    }
+
+    if (keyboard) {
+      document.addEventListener("keydown", onKeyDown);
+    }
+
+    if (autoplay) {
+      document.addEventListener("visibilitychange", onVisibility);
+      if ("IntersectionObserver" in window) {
+        io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            inView = entry.isIntersecting;
+            if (inView) startAuto();
+            else stopAuto();
+          });
+        }, { rootMargin: "60px" });
+        io.observe(container);
+      } else {
+        startAuto();
+      }
+    }
+
+    function destroy() {
+      if (destroyed) return;
+      destroyed = true;
+      stopAuto();
+      if (io) {
+        io.disconnect();
+        io = null;
+      }
+      document.removeEventListener("visibilitychange", onVisibility);
+      if (keyboard) document.removeEventListener("keydown", onKeyDown);
+    }
+
+    return {
+      slideTo: slideTo,
+      next: next,
+      prev: prev,
+      pause: pause,
+      resume: resume,
+      destroy: destroy
+    };
+  }
+
   function createProductCard(product, index, headingLevel, options) {
     var settings = options || {};
     var href = productHref(product.id);
-    var imageUrl = safeImageUrl(product.image);
+    var images = productImages(product);
+    var imageUrl = images[0] || "";
     var modelUrl = safeModelUrl(product.model);
 
     var article = el("article", "group relative flex min-w-0 flex-col");
@@ -401,8 +724,54 @@
     fallback.innerHTML = icon("cube", 44);
     mediaLink.append(fallback);
 
-    if (imageUrl) {
-      var photo = el("img", "absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" + (product.stock === false ? " opacity-70 grayscale-[25%]" : ""));
+    var gCfg = normalizeGalleryConfig(product);
+    var gMode = gCfg.mode;
+    var gEffect = gCfg.effect;
+    var gInterval = gCfg.intervalMs;
+    var outCls = product.stock === false ? " opacity-70 grayscale-[25%]" : "";
+
+    if (images.length > 1 && gMode !== "static") {
+      var gal = el("span", "card-gal");
+      gal.dataset.effect = gEffect;
+      var slides = [];
+      var dotsWrap = el("span", "card-gal__dots");
+      var dots = [];
+
+      images.forEach(function (src, i) {
+        var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : "") + outCls);
+        img.src = src;
+        img.alt = "";
+        img.width = 400;
+        img.height = 400;
+        img.loading = (i === 0 && index < 4) ? "eager" : "lazy";
+        img.decoding = "async";
+        gal.append(img);
+        slides.push(img);
+
+        var dot = el("span", "card-gal__dot" + (i === 0 ? " is-active" : ""));
+        dotsWrap.append(dot);
+        dots.push(dot);
+      });
+
+      mediaLink.append(gal, dotsWrap);
+
+      var cardGallery = createGallery({
+        container: media,
+        slides: slides,
+        dots: dots,
+        effect: gEffect,
+        autoplay: gMode === "auto" || gMode === "auto_hover",
+        intervalMs: gInterval,
+        hoverScrub: gMode === "hover" || gMode === "auto_hover",
+        resetOnLeave: gMode === "hover",
+        swipe: true,
+        clickGuardEl: mediaLink
+      });
+
+      article.dataset.ffCardCleanup = "1";
+      article._ffCleanup = cardGallery.destroy;
+    } else if (imageUrl) {
+      var photo = el("img", "absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" + outCls);
       photo.src = imageUrl;
       photo.alt = "";
       photo.width = 400;
@@ -488,6 +857,7 @@
     setCurrency: setCurrency,
     getCurrency: getCurrency,
     categoryLabel: categoryLabel,
+    normalizeCategory: normalizeCategory,
     plural: plural,
     normalize: normalize,
     productTags: productTags,
@@ -500,9 +870,13 @@
     safeModelUrl: safeModelUrl,
     safeImageUrl: safeImageUrl,
     safeVideoUrl: safeVideoUrl,
+    productImages: productImages,
+    normalizeGalleryConfig: normalizeGalleryConfig,
+    createGallery: createGallery,
     productHref: productHref,
     loadProducts: loadProducts,
     createProductCard: createProductCard,
+    cleanupCards: cleanupCards,
     paintFavButton: paintFavButton,
     icon: icon,
     toast: toast,

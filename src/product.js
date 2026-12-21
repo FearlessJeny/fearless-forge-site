@@ -61,7 +61,8 @@
       title.textContent = product.name;
       if (status) status.remove();
 
-      var imageUrl = Forma.safeImageUrl(product.image);
+      var images = Forma.productImages ? Forma.productImages(product) : (Forma.safeImageUrl(product.image) ? [Forma.safeImageUrl(product.image)] : []);
+      var imageUrl = images[0] || "";
       var videoUrl = Forma.safeVideoUrl ? Forma.safeVideoUrl(product.video) : "";
       var modelUrl = Forma.safeModelUrl(product.model);
 
@@ -69,13 +70,89 @@
 
       var mediaCol = el("div", "flex flex-col gap-4");
       var frame = el("div", "viewer-frame shadow-card");
-      if (imageUrl) {
-        var photo = el("img");
-        photo.src = imageUrl;
-        photo.alt = product.name;
-        photo.width = 800;
-        photo.height = 800;
-        frame.append(photo);
+      if (images.length) {
+        if (images.length > 1 && typeof Forma.createGallery === "function") {
+          var gCfg = Forma.normalizeGalleryConfig ? Forma.normalizeGalleryConfig(product) : { mode: "static", effect: "fade", intervalMs: 4000 };
+          var pgal = el("div", "card-gal");
+          pgal.dataset.effect = gCfg.effect || "fade";
+          var pSlides = [];
+
+          images.forEach(function (src, i) {
+            var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : ""));
+            img.src = src;
+            img.alt = product.name + (i > 0 ? " — фото " + (i + 1) : "");
+            img.width = 800;
+            img.height = 800;
+            img.loading = i === 0 ? "eager" : "lazy";
+            img.decoding = "async";
+            pgal.append(img);
+            pSlides.push(img);
+          });
+          frame.append(pgal);
+
+          var prevBtn = el("button", "pgal-nav pgal-nav--prev", "‹");
+          prevBtn.type = "button";
+          prevBtn.setAttribute("aria-label", "Предыдущее фото");
+          var nextBtn = el("button", "pgal-nav pgal-nav--next", "›");
+          nextBtn.type = "button";
+          nextBtn.setAttribute("aria-label", "Следующее фото");
+          var counter = el("span", "pgal-counter", "1 / " + images.length);
+          frame.append(prevBtn, nextBtn, counter);
+
+          var thumbsWrap = el("div", "pgal-thumbs");
+          var thumbBtns = [];
+
+          var productGallery = Forma.createGallery({
+            container: frame,
+            slides: pSlides,
+            dots: thumbBtns,
+            effect: gCfg.effect,
+            autoplay: gCfg.mode === "auto" || gCfg.mode === "auto_hover",
+            intervalMs: gCfg.intervalMs,
+            hoverScrub: false,
+            resetOnLeave: false,
+            swipe: true,
+            keyboard: true,
+            onChange: function (idx, total) {
+              counter.textContent = (idx + 1) + " / " + total;
+              thumbBtns.forEach(function (b, i) {
+                b.setAttribute("aria-current", i === idx ? "true" : "false");
+              });
+            }
+          });
+
+          images.forEach(function (src, i) {
+            var tb = el("button", "pgal-thumb" + (i === 0 ? " is-active" : ""));
+            tb.type = "button";
+            tb.setAttribute("aria-label", "Фото " + (i + 1) + " из " + images.length);
+            tb.setAttribute("aria-current", i === 0 ? "true" : "false");
+            var ti = el("img");
+            ti.src = src;
+            ti.alt = "";
+            ti.loading = "lazy";
+            ti.decoding = "async";
+            tb.append(ti);
+            tb.addEventListener("click", function () { productGallery.slideTo(i); });
+            thumbsWrap.append(tb);
+            thumbBtns.push(tb);
+          });
+
+          prevBtn.addEventListener("click", function () { productGallery.prev(); });
+          nextBtn.addEventListener("click", function () { productGallery.next(); });
+
+          frame.dataset.ffCardCleanup = "1";
+          frame._ffCleanup = productGallery.destroy;
+
+          mediaCol.append(frame, thumbsWrap);
+        } else {
+          var photo = el("img");
+          photo.src = images[0];
+          photo.alt = product.name;
+          photo.width = 800;
+          photo.height = 800;
+          frame.append(photo);
+          mediaCol.append(frame);
+        }
       } else if (videoUrl) {
         var mainVideo = el("video", "h-full w-full object-cover");
         mainVideo.src = videoUrl;
@@ -90,6 +167,7 @@
         mainVideo.preload = "metadata";
         mainVideo.setAttribute("aria-label", "Видеообзор: " + product.name);
         frame.append(mainVideo);
+        mediaCol.append(frame);
       } else if (modelUrl) {
         var viewer = document.createElement("model-viewer");
         viewer.setAttribute("src", modelUrl);
@@ -103,11 +181,12 @@
           viewer.setAttribute("auto-rotate", "");
         }
         frame.append(viewer);
+        mediaCol.append(frame);
       } else {
         var noModel = el("p", "flex h-full items-center justify-center p-6 text-center text-mute", "Для этого товара объёмная модель не указана.");
         frame.append(noModel);
+        mediaCol.append(frame);
       }
-      mediaCol.append(frame);
 
       if (videoUrl && imageUrl) {
         var videoWrap = el("div", "overflow-hidden rounded-2xl border border-line bg-panel shadow-card");
@@ -202,7 +281,7 @@
       root.append(layout);
 
       var siblings = products.filter(function (item) {
-        return item.id !== product.id && item.category === product.category;
+        return item.id !== product.id && Forma.normalizeCategory(item.category) === Forma.normalizeCategory(product.category);
       });
       products.forEach(function (item) {
         if (item.id !== product.id && siblings.indexOf(item) === -1) siblings.push(item);
@@ -210,6 +289,8 @@
       siblings = siblings.slice(0, 5);
       if (siblings.length && related && relatedSection) {
         relatedSection.hidden = false;
+        if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(related);
+        related.replaceChildren();
         siblings.forEach(function (item, index) {
           related.append(Forma.createProductCard(item, index, 3, {
             isNew: products.indexOf(item) < Forma.NEW_COUNT
