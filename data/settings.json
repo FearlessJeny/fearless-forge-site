@@ -507,7 +507,7 @@
     "preset": "custom",
     "mode": "zones",
     "intensity": 100,
-    "lowPowerMode": false,
+    "lowPowerMode": true,
     "global": {
       "text": "gradient-flow",
       "image": "ken-burns-soft",
@@ -573,7 +573,7 @@
       }
     },
     "header": {
-      "reveal": "none",
+      "reveal": "fade-down",
       "trigger": "once",
       "durationMs": 600,
       "delayMs": 0,
@@ -582,7 +582,7 @@
       "transitionMs": 300
     },
     "productCards": {
-      "reveal": "none",
+      "reveal": "fade-up",
       "trigger": "once",
       "durationMs": 600,
       "delayMs": 0,
