@@ -368,8 +368,8 @@
     ]
   },
   "carousel": {
-    "shape": "square",
-    "radiusPx": 32,
+    "shape": "rounded",
+    "radiusPx": 110,
     "sizePct": 87,
     "borderWidthPx": 0,
     "borderColor": "#a855f7",
