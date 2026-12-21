@@ -694,6 +694,69 @@
     };
   }
 
+  var BURGER_ICON_TYPES = ["bars", "morph", "grid", "dots", "custom"];
+  var BURGER_SHAPES = ["none", "square", "rounded", "pill", "circle"];
+  var BURGER_OPEN_ANIMS = ["none", "morph-x", "rotate", "squeeze"];
+  var MENU_ANIM_PRESETS = ["fade", "stagger", "cards", "curtain"];
+
+  var BURGER_DEFAULTS = {
+    iconType: "bars",
+    iconUrl: "",
+    iconSize: 20,
+    widthMode: "fixed",
+    widthPx: 44,
+    heightPx: 44,
+    shape: "rounded",
+    iconColor: "#f4f4f5",
+    bgColor: "#121216",
+    transparentBg: false,
+    borderColor: "#27272a",
+    borderWidth: 1,
+    glowColor: "#a855f7",
+    glowOnHover: true,
+    openAnimation: "none"
+  };
+
+  var MENU_ANIMATION_DEFAULTS = {
+    preset: "fade",
+    durationMs: 280,
+    staggerMs: 45,
+    respectReducedMotion: true
+  };
+
+  function normalizeHeaderBurger(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var d = BURGER_DEFAULTS;
+    return {
+      iconType: BURGER_ICON_TYPES.indexOf(s.iconType) !== -1 ? s.iconType : d.iconType,
+      iconUrl: s.iconUrl ? safeImage(s.iconUrl) : "",
+      iconSize: clamp(s.iconSize, 12, 40, d.iconSize),
+      widthMode: s.widthMode === "auto" ? "auto" : "fixed",
+      widthPx: clamp(s.widthPx, 32, 140, d.widthPx),
+      heightPx: clamp(s.heightPx, 32, 72, d.heightPx),
+      shape: BURGER_SHAPES.indexOf(s.shape) !== -1 ? s.shape : d.shape,
+      iconColor: color(s.iconColor, d.iconColor),
+      bgColor: color(s.bgColor, d.bgColor),
+      transparentBg: typeof s.transparentBg === "boolean" ? s.transparentBg : d.transparentBg,
+      borderColor: color(s.borderColor, d.borderColor),
+      borderWidth: clamp(s.borderWidth, 0, 4, d.borderWidth),
+      glowColor: color(s.glowColor, d.glowColor),
+      glowOnHover: typeof s.glowOnHover === "boolean" ? s.glowOnHover : d.glowOnHover,
+      openAnimation: BURGER_OPEN_ANIMS.indexOf(s.openAnimation) !== -1 ? s.openAnimation : d.openAnimation
+    };
+  }
+
+  function normalizeHeaderMenuAnimation(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var d = MENU_ANIMATION_DEFAULTS;
+    return {
+      preset: MENU_ANIM_PRESETS.indexOf(s.preset) !== -1 ? s.preset : d.preset,
+      durationMs: clamp(s.durationMs, 180, 600, d.durationMs),
+      staggerMs: clamp(s.staggerMs, 20, 90, d.staggerMs),
+      respectReducedMotion: typeof s.respectReducedMotion === "boolean" ? s.respectReducedMotion : d.respectReducedMotion
+    };
+  }
+
   function normalizeHeader(source) {
     var data = source && typeof source === "object" ? source : {};
     var base = DEFAULTS.header;
@@ -715,7 +778,9 @@
       menuItems: menuItems,
       actions: actions,
       layout: normalizeHeaderLayout(data.layout, menuItems, actions, mobileMode),
-      burgerWhatsapp: normalizeBurgerWhatsapp(data.burgerWhatsapp)
+      burgerWhatsapp: normalizeBurgerWhatsapp(data.burgerWhatsapp),
+      burger: normalizeHeaderBurger(data.burger),
+      menuAnimation: normalizeHeaderMenuAnimation(data.menuAnimation)
     };
   }
 
@@ -1070,7 +1135,8 @@
   }
 
   function loadPublished() {
-    return fetch("data/settings.json", { cache: "no-store" }).then(function (response) {
+    // GitHub Pages CDN caches JSON for ~10 min regardless of cache: "no-store"; a unique query bypasses it.
+    return fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" }).then(function (response) {
       if (!response.ok) throw new Error("Нет data/settings.json");
       return response.json();
     }).then(normalize);

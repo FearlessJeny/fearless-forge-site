@@ -177,6 +177,98 @@
     el.style.setProperty("--ffa-hover", FormaSettings.themeColor(cfg.hoverColor, "#a855f7"));
   }
 
+  var BURGER_SVG = {
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+    dots: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>'
+  };
+
+  function burgerRadiusFor(shape) {
+    if (shape === "square" || shape === "none") return "0px";
+    if (shape === "pill") return "999px";
+    if (shape === "circle") return "50%";
+    return "12px";
+  }
+
+  function applyBurgerButton(cfg, parts) {
+    if (!parts.details || !cfg) return;
+    var summary = parts.details.querySelector("summary");
+    if (!summary) return;
+
+    var openAnim = cfg.iconType === "morph" && cfg.openAnimation === "none" ? "morph-x" : cfg.openAnimation;
+    var classes = [
+      "ff-burger-btn",
+      "ff-burger-btn--shape-" + cfg.shape,
+      "ff-burger-btn--anim-" + openAnim
+    ];
+    if (cfg.transparentBg || cfg.shape === "none") classes.push("is-transparent");
+    if (cfg.shape === "none" || cfg.borderWidth === 0) classes.push("is-noborder");
+    if (cfg.glowOnHover) classes.push("has-glow");
+    summary.className = classes.join(" ");
+
+    var widthVal = cfg.widthMode === "auto"
+      ? "auto"
+      : (cfg.shape === "circle" ? cfg.heightPx + "px" : cfg.widthPx + "px");
+    summary.style.setProperty("--ffb-icon-size", cfg.iconSize + "px");
+    summary.style.setProperty("--ffb-width", widthVal);
+    summary.style.setProperty("--ffb-height", cfg.heightPx + "px");
+    summary.style.setProperty("--ffb-radius", burgerRadiusFor(cfg.shape));
+    summary.style.setProperty("--ffb-bw", (cfg.shape === "none" ? 0 : cfg.borderWidth) + "px");
+    summary.style.setProperty("--ffb-icon", FormaSettings.themeColor(cfg.iconColor, "#f4f4f5"));
+    summary.style.setProperty("--ffb-bg", cfg.transparentBg || cfg.shape === "none" ? "transparent" : FormaSettings.themeColor(cfg.bgColor, "#121216"));
+    summary.style.setProperty("--ffb-border", cfg.shape === "none" ? "transparent" : FormaSettings.themeColor(cfg.borderColor, "#27272a"));
+    summary.style.setProperty("--ffb-glow", FormaSettings.themeColor(cfg.glowColor, "#a855f7"));
+
+    summary.innerHTML = '<span class="sr-only">Меню</span>';
+    var iconWrap = document.createElement("span");
+    iconWrap.className = "ff-burger-btn__icon";
+    iconWrap.setAttribute("aria-hidden", "true");
+    if (cfg.iconType === "custom" && cfg.iconUrl) {
+      var img = document.createElement("img");
+      img.className = "ff-burger-btn__img";
+      img.src = cfg.iconUrl;
+      img.alt = "";
+      img.decoding = "async";
+      iconWrap.append(img);
+    } else if (cfg.iconType === "grid" || cfg.iconType === "dots") {
+      iconWrap.innerHTML = BURGER_SVG[cfg.iconType];
+    } else {
+      iconWrap.innerHTML = '<span class="ff-burger-bars"><i></i><i></i><i></i></span>';
+    }
+    summary.append(iconWrap);
+  }
+
+  function applyMenuAnimation(animCfg, parts) {
+    if (!parts.burger || !parts.details || !animCfg) return;
+    var nav = parts.burger;
+    nav.setAttribute("data-menu-anim", animCfg.preset || "fade");
+    nav.style.setProperty("--ff-menu-dur", (animCfg.durationMs || 280) + "ms");
+    nav.style.setProperty("--ff-menu-stagger", (animCfg.staggerMs || 45) + "ms");
+
+    function indexItems() {
+      var idx = 0;
+      Array.prototype.forEach.call(nav.children, function (child) {
+        if (child.hidden || child.style.display === "none") return;
+        child.style.setProperty("--ff-item-i", String(idx++));
+      });
+    }
+
+    indexItems();
+    if (parts.details.dataset.ffAnimBound) return;
+    parts.details.dataset.ffAnimBound = "1";
+    parts.details.addEventListener("toggle", function () {
+      if (!parts.details.open) {
+        nav.classList.remove("ff-menu-anim--run");
+        return;
+      }
+      var reduced = animCfg.respectReducedMotion && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      indexItems();
+      nav.classList.remove("ff-menu-anim--run");
+      if (reduced) return;
+      void nav.offsetWidth;
+      nav.classList.add("ff-menu-anim--run");
+    });
+  }
+
   function collectParts() {
     var root = document.querySelector("header");
     if (!root) return null;
@@ -280,6 +372,11 @@
         parts.burgerWa.hidden = false;
         parts.burgerWa.style.display = "";
         parts.burgerWa.textContent = wa.label;
+        if (wa.url) {
+          // Without this, store.js/site.js overwrite every [data-whatsapp-direct] href with the default chat link.
+          parts.burgerWa.removeAttribute("data-whatsapp-direct");
+          parts.burgerWa.href = wa.url;
+        }
       } else {
         hideNode(parts.burgerWa);
       }
@@ -292,6 +389,8 @@
       parts.details.style.display = hasBurger ? (isDesktop ? "block" : "") : "none";
       if (!hasBurger) parts.details.open = false;
     }
+    applyBurgerButton(header.burger, parts);
+    applyMenuAnimation(header.menuAnimation, parts);
   }
 
   function apply(header) {

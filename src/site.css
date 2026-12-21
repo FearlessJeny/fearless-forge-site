@@ -1484,6 +1484,147 @@ a.ff-nav-btn.ff-nav-btn--mode-icon-only .ff-nav-btn__icon {
   margin-left: auto;
 }
 
+/* Burger button constructor */
+.ff-burger-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ffb-width, 44px);
+  min-width: 32px;
+  height: var(--ffb-height, 44px);
+  padding: 0 10px;
+  border-radius: var(--ffb-radius, 12px);
+  border: var(--ffb-bw, 1px) solid var(--ffb-border, #27272a);
+  background: var(--ffb-bg, #121216);
+  color: var(--ffb-icon, #f4f4f5);
+  cursor: pointer;
+  list-style: none;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.ff-burger-btn::-webkit-details-marker {
+  display: none;
+}
+
+.ff-burger-btn.is-transparent {
+  background: transparent;
+}
+
+.ff-burger-btn.is-noborder {
+  border-color: transparent;
+}
+
+.ff-burger-btn.has-glow:hover,
+details[data-menu][open] > .ff-burger-btn.has-glow {
+  border-color: var(--ffb-glow, #a855f7);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--ffb-glow, #a855f7) 48%, transparent);
+}
+
+.ff-burger-btn.is-noborder.is-transparent.has-glow:hover {
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--ffb-glow, #a855f7) 70%, transparent));
+}
+
+.ff-burger-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ffb-icon-size, 20px);
+  height: var(--ffb-icon-size, 20px);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-burger-btn__icon svg,
+.ff-burger-btn__img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
+.ff-burger-bars {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.ff-burger-bars i {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease, top 220ms ease;
+}
+
+.ff-burger-bars i:nth-child(1) { top: 22%; }
+.ff-burger-bars i:nth-child(2) { top: calc(50% - 1px); }
+.ff-burger-bars i:nth-child(3) { top: calc(78% - 2px); }
+
+details[data-menu][open] > .ff-burger-btn--anim-morph-x .ff-burger-bars i:nth-child(1) {
+  top: calc(50% - 1px);
+  transform: rotate(45deg);
+}
+details[data-menu][open] > .ff-burger-btn--anim-morph-x .ff-burger-bars i:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+details[data-menu][open] > .ff-burger-btn--anim-morph-x .ff-burger-bars i:nth-child(3) {
+  top: calc(50% - 1px);
+  transform: rotate(-45deg);
+}
+
+details[data-menu][open] > .ff-burger-btn--anim-rotate .ff-burger-btn__icon {
+  transform: rotate(90deg);
+}
+
+details[data-menu][open] > .ff-burger-btn--anim-squeeze {
+  transform: scale(0.92);
+}
+
+/* Dropdown menu open animations */
+@keyframes ffMenuFade {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ffMenuStaggerItem {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ffMenuCardsItem {
+  from { opacity: 0; transform: translateX(22px) rotate(3.5deg) scale(0.96); }
+  to { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+@keyframes ffMenuCurtain {
+  from { opacity: 0; transform: translateY(-8px); clip-path: inset(0 0 100% 0 round 16px); }
+  to { opacity: 1; transform: translateY(0); clip-path: inset(0 0 0 0 round 16px); }
+}
+
+[data-menu-anim="fade"].ff-menu-anim--run {
+  animation: ffMenuFade var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-menu-anim="stagger"].ff-menu-anim--run > * {
+  animation: ffMenuStaggerItem var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--ff-item-i, 0) * var(--ff-menu-stagger, 45ms));
+}
+
+[data-menu-anim="cards"].ff-menu-anim--run > * {
+  transform-origin: right center;
+  animation: ffMenuCardsItem var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--ff-item-i, 0) * var(--ff-menu-stagger, 45ms));
+}
+
+[data-menu-anim="curtain"].ff-menu-anim--run {
+  animation: ffMenuCurtain var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

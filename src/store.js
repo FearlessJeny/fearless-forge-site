@@ -150,7 +150,7 @@
   }
 
   if (typeof fetch === "function") {
-    fetch("data/settings.json", { cache: "no-store" })
+    fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
         if (data && (data.whatsapp || typeof data.whatsappGroupUrl === "string")) {
