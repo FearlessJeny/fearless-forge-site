@@ -2,15 +2,17 @@
   {
     "id": "model-mxwgj4pt",
     "sku": "01",
-    "name": "Новая 3D-модель",
+    "name": "Джейсон",
     "price": 1500,
     "category": "figures",
-    "material": "PLA",
-    "size": "12 см",
-    "leadTime": "2 дня",
+    "material": "PLA +",
+    "size": "30 см",
+    "leadTime": "5 дня",
     "description": "",
     "stock": false,
-    "collections": [],
+    "collections": [
+      "figures"
+    ],
     "image": "assets/products/model-mxwgj4pt.webp"
   }
 ]
