@@ -113,7 +113,7 @@
     "brandPart1Color": "#dc0909",
     "brandPart2Text": "Forge",
     "brandPart2Color": "#ff6a00",
-    "menuGapPx": 32,
+    "menuGapPx": 0,
     "mobileMode": "compact",
     "menuItems": [
       {
@@ -123,7 +123,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 1,
+        "mobileOrder": 0,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -144,7 +144,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 0,
+        "mobileOrder": 1,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -233,8 +233,8 @@
       },
       "mobile": {
         "top": [
-          "mi-1",
-          "mi-0"
+          "mi-0",
+          "mi-1"
         ],
         "burger": [
           "sys:favorites",
@@ -250,27 +250,27 @@
       "url": ""
     },
     "burger": {
-      "iconType": "dots",
+      "iconType": "bars",
       "iconUrl": "",
       "iconSize": 20,
-      "widthMode": "fixed",
-      "widthPx": 55,
+      "widthMode": "auto",
+      "widthPx": 51,
       "heightPx": 44,
-      "shape": "none",
+      "shape": "pill",
       "iconColor": "#f4f4f5",
       "bgColor": "#121216",
       "transparentBg": true,
       "borderColor": "#27272a",
-      "borderWidth": 1,
+      "borderWidth": 4,
       "glowColor": "#a855f7",
       "glowOnHover": true,
       "openAnimation": "rotate"
     },
     "menuAnimation": {
-      "preset": "cards",
-      "durationMs": 600,
-      "staggerMs": 90,
-      "respectReducedMotion": true
+      "preset": "stagger",
+      "durationMs": 350,
+      "staggerMs": 50,
+      "respectReducedMotion": false
     }
   },
   "collectionsTitle": "Коллекции",
