@@ -336,7 +336,7 @@
   "carousel": {
     "shape": "square",
     "radiusPx": 32,
-    "sizePct": 100,
+    "sizePct": 87,
     "borderWidthPx": 0,
     "borderColor": "#a855f7",
     "glowSizePx": 0,
