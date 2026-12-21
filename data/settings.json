@@ -231,6 +231,29 @@
       "showMobile": false,
       "label": "WhatsApp: новинки и вопросы",
       "url": ""
+    },
+    "burger": {
+      "iconType": "bars",
+      "iconUrl": "",
+      "iconSize": 20,
+      "widthMode": "fixed",
+      "widthPx": 55,
+      "heightPx": 44,
+      "shape": "none",
+      "iconColor": "#f4f4f5",
+      "bgColor": "#121216",
+      "transparentBg": false,
+      "borderColor": "#27272a",
+      "borderWidth": 1,
+      "glowColor": "#a855f7",
+      "glowOnHover": true,
+      "openAnimation": "rotate"
+    },
+    "menuAnimation": {
+      "preset": "fade",
+      "durationMs": 280,
+      "staggerMs": 45,
+      "respectReducedMotion": true
     }
   },
   "collectionsTitle": "Коллекции",
