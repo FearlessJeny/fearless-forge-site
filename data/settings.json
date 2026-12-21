@@ -113,7 +113,7 @@
     "brandPart1Color": "#dc0909",
     "brandPart2Text": "Forge",
     "brandPart2Color": "#ff6a00",
-    "menuGapPx": 36,
+    "menuGapPx": 32,
     "mobileMode": "compact",
     "menuItems": [
       {
@@ -123,7 +123,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 4,
+        "mobileOrder": 1,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -144,8 +144,8 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 2,
-        "shape": "pill",
+        "mobileOrder": 0,
+        "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
         "bgTransparent": true,
@@ -153,7 +153,7 @@
         "borderColor": "#a855f7",
         "effect": "pulse",
         "glowColor": "#a855f7",
-        "radiusPx": 999,
+        "radiusPx": 11,
         "displayMode": "icon-only",
         "iconType": "home",
         "iconUrl": ""
@@ -227,20 +227,19 @@
           "mi-1",
           "mi-0",
           "sys:favorites",
-          "sys:whatsapp",
           "sys:cart"
         ],
         "burger": []
       },
       "mobile": {
         "top": [
-          "sys:favorites",
-          "sys:cart"
+          "mi-1",
+          "mi-0"
         ],
         "burger": [
-          "mi-1",
-          "sys:whatsapp",
-          "mi-0"
+          "sys:favorites",
+          "sys:cart",
+          "sys:whatsapp"
         ]
       }
     },
