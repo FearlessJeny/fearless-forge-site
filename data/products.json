@@ -105,7 +105,7 @@
       "assets/products/model-mxwgj4pt-2.webp"
     ],
     "galleryMode": "auto",
-    "galleryEffect": "slide",
+    "galleryEffect": "fade",
     "galleryInterval": 4,
     "video": "assets/products/model-mxwgj4pt.mp4"
   }
