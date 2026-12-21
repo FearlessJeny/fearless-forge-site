@@ -355,7 +355,7 @@
         "iconFit": "cover",
         "textColor": "#9ca3af",
         "bgColor": "#121216",
-        "transparentBg": false,
+        "transparentBg": true,
         "borderColor": "#27272a",
         "borderWidth": 1,
         "activeTextColor": "#c084fc",
