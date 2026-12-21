@@ -1,5 +1,25 @@
 [
   {
+    "id": "model-mxxu05q0",
+    "sku": "06",
+    "name": "Новая 3D-модель",
+    "price": 1500,
+    "category": "planters",
+    "material": "PLA",
+    "size": "12 см",
+    "leadTime": "2 дня",
+    "description": "",
+    "stock": true,
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": [],
+    "images": [
+      "assets/products/model-mxxu05q0.webp"
+    ],
+    "image": "assets/products/model-mxxu05q0.webp"
+  },
+  {
     "id": "model-mxxh2cyo",
     "sku": "05",
     "name": "Mandy",
