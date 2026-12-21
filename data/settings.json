@@ -304,13 +304,45 @@
   ],
   "catalog": {
     "showFilters": true,
-    "gapPx": 17,
+    "gapPx": 6,
     "animate": true,
     "fontSizePx": 14,
     "heightPx": 38,
     "paddingY": 8,
     "paddingX": 16,
-    "filterButtons": []
+    "filterButtons": [
+      {
+        "id": "flt-mxxng6pv",
+        "label": "Игрушки",
+        "filterType": "all",
+        "filterValue": "",
+        "catalogCategory": "toys",
+        "category": "",
+        "collectionId": "",
+        "visible": true,
+        "order": 0,
+        "radiusPx": 999,
+        "displayMode": "text-only",
+        "icon": "none",
+        "iconUrl": "",
+        "iconFrame": "none",
+        "iconScale": 100,
+        "iconOffsetX": 0,
+        "iconOffsetY": 0,
+        "iconFit": "cover",
+        "textColor": "#9ca3af",
+        "bgColor": "#121216",
+        "transparentBg": false,
+        "borderColor": "#27272a",
+        "borderWidth": 1,
+        "activeTextColor": "#c084fc",
+        "activeBgColor": "#2a183d",
+        "activeBorderColor": "#a855f7",
+        "activeGlowColor": "#a855f7",
+        "effect": "shimmer",
+        "glowColor": "#a855f7"
+      }
+    ]
   },
   "carousel": {
     "shape": "rounded",
