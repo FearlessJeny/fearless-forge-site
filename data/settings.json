@@ -233,7 +233,7 @@
       "url": ""
     },
     "burger": {
-      "iconType": "grid",
+      "iconType": "dots",
       "iconUrl": "",
       "iconSize": 20,
       "widthMode": "fixed",
@@ -251,8 +251,8 @@
     },
     "menuAnimation": {
       "preset": "cards",
-      "durationMs": 600,
-      "staggerMs": 50,
+      "durationMs": 180,
+      "staggerMs": 90,
       "respectReducedMotion": true
     }
   },
