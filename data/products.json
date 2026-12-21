@@ -26,14 +26,14 @@
     "sku": "04",
     "name": "Lucia",
     "price": 350,
-    "category": "Игрушки",
+    "category": "toys",
     "material": "PLA",
     "size": "38 см",
     "leadTime": "4 дня",
     "description": "я даже могу описать , \nТату за отдельную плату",
     "stock": true,
     "galleryMode": "auto",
-    "galleryEffect": "slide",
+    "galleryEffect": "zoom",
     "galleryInterval": 4,
     "collections": [
       "figures"
