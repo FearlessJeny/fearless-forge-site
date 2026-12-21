@@ -1682,6 +1682,14 @@ a.ff-nav-btn.ff-nav-btn--mode-icon-only .ff-nav-btn__icon {
   justify-content: flex-start;
 }
 
+.ff-action-btn.ff-action-btn--in-burger.ff-action-btn--mode-icon-only {
+  display: flex;
+  width: fit-content;
+  min-width: 44px;
+  padding: 0 10px;
+  justify-content: center;
+}
+
 .ff-action-btn.ff-action-btn--in-burger[data-ff-aos]:not(.ff-aos-in) {
   opacity: 1;
   transform: none;

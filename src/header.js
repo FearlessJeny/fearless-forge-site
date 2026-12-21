@@ -115,7 +115,9 @@
     el.style.display = "";
 
     var badge = el.querySelector("[data-fav-count], [data-cart-count]");
-    var mode = inBurger ? "icon-text" : (cfg.displayMode || "icon-text");
+    var mode = inBurger
+      ? (cfg.displayMode === "icon-only" ? "icon-only" : "icon-text")
+      : (cfg.displayMode || "icon-text");
     var classes = [
       "ff-action-btn",
       "ff-action-btn--" + key,
@@ -157,8 +159,9 @@
     if (badge) el.append(badge);
 
     if (mode === "icon-only") {
-      el.setAttribute("aria-label", cfg.label || key);
-      el.title = cfg.label || "";
+      var accessibleLabel = cfg.label || (key === "whatsapp" ? "WhatsApp" : key);
+      el.setAttribute("aria-label", accessibleLabel);
+      el.title = accessibleLabel;
     } else {
       el.removeAttribute("aria-label");
       el.removeAttribute("title");
