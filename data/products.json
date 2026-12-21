@@ -10,9 +10,7 @@
     "leadTime": "2 дня",
     "description": "",
     "stock": true,
-    "collections": [
-      "collection-mxwknpkm"
-    ],
+    "collections": [],
     "image": "assets/products/model-mxwm0xbt.webp"
   },
   {
@@ -41,7 +39,8 @@
     "description": "",
     "stock": false,
     "collections": [
-      "figures"
+      "figures",
+      "collection-mxwknpkm"
     ],
     "image": "assets/products/model-mxwgj4pt.webp"
   }
