@@ -95,7 +95,7 @@
     "brandPart1Color": "#dc0909",
     "brandPart2Text": "Forge",
     "brandPart2Color": "#ff6a00",
-    "menuGapPx": 37,
+    "menuGapPx": 36,
     "mobileMode": "compact",
     "menuItems": [
       {
@@ -106,16 +106,16 @@
         "showDesktop": true,
         "showMobile": true,
         "mobileOrder": 4,
-        "shape": "pill",
+        "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
         "bgTransparent": true,
-        "border": true,
+        "border": false,
         "borderColor": "#a855f7",
-        "effect": "neon",
+        "effect": "pulse",
         "glowColor": "#1e7124",
-        "radiusPx": 999,
-        "displayMode": "icon-text",
+        "radiusPx": 14,
+        "displayMode": "icon-only",
         "iconType": "grid",
         "iconUrl": ""
       },
@@ -126,17 +126,17 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 1,
+        "mobileOrder": 2,
         "shape": "pill",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
         "bgTransparent": true,
         "border": false,
         "borderColor": "#a855f7",
-        "effect": "neon",
+        "effect": "pulse",
         "glowColor": "#a855f7",
         "radiusPx": 999,
-        "displayMode": "icon-text",
+        "displayMode": "icon-only",
         "iconType": "home",
         "iconUrl": ""
       }
@@ -172,12 +172,12 @@
         "paddingX": 14,
         "paddingY": 8,
         "square": false,
-        "transparentBg": false,
-        "noBorder": false,
+        "transparentBg": true,
+        "noBorder": true,
         "borderWidth": 1,
         "borderRadius": 12,
         "borderColor": "#a855f7",
-        "iconColor": "#07070a",
+        "iconColor": "#d58c39",
         "textColor": "#07070a",
         "bgColor": "#f4f4f5",
         "hoverColor": "#c084fc"
@@ -209,19 +209,19 @@
           "mi-1",
           "mi-0",
           "sys:favorites",
-          "sys:cart",
-          "sys:whatsapp"
+          "sys:whatsapp",
+          "sys:cart"
         ],
         "burger": []
       },
       "mobile": {
         "top": [
-          "sys:favorites"
+          "sys:favorites",
+          "sys:cart"
         ],
         "burger": [
           "mi-1",
           "sys:whatsapp",
-          "sys:cart",
           "mi-0"
         ]
       }
