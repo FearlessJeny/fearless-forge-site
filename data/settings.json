@@ -233,7 +233,7 @@
       "url": ""
     },
     "burger": {
-      "iconType": "bars",
+      "iconType": "grid",
       "iconUrl": "",
       "iconSize": 20,
       "widthMode": "fixed",
