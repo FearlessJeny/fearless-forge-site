@@ -78,11 +78,11 @@
   },
   "slider": {
     "mode": "new",
-    "count": 4,
+    "count": 10,
     "selected": [],
     "slides": [],
     "autoplay": true,
-    "interval": 4
+    "interval": 3
   },
   "whatsapp": {
     "phone": "972503318586",
@@ -398,7 +398,7 @@
     ]
   },
   "carousel": {
-    "shape": "rounded",
+    "shape": "hexagon",
     "radiusPx": 110,
     "sizePct": 87,
     "borderWidthPx": 0,
@@ -406,14 +406,14 @@
     "glowSizePx": 0,
     "glowColor": "#a855f7",
     "softEdges": true,
-    "autoFitShape": true,
+    "autoFitShape": false,
     "imageFit": "contain-blur",
-    "imageScale": 120,
-    "imageOffsetX": -9,
-    "imageOffsetY": 8,
-    "mediaScale": 120,
-    "mediaOffsetX": -9,
-    "mediaOffsetY": 8,
+    "imageScale": 101,
+    "imageOffsetX": -1,
+    "imageOffsetY": -1,
+    "mediaScale": 101,
+    "mediaOffsetX": -1,
+    "mediaOffsetY": -1,
     "showPrice": false,
     "showFilename": false,
     "showBadge": false
