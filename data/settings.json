@@ -242,7 +242,7 @@
       "shape": "none",
       "iconColor": "#f4f4f5",
       "bgColor": "#121216",
-      "transparentBg": false,
+      "transparentBg": true,
       "borderColor": "#27272a",
       "borderWidth": 1,
       "glowColor": "#a855f7",
