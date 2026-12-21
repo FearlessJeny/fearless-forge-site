@@ -48,7 +48,7 @@
     },
     "maxWidthPx": 0,
     "mediaLayout": "default",
-    "titlePlacement": "right",
+    "titlePlacement": "left",
     "media": {
       "source": "carousel",
       "imageUrl": ""
