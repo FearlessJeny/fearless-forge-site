@@ -96,7 +96,7 @@
   },
   "slider": {
     "mode": "new",
-    "count": 10,
+    "count": 3,
     "selected": [],
     "slides": [],
     "autoplay": true,
