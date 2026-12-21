@@ -1,5 +1,29 @@
 [
   {
+    "id": "model-mxxguo64",
+    "sku": "04",
+    "name": "Lucia",
+    "price": 350,
+    "category": "toys",
+    "material": "PLA",
+    "size": "38 см",
+    "leadTime": "4 дня",
+    "description": "я даже могу описать , \nТату за отдельную плату",
+    "stock": true,
+    "galleryMode": "auto",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": [
+      "figures"
+    ],
+    "images": [
+      "assets/products/model-mxxguo64-3.webp",
+      "assets/products/model-mxxguo64.webp",
+      "assets/products/model-mxxguo64-2.webp"
+    ],
+    "image": "assets/products/model-mxxguo64-3.webp"
+  },
+  {
     "id": "model-mxwm0xbt",
     "sku": "03",
     "name": "Тревер",
