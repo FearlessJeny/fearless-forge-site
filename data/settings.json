@@ -105,7 +105,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 3,
+        "mobileOrder": 4,
         "shape": "pill",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -126,7 +126,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 4,
+        "mobileOrder": 1,
         "shape": "pill",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -219,10 +219,10 @@
           "sys:favorites"
         ],
         "burger": [
+          "mi-1",
           "sys:whatsapp",
           "sys:cart",
-          "mi-0",
-          "mi-1"
+          "mi-0"
         ]
       }
     },
