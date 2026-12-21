@@ -313,7 +313,7 @@
     "filterButtons": []
   },
   "carousel": {
-    "shape": "hexagon",
+    "shape": "rounded",
     "radiusPx": 110,
     "sizePct": 87,
     "borderWidthPx": 0,
