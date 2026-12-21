@@ -250,9 +250,9 @@
       "openAnimation": "rotate"
     },
     "menuAnimation": {
-      "preset": "fade",
+      "preset": "cards",
       "durationMs": 280,
-      "staggerMs": 45,
+      "staggerMs": 50,
       "respectReducedMotion": true
     }
   },
