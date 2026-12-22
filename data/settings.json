@@ -243,30 +243,6 @@
         ]
       }
     },
-    "items": {
-      "order": [
-        "brand",
-        "mi-0",
-        "mi-1",
-        "sys:favorites",
-        "sys:cart",
-        "sys:whatsapp",
-        "burger"
-      ],
-      "offsets": {
-        "brand": 0,
-        "mi-0": 0,
-        "mi-1": 0,
-        "sys:favorites": 0,
-        "sys:cart": 0,
-        "sys:whatsapp": 0,
-        "burger": 0
-      },
-      "mobileAnchor": "beside-burger",
-      "mobileSingleRow": true,
-      "iconGapPx": 8,
-      "verticalAlign": "center"
-    },
     "burgerWhatsapp": {
       "showDesktop": false,
       "showMobile": false,
