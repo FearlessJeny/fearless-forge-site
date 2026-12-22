@@ -123,7 +123,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 0,
+        "mobileOrder": 4,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -132,7 +132,7 @@
         "borderColor": "#a855f7",
         "effect": "pulse",
         "glowColor": "#1e7124",
-        "radiusPx": 14,
+        "radiusPx": 27,
         "displayMode": "icon-only",
         "iconType": "grid",
         "iconUrl": ""
@@ -144,7 +144,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 1,
+        "mobileOrder": 3,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -232,14 +232,13 @@
         "burger": []
       },
       "mobile": {
-        "top": [
-          "mi-0",
-          "mi-1"
-        ],
+        "top": [],
         "burger": [
           "sys:favorites",
           "sys:cart",
-          "sys:whatsapp"
+          "sys:whatsapp",
+          "mi-1",
+          "mi-0"
         ]
       }
     },
@@ -268,10 +267,10 @@
       "panelWidth": "edge"
     },
     "menuAnimation": {
-      "preset": "right-stagger",
-      "durationMs": 350,
-      "staggerMs": 50,
-      "respectReducedMotion": false
+      "preset": "snake",
+      "durationMs": 600,
+      "staggerMs": 90,
+      "respectReducedMotion": true
     }
   },
   "collectionsTitle": "Коллекции",
