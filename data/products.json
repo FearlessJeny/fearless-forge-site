@@ -1,22 +1,56 @@
 [
   {
-    "id": "model-mxxwyw50",
-    "sku": "07",
-    "name": "Новая 3D-модель",
-    "price": 1500,
-    "category": "vases",
+    "id": "model-mxylz9x6",
+    "sku": "08",
+    "name": "Ellie",
+    "price": 400,
+    "category": "toys",
     "material": "PLA",
-    "size": "12 см",
+    "size": "35 см",
     "leadTime": "2 дня",
     "description": "",
     "stock": true,
-    "newDays": 1,
-    "newSince": "2026-12-21T23:37:49.862Z",
-    "newUntil": "2026-12-22T23:37:49.862Z",
     "galleryMode": "static",
     "galleryEffect": "fade",
     "galleryInterval": 4,
-    "collections": []
+    "collections": [
+      "collection-mxym1fup"
+    ],
+    "images": [
+      "assets/products/model-mxylz9x6.webp",
+      "assets/products/model-mxylz9x6-2.webp"
+    ],
+    "image": "assets/products/model-mxylz9x6.webp",
+    "newDays": 2,
+    "newSince": "2026-12-22T11:17:42.419Z",
+    "newUntil": "2026-12-24T11:17:42.419Z",
+    "video": "assets/products/model-mxylz9x6.mp4"
+  },
+  {
+    "id": "model-mxxwyw50",
+    "sku": "07",
+    "name": "Joel",
+    "price": 400,
+    "category": "toys",
+    "material": "Пластик PLA +",
+    "size": "40 см",
+    "leadTime": "2 дня",
+    "description": "",
+    "stock": true,
+    "newDays": 2,
+    "newSince": "2026-12-22T11:15:14.330Z",
+    "newUntil": "2026-12-24T11:15:14.330Z",
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": [
+      "collection-mxym1fup"
+    ],
+    "images": [
+      "assets/products/model-mxxwyw50.webp",
+      "assets/products/model-mxxwyw50-2.webp"
+    ],
+    "image": "assets/products/model-mxxwyw50.webp"
   },
   {
     "id": "model-mxxu05q0",
