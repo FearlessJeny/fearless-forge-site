@@ -241,19 +241,27 @@
     summary.append(iconWrap);
   }
 
-  function applyMenuAnimation(animCfg, parts) {
+  function applyMenuAnimation(animCfg, parts, burgerCfg) {
     if (!parts.burger || !parts.details || !animCfg) return;
     var nav = parts.burger;
     nav.setAttribute("data-menu-anim", animCfg.preset || "fade");
+    nav.setAttribute("data-menu-width", (burgerCfg && burgerCfg.panelWidth) || "edge");
     nav.style.setProperty("--ff-menu-dur", (animCfg.durationMs || 280) + "ms");
     nav.style.setProperty("--ff-menu-stagger", (animCfg.staggerMs || 45) + "ms");
 
     function indexItems() {
       var idx = 0;
+      var visibleCount = 0;
+      var iconsOnlyCount = 0;
       Array.prototype.forEach.call(nav.children, function (child) {
         if (child.hidden || child.style.display === "none") return;
         child.style.setProperty("--ff-item-i", String(idx++));
+        visibleCount++;
+        if (child.classList.contains("ff-action-btn--icon-only") || child.classList.contains("ff-nav-btn--icon-only")) {
+          iconsOnlyCount++;
+        }
       });
+      nav.classList.toggle("ff-burger-panel--icons-only", visibleCount > 0 && visibleCount === iconsOnlyCount);
     }
 
     indexItems();
@@ -448,7 +456,7 @@
       if (!hasBurger) parts.details.open = false;
     }
     applyBurgerButton(header.burger, parts);
-    applyMenuAnimation(header.menuAnimation, parts);
+    applyMenuAnimation(header.menuAnimation, parts, header.burger);
   }
 
   function apply(header) {

@@ -714,7 +714,8 @@
   var BURGER_ICON_TYPES = ["bars", "morph", "grid", "dots", "custom"];
   var BURGER_SHAPES = ["none", "square", "rounded", "pill", "circle"];
   var BURGER_OPEN_ANIMS = ["none", "morph-x", "rotate", "squeeze"];
-  var MENU_ANIM_PRESETS = ["fade", "stagger", "cards", "curtain"];
+  var BURGER_PANEL_WIDTHS = ["edge", "half", "full"];
+  var MENU_ANIM_PRESETS = ["fade", "stagger", "right-stagger", "cards", "curtain"];
 
   var BURGER_DEFAULTS = {
     iconType: "bars",
@@ -731,7 +732,8 @@
     borderWidth: 1,
     glowColor: "#a855f7",
     glowOnHover: true,
-    openAnimation: "none"
+    openAnimation: "none",
+    panelWidth: "edge"
   };
 
   var MENU_ANIMATION_DEFAULTS = {
@@ -769,7 +771,8 @@
         : (typeof s.hoverGlow === "boolean"
           ? s.hoverGlow
           : (typeof s.glow === "boolean" ? s.glow : d.glowOnHover)),
-      openAnimation: BURGER_OPEN_ANIMS.indexOf(s.openAnimation) !== -1 ? s.openAnimation : d.openAnimation
+      openAnimation: BURGER_OPEN_ANIMS.indexOf(s.openAnimation) !== -1 ? s.openAnimation : d.openAnimation,
+      panelWidth: BURGER_PANEL_WIDTHS.indexOf(s.panelWidth) !== -1 ? s.panelWidth : d.panelWidth
     };
   }
 
