@@ -123,7 +123,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 1,
+        "mobileOrder": 0,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -144,7 +144,7 @@
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
-        "mobileOrder": 0,
+        "mobileOrder": 4,
         "shape": "rounded",
         "textColor": "#f4f4f5",
         "bgColor": "#18181f",
@@ -224,8 +224,8 @@
     "layout": {
       "desktop": {
         "top": [
-          "mi-1",
           "mi-0",
+          "mi-1",
           "sys:favorites",
           "sys:cart"
         ],
@@ -233,13 +233,13 @@
       },
       "mobile": {
         "top": [
-          "mi-1",
           "mi-0"
         ],
         "burger": [
           "sys:favorites",
           "sys:cart",
-          "sys:whatsapp"
+          "sys:whatsapp",
+          "mi-1"
         ]
       }
     },
