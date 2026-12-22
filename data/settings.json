@@ -343,6 +343,20 @@
       "imageFit": "contain",
       "objectPosition": "center",
       "imageZoom": 100
+    },
+    {
+      "id": "collection-mxym1fup",
+      "title": "The Last Of Us",
+      "description": "",
+      "coverUrl": "assets/collections/collection-mxym1fup-mxym20d6.webp",
+      "visible": true,
+      "showDescription": true,
+      "showCount": false,
+      "cardAspect": "4/3",
+      "cardSpan": 1,
+      "imageFit": "contain",
+      "objectPosition": "top",
+      "imageZoom": 155
     }
   ],
   "catalog": {
