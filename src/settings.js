@@ -788,6 +788,7 @@
   }
 
   var HEADER_MOBILE_ANCHORS = ["below", "beside-burger"];
+  var HEADER_DESKTOP_ANCHORS = ["left", "center", "right", "spread"];
   var HEADER_VALIGNS = ["center", "flex-start", "flex-end"];
 
   function normalizeHeaderItems(source, menuItems, menuGapPx) {
@@ -814,12 +815,13 @@
     var rawOffsets = s.offsets && typeof s.offsets === "object" ? s.offsets : {};
     var offsets = {};
     defOrder.forEach(function (id) {
-      offsets[id] = clamp(rawOffsets[id], -120, 120, 0);
+      offsets[id] = clamp(rawOffsets[id], -400, 400, 0);
     });
     var defaultGap = typeof menuGapPx === "number" ? menuGapPx : 8;
     return {
       order: order,
       offsets: offsets,
+      desktopAnchor: HEADER_DESKTOP_ANCHORS.indexOf(s.desktopAnchor) !== -1 ? s.desktopAnchor : "center",
       mobileAnchor: HEADER_MOBILE_ANCHORS.indexOf(s.mobileAnchor) !== -1 ? s.mobileAnchor : "below",
       mobileSingleRow: typeof s.mobileSingleRow === "boolean" ? s.mobileSingleRow : false,
       iconGapPx: clamp(s.iconGapPx, 0, 48, defaultGap),

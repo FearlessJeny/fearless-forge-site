@@ -428,11 +428,13 @@
     var itemOrder = Array.isArray(itemsCfg.order) ? itemsCfg.order : [];
     var iconGapPx = typeof itemsCfg.iconGapPx === "number" ? itemsCfg.iconGapPx : header.menuGapPx;
     var vAlign = itemsCfg.verticalAlign || "center";
+    var desktopAnchor = itemsCfg.desktopAnchor || "center";
     var mobileBesideBurger = !isDesktop && itemsCfg.mobileAnchor === "beside-burger";
 
     function applyOffset(el, id) {
       if (!el) return;
       var ox = Number(offsets[id]) || 0;
+      if (!isDesktop) ox = Math.max(-120, Math.min(120, ox));
       el.style.setProperty("--ff-item-ox", ox + "px");
       el.style.translate = ox ? (ox + "px 0") : "";
     }
@@ -443,6 +445,7 @@
     }
 
     if (parts.root) {
+      parts.root.setAttribute("data-desktop-anchor", desktopAnchor);
       parts.root.classList.toggle("ff-header--single-row", !isDesktop && Boolean(itemsCfg.mobileSingleRow));
       parts.root.classList.toggle("ff-header--beside-burger", mobileBesideBurger);
     }
@@ -491,16 +494,24 @@
       if (parts.nav) {
         while (leadingInNav < topIds.length && topIds[leadingInNav].indexOf("sys:") !== 0) leadingInNav++;
         topIds.slice(0, leadingInNav).forEach(function (id) { place(id, parts.nav, null, false); });
+        parts.nav.style.display = leadingInNav > 0 ? "" : "none";
       }
-      if (parts.row) topIds.slice(leadingInNav).forEach(function (id) { place(id, parts.row, rowBefore, false); });
+      if (parts.row) {
+        parts.row.style.marginLeft = (leadingInNav === 0 && desktopAnchor !== "left") ? "auto" : "";
+        topIds.slice(leadingInNav).forEach(function (id) { place(id, parts.row, rowBefore, false); });
+      }
     } else if (mobileBesideBurger) {
       bar.hidden = true;
+      if (parts.nav) parts.nav.style.display = "";
       if (parts.row) {
+        parts.row.style.marginLeft = "";
         topIds.forEach(function (id) { place(id, parts.row, rowBefore, false); });
       }
     } else {
+      if (parts.nav) parts.nav.style.display = "";
       var barIds = topIds.filter(function (id) { return id.indexOf("sys:") !== 0; });
       if (parts.row) {
+        parts.row.style.marginLeft = "";
         topIds.filter(function (id) { return id.indexOf("sys:") === 0; }).forEach(function (id) { place(id, parts.row, rowBefore, false); });
       }
       barIds.forEach(function (id) { place(id, bar, null, false); });

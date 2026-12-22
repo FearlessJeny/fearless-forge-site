@@ -1327,6 +1327,28 @@ nav[data-header-menu] {
   display: none;
 }
 
+@media (min-width: 1024px) {
+  header[data-desktop-anchor="left"] nav[data-header-menu] {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  header[data-desktop-anchor="center"] nav[data-header-menu] {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  header[data-desktop-anchor="right"] nav[data-header-menu] {
+    margin-left: auto;
+    margin-right: 0;
+  }
+  header[data-desktop-anchor="spread"] > div {
+    justify-content: space-between;
+  }
+  header[data-desktop-anchor="spread"] nav[data-header-menu] {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
 @media (max-width: 1023px) {
   .ff-header--single-row > div,
   .ff-header--single-row > div > div {
