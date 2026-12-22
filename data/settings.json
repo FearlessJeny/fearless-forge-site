@@ -224,8 +224,8 @@
     "layout": {
       "desktop": {
         "top": [
-          "mi-0",
           "mi-1",
+          "mi-0",
           "sys:favorites",
           "sys:cart"
         ],
@@ -265,7 +265,7 @@
       "desktopAnchor": "right",
       "mobileAnchor": "beside-burger",
       "mobileSingleRow": true,
-      "iconGapPx": 8,
+      "iconGapPx": 30,
       "verticalAlign": "center"
     },
     "burgerWhatsapp": {
