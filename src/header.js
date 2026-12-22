@@ -444,6 +444,14 @@
       return idx !== -1 ? idx : fallback;
     }
 
+    // Icons follow layout.mobile.top (edited with ↑/↓); the burger keeps its slot from items.order.
+    var burgerSlot = topIds.filter(function (id) { return orderOf(id, 500) < orderOf("burger", 999); }).length;
+    function besideOrder(id) {
+      if (id === "burger") return burgerSlot * 2 + 1;
+      var pos = topIds.indexOf(id);
+      return pos !== -1 ? pos * 2 + 2 : 999;
+    }
+
     if (parts.root) {
       parts.root.setAttribute("data-desktop-anchor", desktopAnchor);
       parts.root.classList.toggle("ff-header--single-row", !isDesktop && Boolean(itemsCfg.mobileSingleRow));
@@ -461,7 +469,7 @@
     applyOffset(parts.brand, "brand");
     if (parts.details) {
       applyOffset(parts.details, "burger");
-      parts.details.style.order = mobileBesideBurger ? String(orderOf("burger", 999)) : "";
+      parts.details.style.order = mobileBesideBurger ? String(besideOrder("burger")) : "";
     }
 
     function place(id, container, before, inBurger) {
@@ -475,7 +483,7 @@
       }
       if (!inBurger) {
         applyOffset(node, id);
-        node.style.order = mobileBesideBurger ? String(orderOf(id, 500)) : "";
+        node.style.order = mobileBesideBurger ? String(besideOrder(id)) : "";
       } else {
         node.style.translate = "";
         node.style.order = "";
