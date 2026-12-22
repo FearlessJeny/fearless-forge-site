@@ -784,6 +784,46 @@
     };
   }
 
+  var HEADER_MOBILE_ANCHORS = ["below", "beside-burger"];
+  var HEADER_VALIGNS = ["center", "flex-start", "flex-end"];
+
+  function normalizeHeaderItems(source, menuItems, menuGapPx) {
+    var s = source && typeof source === "object" ? source : {};
+    var defOrder = ["brand"]
+      .concat(menuItems.map(function (it) { return it.id; }))
+      .concat(HEADER_SYS_KEYS.map(function (k) { return "sys:" + k; }))
+      .concat(["burger"]);
+    var valid = {};
+    defOrder.forEach(function (id) { valid[id] = true; });
+    var order = [];
+    var seen = {};
+    if (Array.isArray(s.order)) {
+      s.order.forEach(function (id) {
+        var k = String(id || "").trim();
+        if (!k || !valid[k] || seen[k]) return;
+        seen[k] = true;
+        order.push(k);
+      });
+    }
+    defOrder.forEach(function (id) {
+      if (!seen[id]) { seen[id] = true; order.push(id); }
+    });
+    var rawOffsets = s.offsets && typeof s.offsets === "object" ? s.offsets : {};
+    var offsets = {};
+    defOrder.forEach(function (id) {
+      offsets[id] = clamp(rawOffsets[id], -120, 120, 0);
+    });
+    var defaultGap = typeof menuGapPx === "number" ? menuGapPx : 8;
+    return {
+      order: order,
+      offsets: offsets,
+      mobileAnchor: HEADER_MOBILE_ANCHORS.indexOf(s.mobileAnchor) !== -1 ? s.mobileAnchor : "below",
+      mobileSingleRow: typeof s.mobileSingleRow === "boolean" ? s.mobileSingleRow : false,
+      iconGapPx: clamp(s.iconGapPx, 0, 48, defaultGap),
+      verticalAlign: HEADER_VALIGNS.indexOf(s.verticalAlign) !== -1 ? s.verticalAlign : "center"
+    };
+  }
+
   function normalizeHeader(source) {
     var data = source && typeof source === "object" ? source : {};
     var base = DEFAULTS.header;
@@ -794,17 +834,19 @@
       : clone(base.menuItems).map(normalizeMenuItem);
     var actions = normalizeHeaderActions(data.actions);
     var mobileMode = HEADER_MOBILE_MODES.indexOf(data.mobileMode) !== -1 ? data.mobileMode : "burger";
+    var menuGapPx = clamp(data.menuGapPx, 0, 48, base.menuGapPx);
     return {
       logoUrl: safeImage(data.logoUrl) || base.logoUrl,
       brandPart1Text: text(data.brandPart1Text, 30, base.brandPart1Text),
       brandPart1Color: color(data.brandPart1Color, base.brandPart1Color),
       brandPart2Text: text(data.brandPart2Text, 30, base.brandPart2Text),
       brandPart2Color: color(data.brandPart2Color, base.brandPart2Color),
-      menuGapPx: clamp(data.menuGapPx, 0, 48, base.menuGapPx),
+      menuGapPx: menuGapPx,
       mobileMode: mobileMode,
       menuItems: menuItems,
       actions: actions,
       layout: normalizeHeaderLayout(data.layout, menuItems, actions, mobileMode),
+      items: normalizeHeaderItems(data.items, menuItems, menuGapPx),
       burgerWhatsapp: normalizeBurgerWhatsapp(data.burgerWhatsapp),
       burger: normalizeHeaderBurger(data.burger),
       menuAnimation: normalizeHeaderMenuAnimation(data.menuAnimation)

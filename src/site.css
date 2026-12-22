@@ -1327,6 +1327,19 @@ nav[data-header-menu] {
   display: none;
 }
 
+@media (max-width: 1023px) {
+  .ff-header--single-row > div,
+  .ff-header--single-row > div > div {
+    flex-wrap: nowrap;
+  }
+  .ff-header--single-row > div > a {
+    min-width: 0;
+  }
+  .ff-header--beside-burger > div > div {
+    flex-shrink: 0;
+  }
+}
+
 nav[data-header-menu-mobile] {
   display: flex;
   flex-direction: column;
