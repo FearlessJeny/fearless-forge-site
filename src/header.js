@@ -283,7 +283,12 @@
       Array.prototype.forEach.call(nav.children, function (child) {
         if (child.hidden || child.style.display === "none") return;
         visible.push(child);
-        if (child.classList.contains("ff-action-btn--icon-only") || child.classList.contains("ff-nav-btn--icon-only")) {
+        if (
+          child.classList.contains("ff-action-btn--mode-icon-only") ||
+          child.classList.contains("ff-nav-btn--mode-icon-only") ||
+          child.classList.contains("ff-action-btn--icon-only") ||
+          child.classList.contains("ff-nav-btn--icon-only")
+        ) {
           iconsOnlyCount++;
         }
       });
@@ -471,6 +476,9 @@
       } else {
         node.style.translate = "";
         node.style.order = "";
+        node.style.marginLeft = "";
+        node.style.marginRight = "";
+        node.style.removeProperty("--ff-item-ox");
       }
       container.insertBefore(node, before);
     }

@@ -1688,18 +1688,23 @@ a.ff-nav-btn.ff-nav-btn--mode-icon-only .ff-nav-btn__icon {
 }
 
 .ff-action-btn.ff-action-btn--in-burger {
+  box-sizing: border-box;
   width: 100%;
+  max-width: 100%;
   height: auto;
   min-height: 44px;
   padding: 0 14px;
-  justify-content: flex-start;
+  justify-content: center;
 }
 
 .ff-action-btn.ff-action-btn--in-burger.ff-action-btn--mode-icon-only {
-  display: flex;
-  width: fit-content;
+  display: inline-flex;
+  align-self: center;
+  width: 44px;
   min-width: 44px;
-  padding: 0 10px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
   justify-content: center;
 }
 
@@ -1862,7 +1867,33 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
 [data-header-menu-mobile][data-menu-width] {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 6px;
+  box-sizing: border-box;
+}
+
+[data-header-menu-mobile][data-menu-width] > * {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  translate: none;
+}
+
+[data-header-menu-mobile][data-menu-width] .ff-nav-btn--mobile {
+  width: 100%;
+  max-width: 100%;
+  justify-content: center;
+}
+
+[data-header-menu-mobile][data-menu-width] .ff-nav-btn--mobile.ff-nav-btn--mode-icon-only {
+  align-self: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  justify-content: center;
 }
 
 [data-header-menu-mobile][data-menu-width="edge"] {
