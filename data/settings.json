@@ -262,6 +262,7 @@
         "sys:whatsapp": 0,
         "burger": 0
       },
+      "desktopAnchor": "right",
       "mobileAnchor": "beside-burger",
       "mobileSingleRow": true,
       "iconGapPx": 8,
