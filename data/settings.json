@@ -264,10 +264,11 @@
       "borderWidth": 4,
       "glowColor": "#a855f7",
       "glowOnHover": true,
-      "openAnimation": "rotate"
+      "openAnimation": "rotate",
+      "panelWidth": "edge"
     },
     "menuAnimation": {
-      "preset": "stagger",
+      "preset": "right-stagger",
       "durationMs": 350,
       "staggerMs": 50,
       "respectReducedMotion": false
