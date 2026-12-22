@@ -715,7 +715,7 @@
   var BURGER_SHAPES = ["none", "square", "rounded", "pill", "circle"];
   var BURGER_OPEN_ANIMS = ["none", "morph-x", "rotate", "squeeze"];
   var BURGER_PANEL_WIDTHS = ["edge", "half", "full"];
-  var MENU_ANIM_PRESETS = ["fade", "stagger", "right-stagger", "cards", "curtain"];
+  var MENU_ANIM_PRESETS = ["fade", "stagger", "right-stagger", "snake", "cards", "curtain"];
 
   var BURGER_DEFAULTS = {
     iconType: "bars",

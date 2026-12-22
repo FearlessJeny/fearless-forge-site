@@ -1839,6 +1839,16 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
   to { opacity: 1; transform: translateX(0) scale(1); }
 }
 
+@keyframes ffMenuSnakeItemIn {
+  from { opacity: 0; transform: translate(var(--snake-x, 0px), var(--snake-y, -24px)) scale(0.88); }
+  to { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+@keyframes ffMenuSnakeItemOut {
+  from { opacity: 1; transform: translate(0, 0) scale(1); }
+  to { opacity: 0; transform: translate(var(--snake-x, 0px), var(--snake-y, -24px)) scale(0.88); }
+}
+
 @keyframes ffMenuCardsItem {
   from { opacity: 0; transform: translateX(22px) rotate(3.5deg) scale(0.96); }
   to { opacity: 1; transform: translateX(0) rotate(0deg) scale(1); }
@@ -1905,6 +1915,16 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
   transform-origin: right center;
   animation: ffMenuRightStaggerItem var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: calc(var(--ff-item-i, 0) * var(--ff-menu-stagger, 45ms));
+}
+
+[data-menu-anim="snake"].ff-menu-anim--run > * {
+  animation: ffMenuSnakeItemIn var(--ff-menu-dur, 280ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--snake-delay, 0ms);
+}
+
+[data-menu-anim="snake"].ff-menu-anim--closing > * {
+  animation: ffMenuSnakeItemOut var(--ff-menu-dur, 280ms) cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: var(--snake-close-delay, 0ms);
 }
 
 [data-menu-anim="cards"].ff-menu-anim--run > * {

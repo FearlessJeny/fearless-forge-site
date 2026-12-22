@@ -241,38 +241,108 @@
     summary.append(iconWrap);
   }
 
+  function computeSnakeVars(idx, total, staggerMs) {
+    var cols = total <= 2 ? 2 : (total <= 4 ? 2 : 3);
+    var row = Math.floor(idx / cols);
+    var colInRow = idx % cols;
+    var dir = row % 2 === 0 ? -1 : 1;
+    var x = 0;
+    var y = -24;
+    if (idx === 0) {
+      x = 0;
+      y = -24;
+    } else if (colInRow === 0 && row > 0) {
+      x = -dir * 10;
+      y = -24;
+    } else {
+      x = -dir * 28;
+      y = -6;
+    }
+    return {
+      x: x + "px",
+      y: y + "px",
+      delay: (idx * staggerMs) + "ms",
+      closeDelay: (Math.max(0, total - 1 - idx) * staggerMs) + "ms"
+    };
+  }
+
   function applyMenuAnimation(animCfg, parts, burgerCfg) {
     if (!parts.burger || !parts.details || !animCfg) return;
     var nav = parts.burger;
+    var durMs = animCfg.durationMs || 280;
+    var staggerMs = animCfg.staggerStepMs || animCfg.staggerMs || 45;
     nav.setAttribute("data-menu-anim", animCfg.preset || "fade");
     nav.setAttribute("data-menu-width", (burgerCfg && burgerCfg.panelWidth) || "edge");
-    nav.style.setProperty("--ff-menu-dur", (animCfg.durationMs || 280) + "ms");
-    nav.style.setProperty("--ff-menu-stagger", (animCfg.staggerMs || 45) + "ms");
+    nav.style.setProperty("--ff-menu-dur", durMs + "ms");
+    nav.style.setProperty("--ff-menu-stagger", staggerMs + "ms");
+    parts.details._ffAnimCfg = animCfg;
 
     function indexItems() {
-      var idx = 0;
-      var visibleCount = 0;
+      var visible = [];
       var iconsOnlyCount = 0;
       Array.prototype.forEach.call(nav.children, function (child) {
         if (child.hidden || child.style.display === "none") return;
-        child.style.setProperty("--ff-item-i", String(idx++));
-        visibleCount++;
+        visible.push(child);
         if (child.classList.contains("ff-action-btn--icon-only") || child.classList.contains("ff-nav-btn--icon-only")) {
           iconsOnlyCount++;
         }
       });
-      nav.classList.toggle("ff-burger-panel--icons-only", visibleCount > 0 && visibleCount === iconsOnlyCount);
+      var total = visible.length;
+      var curCfg = parts.details._ffAnimCfg || animCfg;
+      var step = curCfg.staggerStepMs || curCfg.staggerMs || 45;
+      visible.forEach(function (child, idx) {
+        child.style.setProperty("--ff-item-i", String(idx));
+        var sv = computeSnakeVars(idx, total, step);
+        child.style.setProperty("--snake-x", sv.x);
+        child.style.setProperty("--snake-y", sv.y);
+        child.style.setProperty("--snake-delay", sv.delay);
+        child.style.setProperty("--snake-close-delay", sv.closeDelay);
+      });
+      nav.classList.toggle("ff-burger-panel--icons-only", total > 0 && total === iconsOnlyCount);
+      return total;
     }
 
     indexItems();
     if (parts.details.dataset.ffAnimBound) return;
     parts.details.dataset.ffAnimBound = "1";
+    var closeTimer = null;
+    var summary = parts.details.querySelector("summary");
+    if (summary) {
+      summary.addEventListener("click", function (e) {
+        var curCfg = parts.details._ffAnimCfg || animCfg;
+        var reduced = curCfg.respectReducedMotion && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!parts.details.open || nav.getAttribute("data-menu-anim") !== "snake" || reduced) return;
+        if (nav.classList.contains("ff-menu-anim--closing")) {
+          e.preventDefault();
+          return;
+        }
+        e.preventDefault();
+        var total = indexItems();
+        var d = curCfg.durationMs || 280;
+        var step = curCfg.staggerStepMs || curCfg.staggerMs || 45;
+        nav.classList.remove("ff-menu-anim--run");
+        void nav.offsetWidth;
+        nav.classList.add("ff-menu-anim--closing");
+        if (closeTimer) clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () {
+          closeTimer = null;
+          nav.classList.remove("ff-menu-anim--closing");
+          parts.details.open = false;
+        }, d + Math.max(0, total - 1) * step);
+      });
+    }
     parts.details.addEventListener("toggle", function () {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+      nav.classList.remove("ff-menu-anim--closing");
       if (!parts.details.open) {
         nav.classList.remove("ff-menu-anim--run");
         return;
       }
-      var reduced = animCfg.respectReducedMotion && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var curCfg = parts.details._ffAnimCfg || animCfg;
+      var reduced = curCfg.respectReducedMotion && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       indexItems();
       nav.classList.remove("ff-menu-anim--run");
       if (reduced) return;
