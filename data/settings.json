@@ -265,7 +265,7 @@
       "desktopAnchor": "left",
       "mobileAnchor": "beside-burger",
       "mobileSingleRow": true,
-      "iconGapPx": 30,
+      "iconGapPx": 42,
       "verticalAlign": "center"
     },
     "burgerWhatsapp": {
