@@ -531,7 +531,7 @@
   },
   "theme": {
     "preset": "new-year",
-    "winterDecor": true,
+    "winterDecor": false,
     "colors": {
       "night": "#050a14",
       "base": "#07101f",
