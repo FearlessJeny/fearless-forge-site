@@ -712,6 +712,126 @@
     start();
   }
 
+  var COL_RETURN_KEY = "ff-collection-return";
+  var pendingScrollRestore = null;
+
+  function readCollectionReturn() {
+    try {
+      var raw = sessionStorage.getItem(COL_RETURN_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      if (parsed.ts && Date.now() - parsed.ts > 30 * 60 * 1000) {
+        sessionStorage.removeItem(COL_RETURN_KEY);
+        return null;
+      }
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearCollectionReturn() {
+    try {
+      sessionStorage.removeItem(COL_RETURN_KEY);
+    } catch (e) {}
+  }
+
+  function saveCollectionReturn(colId) {
+    var scrollY = Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0));
+    var payload = {
+      url: location.pathname + location.search + location.hash,
+      pathname: location.pathname,
+      scrollY: scrollY,
+      collection: colId || "",
+      ts: Date.now()
+    };
+    try {
+      sessionStorage.setItem(COL_RETURN_KEY, JSON.stringify(payload));
+    } catch (e) {}
+    try {
+      var prevState = history.state && typeof history.state === "object" ? Object.assign({}, history.state) : {};
+      prevState.ffScrollY = scrollY;
+      prevState.ffCollection = colId || "";
+      history.replaceState(prevState, "", location.href);
+    } catch (e) {}
+  }
+
+  function scrollToInstant(y) {
+    var docEl = document.documentElement;
+    var prevBehavior = docEl.style.scrollBehavior;
+    docEl.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    docEl.style.scrollBehavior = prevBehavior;
+  }
+
+  function scheduleCollectionScrollRestore(saved) {
+    if (!saved || typeof saved.scrollY !== "number") return;
+    var targetY = Math.max(0, saved.scrollY);
+    var stopped = false;
+    var timers = [];
+
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      timers.forEach(function (id) { clearTimeout(id); });
+      timers = [];
+      ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (evt) {
+        window.removeEventListener(evt, stop, { passive: true });
+      });
+      clearCollectionReturn();
+      if ("scrollRestoration" in history) {
+        try { history.scrollRestoration = "auto"; } catch (e) {}
+      }
+    }
+
+    function applyScroll() {
+      if (stopped) return;
+      scrollToInstant(targetY);
+    }
+
+    ["wheel", "touchstart", "pointerdown", "keydown"].forEach(function (evt) {
+      window.addEventListener(evt, stop, { passive: true });
+    });
+
+    requestAnimationFrame(function () {
+      applyScroll();
+      requestAnimationFrame(function () {
+        applyScroll();
+      });
+    });
+
+    [120, 320, 650].forEach(function (delay) {
+      timers.push(setTimeout(function () {
+        if (stopped) return;
+        if (Math.abs((window.scrollY || window.pageYOffset || 0) - targetY) > 4) {
+          applyScroll();
+        }
+      }, delay));
+    });
+
+    timers.push(setTimeout(stop, 900));
+  }
+
+  (function checkPendingReturn() {
+    var saved = readCollectionReturn();
+    if (!saved) return;
+    var samePath = !saved.pathname || saved.pathname === location.pathname;
+    if (!samePath) return;
+    pendingScrollRestore = saved;
+    if ("scrollRestoration" in history) {
+      try { history.scrollRestoration = "manual"; } catch (e) {}
+    }
+  })();
+
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    var saved = readCollectionReturn();
+    if (saved && (!saved.pathname || saved.pathname === location.pathname)) {
+      scheduleCollectionScrollRestore(saved);
+    }
+  });
+
   var COL_POSITIONS = {
     center: "center center",
     top: "center top",
@@ -768,6 +888,11 @@
 
       var link = el("a", "col-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50");
       link.href = "catalog.html?collection=" + encodeURIComponent(col.id);
+      link.setAttribute("data-collection-id", col.id);
+      link.addEventListener("click", function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+        saveCollectionReturn(col.id);
+      });
 
       var media = el("div", "col-card__media relative w-full shrink-0 overflow-hidden bg-night/80");
       media.style.aspectRatio = (aspect && aspect !== "auto") ? aspect : "4 / 3";
@@ -881,5 +1006,10 @@
     paintCount(products, settings.hero);
     paintSlider(products, settings.slider, settings.carousel, settings.hero, settings.effects);
     initCollections(products, settings);
+    if (pendingScrollRestore) {
+      var saved = pendingScrollRestore;
+      pendingScrollRestore = null;
+      scheduleCollectionScrollRestore(saved);
+    }
   });
 })();

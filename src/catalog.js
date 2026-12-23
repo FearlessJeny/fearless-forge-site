@@ -452,11 +452,50 @@
     });
   });
 
+  var COL_RETURN_KEY = "ff-collection-return";
+
+  function readCollectionReturn() {
+    try {
+      var raw = sessionStorage.getItem(COL_RETURN_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      if (parsed.ts && Date.now() - parsed.ts > 30 * 60 * 1000) return null;
+      return parsed;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function hasSameOriginReferrer() {
+    if (!document.referrer) return false;
+    try {
+      return new URL(document.referrer).origin === location.origin;
+    } catch (e) {
+      return false;
+    }
+  }
+
   if (collectionBack) {
     collectionBack.addEventListener("click", function (event) {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
       event.preventDefault();
-      apply({ collection: "", filter: "all", q: "" });
+      var saved = readCollectionReturn();
+      if (saved) {
+        try {
+          saved.restore = true;
+          sessionStorage.setItem(COL_RETURN_KEY, JSON.stringify(saved));
+        } catch (e) {}
+      }
+      if ((saved && window.history.length > 1) || (window.history.length > 1 && hasSameOriginReferrer())) {
+        window.history.back();
+        return;
+      }
+      if (saved && saved.url) {
+        location.href = saved.url;
+        return;
+      }
+      location.href = "index.html#collections";
     });
   }
 
