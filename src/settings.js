@@ -260,6 +260,7 @@
       brandPart2Color: "#ff6a00",
       mobileLogoSizePx: 30,
       mobileBrandSizePx: 14,
+      mobileIconGapPx: 6,
       menuGapPx: 14,
       menuItems: [
         { label: "Каталог", url: "catalog.html", visible: true }
@@ -973,8 +974,9 @@
       brandPart1Color: color(data.brandPart1Color, base.brandPart1Color),
       brandPart2Text: text(data.brandPart2Text, 30, base.brandPart2Text),
       brandPart2Color: color(data.brandPart2Color, base.brandPart2Color),
-      mobileLogoSizePx: clamp(data.mobileLogoSizePx, 20, 48, base.mobileLogoSizePx),
-      mobileBrandSizePx: clamp(data.mobileBrandSizePx, 11, 24, base.mobileBrandSizePx),
+      mobileLogoSizePx: clamp(data.mobileLogoSizePx, 16, 48, base.mobileLogoSizePx),
+      mobileBrandSizePx: clamp(data.mobileBrandSizePx, 9, 24, base.mobileBrandSizePx),
+      mobileIconGapPx: clamp(data.mobileIconGapPx, 0, 24, base.mobileIconGapPx),
       menuGapPx: menuGapPx,
       mobileMode: mobileMode,
       menuItems: menuItems,

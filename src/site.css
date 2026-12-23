@@ -1338,7 +1338,7 @@ nav[data-header-menu] {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: clamp(4px, var(--ff-menu-gap, 14px), 12px);
+  gap: var(--ff-menu-gap, 6px);
   padding: 0 12px 8px;
 }
 

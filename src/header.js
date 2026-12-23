@@ -450,8 +450,24 @@
     return parts.mobileBar;
   }
 
-  // Wider gaps on phones push the burger past the right edge of the screen.
-  var MOBILE_GAP_MAX = 10;
+  var MOBILE_GAP_DEFAULT = 6;
+  var PANEL_EDGE_PX = 8;
+
+  // Burger offsets or a wide panel can push the absolutely positioned menu past the screen edge.
+  function fitBurgerPanel(parts) {
+    var panel = parts.burger;
+    if (!panel || !parts.details || !parts.details.open) return;
+    panel.style.right = "";
+    if (window.getComputedStyle(panel).position !== "absolute") return;
+    var viewportW = document.documentElement.clientWidth || window.innerWidth;
+    // Measured from the anchor, not the panel: open animations transform the panel mid-flight.
+    var right = parts.details.getBoundingClientRect().right;
+    var left = right - panel.offsetWidth;
+    var shift = 0;
+    if (right > viewportW - PANEL_EDGE_PX) shift = right - (viewportW - PANEL_EDGE_PX);
+    if (left - shift < PANEL_EDGE_PX) shift = left - PANEL_EDGE_PX;
+    if (Math.abs(shift) >= 1) panel.style.right = Math.round(shift) + "px";
+  }
 
   function headerOverflows(parts) {
     if (!parts.inner) return false;
@@ -512,7 +528,7 @@
     var offsets = itemsCfg.offsets && typeof itemsCfg.offsets === "object" ? itemsCfg.offsets : {};
     var itemOrder = Array.isArray(itemsCfg.order) ? itemsCfg.order : [];
     var iconGapPx = typeof itemsCfg.iconGapPx === "number" ? itemsCfg.iconGapPx : header.menuGapPx;
-    if (!isDesktop) iconGapPx = Math.min(iconGapPx, MOBILE_GAP_MAX);
+    if (!isDesktop) iconGapPx = typeof header.mobileIconGapPx === "number" ? header.mobileIconGapPx : MOBILE_GAP_DEFAULT;
     var vAlign = itemsCfg.verticalAlign || "center";
     var desktopAnchor = itemsCfg.desktopAnchor || "center";
     var mobileBesideBurger = !isDesktop && itemsCfg.mobileAnchor === "beside-burger";
@@ -668,6 +684,9 @@
       parts.root.style.setProperty("--ff-mobile-brand-size", (typeof header.mobileBrandSizePx === "number" ? header.mobileBrandSizePx : 14) + "px");
     }
     renderFitted(header, parts);
+    if (parts.details) {
+      parts.details.addEventListener("toggle", function () { fitBurgerPanel(parts); });
+    }
 
     var query = window.matchMedia(DESKTOP_QUERY);
     var rerender = function () { renderFitted(header, parts); };
