@@ -109,19 +109,23 @@
   function scrollToAnchor(hash, smooth) {
     var id = String(hash || "").replace(/^#/, "");
     if (!id) return false;
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (id === "home" || id === "top") {
+      window.scrollTo({ top: 0, behavior: (smooth && !reduced) ? "smooth" : "auto" });
+      return true;
+    }
     var target = document.getElementById(id);
     if (!target) return false;
     var header = document.querySelector("header");
     var headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
     var top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerHeight - 8);
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top: top, behavior: (smooth && !reduced) ? "smooth" : "auto" });
     return true;
   }
 
   function handleInitialHash() {
     var hash = location.hash;
-    if (hash !== "#catalog" && hash !== "#collections") return;
+    if (hash !== "#home" && hash !== "#catalog" && hash !== "#collections") return;
     var run = function () { scrollToAnchor(hash, true); };
     requestAnimationFrame(function () {
       requestAnimationFrame(run);
