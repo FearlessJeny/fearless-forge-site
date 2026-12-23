@@ -24,7 +24,8 @@
     "newDays": 2,
     "newSince": "2026-12-22T11:17:42.419Z",
     "newUntil": "2026-12-24T11:17:42.419Z",
-    "video": "assets/products/model-mxylz9x6.mp4"
+    "video": "assets/products/model-mxylz9x6.mp4",
+    "stockQty": 3
   },
   {
     "id": "model-mxxwyw50",
@@ -105,7 +106,7 @@
     "leadTime": "4 дня",
     "description": "я даже могу описать , \nТату за отдельную плату",
     "stock": true,
-    "galleryMode": "auto",
+    "galleryMode": "static",
     "galleryEffect": "zoom",
     "galleryInterval": 4,
     "collections": [
@@ -138,7 +139,8 @@
     ],
     "galleryMode": "static",
     "galleryEffect": "fade",
-    "galleryInterval": 4
+    "galleryInterval": 4,
+    "subcategory": "1122122"
   },
   {
     "id": "model-mxwm0hsg",
@@ -180,7 +182,7 @@
       "assets/products/model-mxwgj4pt-3.webp",
       "assets/products/model-mxwgj4pt-2.webp"
     ],
-    "galleryMode": "auto",
+    "galleryMode": "static",
     "galleryEffect": "slide",
     "galleryInterval": 8,
     "video": "assets/products/model-mxwgj4pt.mp4"
