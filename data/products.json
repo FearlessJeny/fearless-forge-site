@@ -4,7 +4,7 @@
     "sku": "08",
     "name": "Ellie",
     "price": 400,
-    "category": "toys",
+    "category": "figures",
     "material": "PLA",
     "size": "35 см",
     "leadTime": "2 дня",
@@ -25,7 +25,8 @@
     "newSince": "2026-12-22T11:17:42.419Z",
     "newUntil": "2026-12-24T11:17:42.419Z",
     "video": "assets/products/model-mxylz9x6.mp4",
-    "stockQty": 3
+    "stockQty": 3,
+    "subcategory": "1122122"
   },
   {
     "id": "model-mxxwyw50",
