@@ -665,9 +665,9 @@
   "linkPreview": {
     "siteUrl": "https://fearlessjeny.github.io/fearless-forge-site/",
     "title": "FearlessForge — Кузнеца 3D-печати",
-    "description": "Готовые напечатанные 3D-модели на заказ. Каталог с ценами в ₪.",
+    "description": "Готовые напечатанные 3D-модели.",
     "image": "assets/og-previews/og-preview-1798037550289.jpg",
-    "version": 11
+    "version": 13
   },
   "collectionsGrid": {
     "desktop": 4,
