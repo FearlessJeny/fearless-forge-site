@@ -310,10 +310,10 @@
       "visible": true,
       "showDescription": false,
       "showCount": false,
-      "cardAspect": "4/3",
+      "cardAspect": "auto",
       "cardSpan": 1,
-      "imageFit": "cover",
-      "objectPosition": "right",
+      "imageFit": "contain",
+      "objectPosition": "center",
       "imageZoom": 100
     },
     {
@@ -324,9 +324,9 @@
       "visible": true,
       "showDescription": false,
       "showCount": false,
-      "cardAspect": "4/3",
+      "cardAspect": "auto",
       "cardSpan": 1,
-      "imageFit": "fill",
+      "imageFit": "contain",
       "objectPosition": "center",
       "imageZoom": 100
     },
@@ -338,11 +338,11 @@
       "visible": true,
       "showDescription": true,
       "showCount": false,
-      "cardAspect": "4/3",
+      "cardAspect": "auto",
       "cardSpan": 1,
       "imageFit": "contain",
       "objectPosition": "center",
-      "imageZoom": 135
+      "imageZoom": 100
     }
   ],
   "catalog": {
@@ -653,6 +653,6 @@
   },
   "collectionsGrid": {
     "desktop": 4,
-    "mobile": 3
+    "mobile": 2
   }
 }
