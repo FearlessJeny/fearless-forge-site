@@ -527,16 +527,16 @@
     }
   },
   "effects": {
-    "enabled": true,
-    "preset": "custom",
+    "enabled": false,
+    "preset": "off",
     "mode": "zones",
-    "intensity": 100,
+    "intensity": 0,
     "lowPowerMode": true,
     "global": {
-      "text": "gradient-flow",
-      "image": "ken-burns-soft",
-      "surface": "aurora-ring",
-      "background": "ambient-orbs"
+      "text": "none",
+      "image": "none",
+      "surface": "none",
+      "background": "none"
     },
     "zones": {
       "header": {
