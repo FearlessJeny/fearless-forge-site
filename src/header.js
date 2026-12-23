@@ -83,7 +83,56 @@
     } else if (isCurrent(item.url)) {
       link.setAttribute("aria-current", "page");
     }
+    link.addEventListener("click", function (event) {
+      var details = document.querySelector("header details[data-menu]");
+      if (details && details.open) details.open = false;
+      if (FormaSettings.isExternal(item.url)) return;
+      try {
+        var targetUrl = new URL(item.url, location.href);
+        if (
+          targetUrl.origin === location.origin &&
+          targetUrl.hash &&
+          pageName(targetUrl.pathname) === pageName(location.pathname)
+        ) {
+          if (scrollToAnchor(targetUrl.hash, true)) {
+            event.preventDefault();
+            if (history.replaceState) {
+              history.replaceState(null, "", targetUrl.pathname + targetUrl.search + targetUrl.hash);
+            }
+          }
+        }
+      } catch (error) {}
+    });
     return link;
+  }
+
+  function scrollToAnchor(hash, smooth) {
+    var id = String(hash || "").replace(/^#/, "");
+    if (!id) return false;
+    var target = document.getElementById(id);
+    if (!target) return false;
+    var header = document.querySelector("header");
+    var headerHeight = header ? Math.ceil(header.getBoundingClientRect().height) : 0;
+    var top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - headerHeight - 8);
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: top, behavior: (smooth && !reduced) ? "smooth" : "auto" });
+    return true;
+  }
+
+  function handleInitialHash() {
+    var hash = location.hash;
+    if (hash !== "#catalog" && hash !== "#collections") return;
+    var run = function () { scrollToAnchor(hash, true); };
+    requestAnimationFrame(function () {
+      requestAnimationFrame(run);
+    });
+    if (document.readyState === "complete") {
+      setTimeout(run, 120);
+    } else {
+      window.addEventListener("load", function () {
+        setTimeout(run, 120);
+      }, { once: true });
+    }
   }
 
   var ACTION_ICONS = {
@@ -586,5 +635,6 @@
 
   FormaSettings.load().then(function (result) {
     apply(result.settings.header || FormaSettings.normalizeHeader(null));
+    handleInitialHash();
   });
 })();
