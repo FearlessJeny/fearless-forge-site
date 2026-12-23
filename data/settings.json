@@ -140,7 +140,7 @@
       {
         "id": "mi-1",
         "label": "Домой",
-        "url": "index.html",
+        "url": "index.html#home",
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
