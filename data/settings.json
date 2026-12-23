@@ -551,7 +551,7 @@
     "preset": "custom",
     "mode": "global",
     "intensity": 100,
-    "lowPowerMode": true,
+    "lowPowerMode": false,
     "global": {
       "text": "extrude-3d",
       "image": "glass-sweep",
