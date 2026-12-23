@@ -286,10 +286,10 @@
     "burger": {
       "iconType": "bars",
       "iconUrl": "",
-      "iconSize": 20,
+      "iconSize": 15,
       "widthMode": "auto",
       "widthPx": 51,
-      "heightPx": 44,
+      "heightPx": 35,
       "shape": "pill",
       "iconColor": "#f4f4f5",
       "bgColor": "#121216",
