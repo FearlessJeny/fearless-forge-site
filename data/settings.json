@@ -271,10 +271,10 @@
         "sys:whatsapp": 0,
         "burger": 0
       },
-      "desktopAnchor": "right",
+      "desktopAnchor": "center",
       "mobileAnchor": "beside-burger",
       "mobileSingleRow": true,
-      "iconGapPx": 12,
+      "iconGapPx": 30,
       "verticalAlign": "center"
     },
     "burgerWhatsapp": {
