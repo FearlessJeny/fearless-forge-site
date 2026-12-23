@@ -119,7 +119,7 @@
       {
         "id": "mi-0",
         "label": "Каталог",
-        "url": "catalog.html",
+        "url": "index.html#catalog",
         "visible": true,
         "showDesktop": true,
         "showMobile": true,
