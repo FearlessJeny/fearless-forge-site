@@ -547,35 +547,35 @@
     }
   },
   "effects": {
-    "enabled": false,
-    "preset": "off",
-    "mode": "zones",
-    "intensity": 0,
+    "enabled": true,
+    "preset": "custom",
+    "mode": "global",
+    "intensity": 100,
     "lowPowerMode": true,
     "global": {
-      "text": "none",
-      "image": "none",
-      "surface": "none",
-      "background": "none"
+      "text": "extrude-3d",
+      "image": "glass-sweep",
+      "surface": "lift-shadow",
+      "background": "ambient-orbs"
     },
     "zones": {
       "header": {
-        "text": "hover-bloom",
-        "image": "tilt-depth",
-        "surface": "frosted-glass",
-        "background": "ambient-orbs"
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
       },
       "hero": {
-        "text": "metallic-sheen",
+        "text": "inherit",
         "image": "inherit",
-        "surface": "lift-shadow",
+        "surface": "inherit",
         "background": "inherit"
       },
       "search": {
-        "text": "extrude-3d",
-        "image": "none",
-        "surface": "none",
-        "background": "none"
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
       },
       "filters": {
         "text": "inherit",
@@ -584,16 +584,16 @@
         "background": "inherit"
       },
       "cards": {
-        "text": "metallic-sheen",
-        "image": "tilt-depth",
-        "surface": "lift-shadow",
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
         "background": "inherit"
       },
       "collections": {
-        "text": "none",
-        "image": "none",
-        "surface": "none",
-        "background": "none"
+        "text": "inherit",
+        "image": "inherit",
+        "surface": "inherit",
+        "background": "inherit"
       },
       "footer": {
         "text": "inherit",
