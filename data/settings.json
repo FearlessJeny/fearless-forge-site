@@ -95,6 +95,8 @@
     "brandPart1Color": "#dc0909",
     "brandPart2Text": "Forge",
     "brandPart2Color": "#ff6a00",
+    "mobileLogoSizePx": 20,
+    "mobileBrandSizePx": 11,
     "menuGapPx": 0,
     "mobileMode": "compact",
     "menuItems": [
