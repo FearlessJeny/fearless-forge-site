@@ -242,9 +242,15 @@
     }
   }
 
+  function isRainPausedByWinter(inst) {
+    if (!inst || inst.effect !== "rain") return false;
+    if (document.documentElement && document.documentElement.classList.contains("theme-winter")) return true;
+    return !!(inst.container && inst.container.closest && inst.container.closest(".theme-winter"));
+  }
+
   function startLoop(inst) {
     stopLoop(inst);
-    if (inst.effect === "none" || inst.intensity <= 0) {
+    if (inst.effect === "none" || inst.intensity <= 0 || isRainPausedByWinter(inst)) {
       inst.canvas.hidden = true;
       inst.ctx.clearRect(0, 0, inst.w, inst.h);
       return;
@@ -259,7 +265,7 @@
     inst.lastTime = performance.now();
     function tick(now) {
       inst.raf = 0;
-      if (document.hidden || inst.effect === "none" || inst.intensity <= 0) return;
+      if (document.hidden || inst.effect === "none" || inst.intensity <= 0 || isRainPausedByWinter(inst)) return;
       var dt = Math.min(0.05, Math.max(0.001, (now - inst.lastTime) / 1000));
       inst.lastTime = now;
       stepAndDraw(inst, dt, now / 1000);
@@ -304,10 +310,14 @@
         if (document.hidden) stopLoop(inst);
         else startLoop(inst);
       };
+      inst.onThemeChange = function () {
+        if (inst.effect === "rain") startLoop(inst);
+      };
       document.addEventListener("visibilitychange", inst.onVisibility);
+      window.addEventListener("ff:theme-change", inst.onThemeChange);
       if (typeof ResizeObserver === "function") {
         inst.ro = new ResizeObserver(function () {
-          if (inst.effect !== "none" && inst.intensity > 0) {
+          if (inst.effect !== "none" && inst.intensity > 0 && !isRainPausedByWinter(inst)) {
             resize(inst);
             if (reducedMotion()) stepAndDraw(inst, 0, 0);
           }
@@ -320,7 +330,8 @@
     var changed = inst.effect !== effect || Math.abs(inst.intensity - intensity) >= 5;
     inst.effect = effect;
     inst.intensity = intensity;
-    if (effect === "none" || intensity <= 0) {
+    inst.canvas.dataset.effect = effect;
+    if (effect === "none" || intensity <= 0 || isRainPausedByWinter(inst)) {
       stopLoop(inst);
       inst.canvas.hidden = true;
       inst.ctx.clearRect(0, 0, inst.w, inst.h);
@@ -339,6 +350,7 @@
     var inst = container._ffAtmo;
     stopLoop(inst);
     document.removeEventListener("visibilitychange", inst.onVisibility);
+    if (inst.onThemeChange) window.removeEventListener("ff:theme-change", inst.onThemeChange);
     if (inst.ro) inst.ro.disconnect();
     if (inst.canvas && inst.canvas.parentNode) inst.canvas.parentNode.removeChild(inst.canvas);
     delete container._ffAtmo;

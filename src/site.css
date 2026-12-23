@@ -723,10 +723,24 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .hero-slider__frame {
   position: relative;
-  width: var(--carousel-size);
+  width: var(--carousel-size-desktop, var(--carousel-size));
   margin-inline: auto;
   aspect-ratio: 1 / 1;
   border-radius: var(--carousel-radius);
+}
+
+.hero-slider[data-shape="card"] .hero-slider__frame {
+  aspect-ratio: 3 / 4;
+  max-height: min(74vh, 580px);
+}
+
+@media (max-width: 767px) {
+  .hero-slider__frame {
+    width: var(--carousel-size-mobile, var(--carousel-size));
+  }
+  .hero-slider[data-shape="card"] .hero-slider__frame {
+    max-height: min(64vh, 460px);
+  }
 }
 
 .hero-slider--path .hero-slider__frame {
@@ -2181,4 +2195,64 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---- Winter / New Year theme (.theme-winter) ---- */
+.ff-winter-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 45;
+}
+
+.theme-winter .hero__atmosphere[data-effect="rain"] {
+  display: none !important;
+}
+
+.theme-winter .hero__badge,
+.theme-winter .hero-badge,
+.theme-winter #hero-badge,
+.theme-winter #cart-open,
+.theme-winter .header-cart-btn,
+.theme-winter [data-header-action="cart"],
+.theme-winter [data-add],
+.theme-winter #order a[href="#catalog"],
+.theme-winter .btn-primary {
+  position: relative;
+  overflow: visible !important;
+}
+
+.theme-winter .hero__badge::after,
+.theme-winter .hero-badge::after,
+.theme-winter #hero-badge::after,
+.theme-winter #cart-open::after,
+.theme-winter .header-cart-btn::after,
+.theme-winter [data-header-action="cart"]::after {
+  content: "";
+  position: absolute;
+  top: -11px;
+  right: -8px;
+  width: 22px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 5;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Cpath d='M3 17C5 7 13 2 22 4c-3 3-4 7-4 13z' fill='%23dc2626'/%3E%3Crect x='2' y='15' width='18' height='4.5' rx='2.2' fill='%23f8fafc'/%3E%3Ccircle cx='23.5' cy='5.2' r='3' fill='%23f8fafc'/%3E%3C/svg%3E") no-repeat center / contain;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
+}
+
+.theme-winter .btn-primary::before,
+.theme-winter [data-add]::before,
+.theme-winter #order a[href="#catalog"]::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: 10%;
+  right: 10%;
+  height: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(248, 250, 252, 0.2), rgba(248, 250, 252, 0.92), rgba(186, 230, 253, 0.85), rgba(248, 250, 252, 0.2));
+  box-shadow: 0 1px 6px rgba(186, 230, 253, 0.5);
 }

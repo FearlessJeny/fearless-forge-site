@@ -33,7 +33,7 @@
   var HERO_TITLE_PLACEMENTS = ["left", "right", "above", "below", "overlay"];
   var HERO_MEDIA_SOURCES = ["carousel", "custom"];
   var HERO_ENTRANCE_PRESETS = ["none", "fade-up", "slide-from-sides", "zoom-reveal", "stagger-rise"];
-  var CAROUSEL_SHAPES = ["square", "rounded", "circle", "arch", "hexagon", "diamond", "heart"];
+  var CAROUSEL_SHAPES = ["square", "rounded", "circle", "arch", "hexagon", "card"];
   var THEME_KEYS = {
     night: "night",
     base: "base",
@@ -204,6 +204,8 @@
       shape: "rounded",
       radiusPx: 32,
       sizePct: 100,
+      sizeDesktopPct: 100,
+      sizeMobilePct: 100,
       borderWidthPx: 0,
       borderColor: "#a855f7",
       glowSizePx: 0,
@@ -223,6 +225,7 @@
     },
     theme: {
       preset: "violet-night",
+      winterDecor: false,
       colors: {
         night: "#07070a",
         base: "#09090b",
@@ -475,10 +478,15 @@
     var imageScale = clamp(rawScale, 50, 200, base.imageScale);
     var imageOffsetX = clamp(rawX, -50, 50, base.imageOffsetX);
     var imageOffsetY = clamp(rawY, -50, 50, base.imageOffsetY);
+    var legacySize = clamp(s.sizePct, 50, 100, base.sizePct);
+    var sizeDesktopPct = s.sizeDesktopPct !== undefined ? clamp(s.sizeDesktopPct, 50, 100, base.sizeDesktopPct) : legacySize;
+    var sizeMobilePct = s.sizeMobilePct !== undefined ? clamp(s.sizeMobilePct, 50, 100, base.sizeMobilePct) : legacySize;
     return {
       shape: CAROUSEL_SHAPES.indexOf(s.shape) !== -1 ? s.shape : base.shape,
       radiusPx: clamp(s.radiusPx, 0, 240, base.radiusPx),
-      sizePct: clamp(s.sizePct, 50, 100, base.sizePct),
+      sizePct: sizeDesktopPct,
+      sizeDesktopPct: sizeDesktopPct,
+      sizeMobilePct: sizeMobilePct,
       borderWidthPx: clamp(s.borderWidthPx, 0, 16, base.borderWidthPx),
       borderColor: color(s.borderColor, base.borderColor),
       glowSizePx: clamp(s.glowSizePx, 0, 80, base.glowSizePx),
@@ -510,8 +518,116 @@
     });
     return {
       preset: text(s.preset, 40, base.preset) || base.preset,
+      winterDecor: Boolean(s.winterDecor),
       colors: colors
     };
+  }
+
+  var winterSnowState = null;
+
+  function syncWinterSnowfall(enabled) {
+    if (typeof document === "undefined") return;
+    if (!enabled) {
+      if (winterSnowState) {
+        if (winterSnowState.raf) cancelAnimationFrame(winterSnowState.raf);
+        if (winterSnowState.onVis) document.removeEventListener("visibilitychange", winterSnowState.onVis);
+        if (winterSnowState.onResize) window.removeEventListener("resize", winterSnowState.onResize);
+        if (winterSnowState.canvas && winterSnowState.canvas.parentNode) {
+          winterSnowState.canvas.parentNode.removeChild(winterSnowState.canvas);
+        }
+        winterSnowState = null;
+      }
+      return;
+    }
+    if (winterSnowState) return;
+    function mountSnow() {
+      if (winterSnowState || !document.body) return;
+      var canvas = document.getElementById("ff-winter-snow");
+      if (!canvas) {
+        canvas = document.createElement("canvas");
+        canvas.id = "ff-winter-snow";
+        canvas.className = "ff-winter-snow";
+        canvas.setAttribute("aria-hidden", "true");
+        document.body.appendChild(canvas);
+      }
+      var ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      var st = { canvas: canvas, ctx: ctx, w: 0, h: 0, flakes: [], raf: 0, last: 0 };
+      function buildFlakes() {
+        var w = st.w, h = st.h;
+        var count = w < 640 ? 24 : (w < 1024 ? 36 : 48);
+        var list = [];
+        for (var i = 0; i < count; i++) {
+          list.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.2 + Math.random() * 2.4,
+            vy: 20 + Math.random() * 34,
+            drift: 8 + Math.random() * 18,
+            phase: Math.random() * Math.PI * 2,
+            freq: 0.4 + Math.random() * 0.9,
+            alpha: 0.35 + Math.random() * 0.5
+          });
+        }
+        st.flakes = list;
+      }
+      function resize() {
+        var w = Math.max(1, window.innerWidth || 1);
+        var h = Math.max(1, window.innerHeight || 1);
+        var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        st.w = w; st.h = h;
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildFlakes();
+      }
+      function draw(dt, sec) {
+        ctx.clearRect(0, 0, st.w, st.h);
+        for (var i = 0; i < st.flakes.length; i++) {
+          var f = st.flakes[i];
+          f.y += f.vy * dt;
+          f.x += Math.sin(sec * f.freq + f.phase) * f.drift * dt;
+          if (f.y > st.h + 8) { f.y = -8; f.x = Math.random() * st.w; }
+          if (f.x < -8) f.x = st.w + 8;
+          if (f.x > st.w + 8) f.x = -8;
+          ctx.fillStyle = "rgba(232,244,255," + f.alpha.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      function start() {
+        if (st.raf) cancelAnimationFrame(st.raf);
+        st.raf = 0;
+        if (document.hidden) return;
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          draw(0, 0);
+          return;
+        }
+        st.last = performance.now();
+        function tick(now) {
+          st.raf = 0;
+          if (!winterSnowState || document.hidden) return;
+          var dt = Math.min(0.05, Math.max(0.001, (now - st.last) / 1000));
+          st.last = now;
+          draw(dt, now / 1000);
+          st.raf = requestAnimationFrame(tick);
+        }
+        st.raf = requestAnimationFrame(tick);
+      }
+      st.onVis = function () {
+        if (document.hidden) { if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; } }
+        else start();
+      };
+      st.onResize = resize;
+      document.addEventListener("visibilitychange", st.onVis);
+      window.addEventListener("resize", st.onResize);
+      winterSnowState = st;
+      resize();
+      start();
+    }
+    if (document.body) mountSnow();
+    else document.addEventListener("DOMContentLoaded", mountSnow, { once: true });
   }
 
   function themeColor(value, fallback) {
@@ -554,6 +670,11 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme.colors.night);
+    root.classList.toggle("theme-winter", Boolean(theme.winterDecor));
+    syncWinterSnowfall(Boolean(theme.winterDecor));
+    try {
+      window.dispatchEvent(new CustomEvent("ff:theme-change", { detail: theme }));
+    } catch (error) {}
     try { localStorage.setItem(THEME_CACHE_KEY, JSON.stringify(cache)); } catch (error) {}
     return theme;
   }

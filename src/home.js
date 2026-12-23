@@ -264,7 +264,8 @@
       case "square": return "0px";
       case "circle": return "50%";
       case "arch": return "50% 50% " + r + " " + r + " / 50% 50% " + r + " " + r;
-      case "rounded": return r;
+      case "rounded":
+      case "card": return r;
       default: return "0px";
     }
   }
@@ -275,8 +276,7 @@
     circle: { scale: 0.88, y: 0 },
     arch: { scale: 0.90, y: 2 },
     hexagon: { scale: 0.80, y: 0 },
-    diamond: { scale: 0.70, y: 0 },
-    heart: { scale: 0.68, y: -4 }
+    card: { scale: 1, y: 0 }
   };
 
   function applyCarouselShape(root, frame, carousel) {
@@ -285,6 +285,8 @@
     if (isPath) ensureShapeDefs();
     var autoFit = c.autoFitShape !== false;
     var safe = autoFit ? (SHAPE_SAFE_ZONE[c.shape] || { scale: 1, y: 0 }) : { scale: 1, y: 0 };
+    var sizeDesktop = c.sizeDesktopPct !== undefined ? c.sizeDesktopPct : (c.sizePct || 100);
+    var sizeMobile = c.sizeMobilePct !== undefined ? c.sizeMobilePct : (c.sizePct || 100);
     root.classList.toggle("hero-slider--path", isPath);
     root.classList.toggle("hero-slider--hard-edges", c.softEdges === false);
     root.dataset.shape = c.shape || "rounded";
@@ -292,7 +294,9 @@
     root.dataset.autoFit = autoFit ? "true" : "false";
     root.style.setProperty("--carousel-radius", shapeRadius(c));
     root.style.setProperty("--carousel-clip", SHAPE_CLIP_CSS[c.shape] || "none");
-    root.style.setProperty("--carousel-size", (c.sizePct || 100) + "%");
+    root.style.setProperty("--carousel-size-desktop", sizeDesktop + "%");
+    root.style.setProperty("--carousel-size-mobile", sizeMobile + "%");
+    root.style.setProperty("--carousel-size", sizeDesktop + "%");
     root.style.setProperty("--carousel-border-width", (c.borderWidthPx || 0) + "px");
     root.style.setProperty("--carousel-border-w", (c.borderWidthPx || 0) + "px");
     root.style.setProperty("--carousel-border-color", c.borderWidthPx ? tc(c.borderColor) : "transparent");
