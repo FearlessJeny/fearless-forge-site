@@ -5,7 +5,9 @@
   var filters = document.querySelector("#filters");
   var count = document.querySelector("#catalog-count");
   var search = document.querySelector("#catalog-q");
+  var catalogForm = search && search.form;
   var sortSelect = document.querySelector("#catalog-sort");
+  var sortWrap = sortSelect ? sortSelect.parentElement : null;
   var section = document.querySelector("#catalog");
   var catalogTitle = document.querySelector("#catalog-title");
   var collectionBar = document.querySelector("#collection-bar");
@@ -151,8 +153,16 @@
     return null;
   }
 
+  function syncCollectionControls() {
+    if (!isCatalogPage) return;
+    var isCol = Boolean(state.collection);
+    if (sortWrap) sortWrap.hidden = isCol;
+    if (catalogForm) catalogForm.hidden = isCol;
+  }
+
   function paintCollectionHeader() {
     if (!isCatalogPage) return;
+    syncCollectionControls();
     var active = findCollection(state.collection);
     if (state.collection) {
       var titleText = active ? active.title : state.collection;
@@ -424,7 +434,8 @@
     });
   }
 
-  var catalogForm = search && search.form;
+  syncCollectionControls();
+
   if (catalogForm) {
     catalogForm.addEventListener("submit", function (event) {
       event.preventDefault();
