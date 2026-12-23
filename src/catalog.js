@@ -18,11 +18,12 @@
   var isCatalogPage = location.pathname.indexOf("catalog.html") !== -1;
 
   var params = new URLSearchParams(location.search);
+  var initialCollection = params.get("collection") || "";
   var state = {
     q: params.get("q") || "",
     sort: SORTS.indexOf(params.get("sort")) !== -1 ? params.get("sort") : "new",
-    filter: params.get("f") || "all",
-    collection: params.get("collection") || ""
+    filter: initialCollection ? "all" : (params.get("f") || "all"),
+    collection: initialCollection
   };
   var products = [];
   var collections = [];
@@ -158,6 +159,7 @@
     var isCol = Boolean(state.collection);
     if (sortWrap) sortWrap.hidden = isCol;
     if (catalogForm) catalogForm.hidden = isCol;
+    if (filters && isCol) filters.hidden = true;
   }
 
   function paintCollectionHeader() {
@@ -212,6 +214,10 @@
   function paintFilters() {
     if (!filters) return;
     filters.replaceChildren();
+    if (isCatalogPage && state.collection) {
+      filters.hidden = true;
+      return;
+    }
     if (catalogConfig.showFilters === false && state.filter !== "fav") {
       filters.hidden = true;
       return;
@@ -410,6 +416,7 @@
     if (next.sort && SORTS.indexOf(next.sort) !== -1) state.sort = next.sort;
     if (typeof next.filter === "string") state.filter = next.filter || "all";
     if (typeof next.collection === "string") state.collection = next.collection;
+    if (state.collection) state.filter = "all";
     syncUrl();
     paint();
   }
