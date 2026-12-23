@@ -393,7 +393,7 @@
         "id": "flt-figures",
         "label": "Фигуры",
         "filterCategory": "figures",
-        "filterSubcategory": "1122122",
+        "filterSubcategory": "",
         "visible": true,
         "order": 1,
         "radiusPx": 999,
