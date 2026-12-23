@@ -810,7 +810,11 @@
       });
     }
     defOrder.forEach(function (id) {
-      if (!seen[id]) { seen[id] = true; order.push(id); }
+      if (seen[id]) return;
+      seen[id] = true;
+      var burgerIdx = id !== "burger" ? order.indexOf("burger") : -1;
+      if (burgerIdx !== -1) order.splice(burgerIdx, 0, id);
+      else order.push(id);
     });
     var rawOffsets = s.offsets && typeof s.offsets === "object" ? s.offsets : {};
     var offsets = {};

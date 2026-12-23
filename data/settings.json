@@ -269,13 +269,13 @@
     "items": {
       "order": [
         "brand",
-        "mi-0",
         "mi-1",
+        "mi-0",
+        "mi-mxzddau5-50i",
         "sys:favorites",
         "sys:cart",
         "sys:whatsapp",
-        "burger",
-        "mi-mxzddau5-50i"
+        "burger"
       ],
       "offsets": {
         "brand": 0,

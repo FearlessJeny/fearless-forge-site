@@ -444,12 +444,11 @@
       return idx !== -1 ? idx : fallback;
     }
 
-    // Icons follow layout.mobile.top (edited with ↑/↓); the burger keeps its slot from items.order.
-    var burgerSlot = topIds.filter(function (id) { return orderOf(id, 500) < orderOf("burger", 999); }).length;
+    // Icons follow layout.mobile.top (edited with ↑/↓); burger always stays last (rightmost) on mobile.
     function besideOrder(id) {
-      if (id === "burger") return burgerSlot * 2 + 1;
+      if (id === "burger") return topIds.length + 1;
       var pos = topIds.indexOf(id);
-      return pos !== -1 ? pos * 2 + 2 : 999;
+      return pos !== -1 ? pos + 1 : topIds.length;
     }
 
     if (parts.root) {
