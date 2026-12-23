@@ -35,25 +35,7 @@
       "buttonColor": "#a855f7",
       "glowColor": "#00ff40"
     },
-    "quickTags": [
-      {
-        "id": "tag-mxxp6joa",
-        "label": "Новая кнопка",
-        "targetType": "collection",
-        "value": "",
-        "visible": true,
-        "radiusPx": 999,
-        "textColor": "#9ca3af",
-        "bgColor": "#121216",
-        "bgTransparent": false,
-        "borderColor": "#27272a",
-        "borderWidthPx": 1,
-        "effect": "none",
-        "glowColor": "#a855f7",
-        "displayMode": "text",
-        "iconType": "none"
-      }
-    ],
+    "quickTags": [],
     "layout": {
       "titleSize": 92,
       "subtitleSize": 18,
@@ -72,12 +54,12 @@
       "imageUrl": ""
     },
     "entrance": {
-      "preset": "slide-from-sides",
+      "preset": "none",
       "durationMs": 750,
       "delayMs": 280
     },
     "background": {
-      "mode": "default",
+      "mode": "sync-carousel",
       "color": "#09090b",
       "gradientFrom": "#1a0b2e",
       "gradientTo": "#07070a",
