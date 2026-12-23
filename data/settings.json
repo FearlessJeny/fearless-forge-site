@@ -10,16 +10,16 @@
       "bgColor": "#121216",
       "borderColor": "#27272a",
       "dotColor": "#f91515",
-      "effect": "glow-neon"
+      "effect": "shimmer"
     },
     "title": {
       "part1Text": "Кузнеца",
       "part1Color": "#f4f4f5",
       "part2Text": "3D-печати",
       "part2Color": "#c084fc",
-      "fontSizePx": 92,
+      "fontSizePx": 96,
       "offsetXpx": 0,
-      "offsetYpx": 0
+      "offsetYpx": -5
     },
     "subtitle": {
       "visible": false,
@@ -37,26 +37,26 @@
     },
     "quickTags": [],
     "layout": {
-      "titleSize": 92,
+      "titleSize": 96,
       "subtitleSize": 18,
       "offsetX": 0,
       "offsetY": 0,
       "align": "center",
       "textAlign": "center",
       "verticalAlign": "center",
-      "offsetYpx": 26
+      "offsetYpx": 0
     },
     "maxWidthPx": 0,
     "mediaLayout": "default",
     "titlePlacement": "left",
     "media": {
-      "source": "carousel",
+      "source": "custom",
       "imageUrl": ""
     },
     "entrance": {
-      "preset": "none",
-      "durationMs": 750,
-      "delayMs": 280
+      "preset": "slide-from-sides",
+      "durationMs": 2000,
+      "delayMs": 300
     },
     "background": {
       "mode": "sync-carousel",
