@@ -157,6 +157,27 @@
         "displayMode": "icon-only",
         "iconType": "home",
         "iconUrl": ""
+      },
+      {
+        "id": "mi-mxzddau5-50i",
+        "label": "Колекция",
+        "url": "index.html#collections",
+        "visible": true,
+        "showDesktop": true,
+        "showMobile": true,
+        "mobileOrder": 2,
+        "shape": "pill",
+        "textColor": "#a1a112",
+        "bgColor": "#18181f",
+        "bgTransparent": true,
+        "border": false,
+        "borderColor": "#a855f7",
+        "effect": "pulse",
+        "glowColor": "#a855f7",
+        "radiusPx": 999,
+        "displayMode": "icon-only",
+        "iconType": "layers",
+        "iconUrl": ""
       }
     ],
     "actions": {
@@ -226,6 +247,7 @@
         "top": [
           "mi-1",
           "mi-0",
+          "mi-mxzddau5-50i",
           "sys:favorites",
           "sys:cart"
         ],
@@ -234,7 +256,8 @@
       "mobile": {
         "top": [
           "mi-1",
-          "mi-0"
+          "mi-0",
+          "mi-mxzddau5-50i"
         ],
         "burger": [
           "sys:favorites",
@@ -251,12 +274,14 @@
         "sys:favorites",
         "sys:cart",
         "sys:whatsapp",
-        "burger"
+        "burger",
+        "mi-mxzddau5-50i"
       ],
       "offsets": {
         "brand": 0,
         "mi-0": 0,
         "mi-1": 0,
+        "mi-mxzddau5-50i": 0,
         "sys:favorites": 0,
         "sys:cart": 0,
         "sys:whatsapp": 0,
