@@ -468,6 +468,33 @@
         "activeGlowColor": "#a855f7",
         "effect": "shimmer",
         "glowColor": "#a855f7"
+      },
+      {
+        "id": "flt-my00mgkm",
+        "label": "Новый фильтр",
+        "filterCategory": "figures",
+        "visible": true,
+        "order": 4,
+        "radiusPx": 999,
+        "displayMode": "text-only",
+        "icon": "none",
+        "iconUrl": "",
+        "iconFrame": "none",
+        "iconScale": 100,
+        "iconOffsetX": 0,
+        "iconOffsetY": 0,
+        "iconFit": "cover",
+        "textColor": "#9ca3af",
+        "bgColor": "#121216",
+        "transparentBg": false,
+        "borderColor": "#27272a",
+        "borderWidth": 1,
+        "activeTextColor": "#c084fc",
+        "activeBgColor": "#2a183d",
+        "activeBorderColor": "#a855f7",
+        "activeGlowColor": "#a855f7",
+        "effect": "none",
+        "glowColor": "#a855f7"
       }
     ]
   },
