@@ -21,7 +21,7 @@
     var number = Forma.productNumber(product);
     return (index + 1) + ". " + (number ? number + " " : "") + product.name +
       " — " + qty + " шт. × " + Forma.formatPrice(product.price) +
-      " = " + Forma.formatPrice(product.price * qty);
+      " = " + Forma.formatPrice(product.price * qty) + Forma.orderStockNote(product, qty);
   }
 
   function orderText(lines, total, name, comment) {
@@ -113,6 +113,12 @@
         total += product.price * item.qty;
         lines.push(orderLine(product, item.qty, lines.length));
         text.append(name, sum, lineTotal);
+        var ready = Forma.readyStock(product);
+        if (!ready || item.qty > ready) {
+          text.append(el("p", "mt-1 text-xs font-semibold text-forge-amber", !ready
+            ? Forma.stockStatusText(product)
+            : "В наличии " + ready + " шт., остальное — под заказ / печать"));
+        }
         about.append(thumb(product), text);
       }
 

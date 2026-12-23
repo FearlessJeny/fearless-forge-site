@@ -1076,10 +1076,13 @@
     if (icon === "custom" && !iconUrl) icon = "none";
     var rawMode = s.displayMode === "text" ? "text-only" : s.displayMode;
     var displayMode = FILTER_DISPLAY_MODES.indexOf(rawMode) !== -1 ? rawMode : d.displayMode;
+    var filterCategory = resolveFilterCategory(s);
+    var filterSubcategory = filterCategory === "all" ? "" : text(s.filterSubcategory, 60);
     return {
       id: rawId,
       label: text(s.label, 40),
-      filterCategory: resolveFilterCategory(s),
+      filterCategory: filterCategory,
+      filterSubcategory: filterSubcategory,
       visible: !(s.visible === false),
       order: clamp(s.order, 0, 999, idx),
       radiusPx: clamp(s.radiusPx, 0, 999, d.radiusPx),

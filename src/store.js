@@ -212,15 +212,66 @@
     syncWhatsappLinks();
   }
 
-  if (typeof fetch === "function") {
-    fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" })
+  // Категории из админки (создание/переименование папок). Ключ товара не меняется, меняется только подпись.
+  function registerCategories(list) {
+    if (!Array.isArray(list)) return;
+    list.forEach(function (c) {
+      if (!c || c.value == null) return;
+      var k = String(c.value).trim();
+      if (!k) return;
+      var lbl = String(c.label || k).trim() || k;
+      CATEGORIES[k] = lbl;
+      CATEGORY_ALIASES[k.toLowerCase().replace(/ё/g, "е")] = k;
+      CATEGORY_ALIASES[lbl.toLowerCase().replace(/ё/g, "е")] = k;
+    });
+  }
+
+  var siteSettingsReady = typeof fetch === "function"
+    ? fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (data) {
+        if (data) registerCategories(data.productCategories);
         if (data && (data.whatsapp || typeof data.whatsappGroupUrl === "string")) {
           applyWhatsappConfig(data.whatsapp, data.whatsappGroupUrl);
         }
       })
-      .catch(function () {});
+      .catch(function () {})
+    : Promise.resolve();
+
+  function stockQty(product) {
+    var raw = product && product.stockQty;
+    if (raw === undefined || raw === null || raw === "") return null;
+    var n = Math.floor(Number(raw));
+    return isFinite(n) && n >= 0 ? n : null;
+  }
+
+  // Ready stock only when the checkbox is on and a positive quantity is set; otherwise the item is printed to order.
+  function readyStock(product) {
+    if (!product || product.stock === false) return 0;
+    return stockQty(product) || 0;
+  }
+
+  function isPrintToOrder(product) {
+    return readyStock(product) === 0;
+  }
+
+  // Explicitly unavailable ready-made: checkbox off or quantity set to 0.
+  function isOutOfReadyStock(product) {
+    return !!product && (product.stock === false || stockQty(product) === 0);
+  }
+
+  function stockStatusText(product) {
+    var qty = readyStock(product);
+    if (qty) return "В наличии: " + qty + " шт.";
+    var lead = String((product && product.leadTime) || "").trim();
+    return "Под заказ / печать" + (lead ? " — срок печати " + lead : "");
+  }
+
+  function orderStockNote(product, qty) {
+    var ready = readyStock(product);
+    if (!ready) return " [под заказ / печать]";
+    if (qty > ready) return " [в наличии " + ready + " шт., остальное под печать]";
+    return "";
   }
 
   function productOrderText(product, qty) {
@@ -229,7 +280,7 @@
     return [
       "Заявка с сайта FearlessForge:",
       "",
-      "1. " + (number ? number + " " : "") + product.name + " — " + amount + " шт. × " + formatPrice(product.price) + " = " + formatPrice(product.price * amount),
+      "1. " + (number ? number + " " : "") + product.name + " — " + amount + " шт. × " + formatPrice(product.price) + " = " + formatPrice(product.price * amount) + orderStockNote(product, amount),
       "",
       "Итого: " + formatPrice(product.price * amount)
     ].join("\n");
@@ -279,11 +330,11 @@
     var settingsReady = window.FormaSettings
       ? FormaSettings.load().catch(function () { return null; })
       : Promise.resolve(null);
-    var request = fetch("data/products.json", { cache: "no-store" }).then(function (response) {
+    var request = fetch("data/products.json?t=" + Date.now(), { cache: "no-store" }).then(function (response) {
       if (!response.ok) throw new Error("Не удалось загрузить каталог");
       return response.json();
     });
-    return Promise.all([request, settingsReady]).then(function (values) {
+    return Promise.all([request, settingsReady, siteSettingsReady]).then(function (values) {
       return values[0];
     }).then(function (data) {
       var list = Array.isArray(data) ? data : (data && data.products) || [];
@@ -440,7 +491,8 @@
       accent: "border border-accent/40 bg-accent/20 text-accent-soft",
       muted: "border border-white/10 bg-night/60 text-ink",
       number: "border border-forge/40 bg-night/70 font-mono text-forge-amber",
-      out: "border border-red-400/50 bg-red-950/80 text-red-200"
+      out: "border border-red-400/50 bg-red-950/80 text-red-200",
+      order: "border border-forge-amber/50 bg-night/80 text-forge-amber"
     };
     return el("span", "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold backdrop-blur-md " + (tones[tone] || tones.muted), text);
   }
@@ -745,7 +797,6 @@
     var gMode = gCfg.mode;
     var gEffect = gCfg.effect;
     var gInterval = gCfg.intervalMs;
-    var outCls = product.stock === false ? " opacity-70 grayscale-[25%]" : "";
 
     if (images.length > 1 && gMode !== "static") {
       var gal = el("span", "card-gal");
@@ -755,7 +806,7 @@
       var dots = [];
 
       images.forEach(function (src, i) {
-        var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : "") + outCls);
+        var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : ""));
         img.src = src;
         img.alt = "";
         img.width = 400;
@@ -788,7 +839,7 @@
       article.dataset.ffCardCleanup = "1";
       article._ffCleanup = cardGallery.destroy;
     } else if (imageUrl) {
-      var photo = el("img", "absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" + outCls);
+      var photo = el("img", "absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105");
       photo.src = imageUrl;
       photo.alt = "";
       photo.width = 400;
@@ -811,7 +862,7 @@
     if (settings.isNew) badges.append(badge("Новинка", "new"));
     badges.append(badge(categoryLabel(product.category), "muted"));
     if (modelUrl) badges.append(badge("3D", "accent"));
-    if (product.stock === false) badges.append(badge("Нет в наличии", "out"));
+    if (isOutOfReadyStock(product)) badges.append(badge("Под заказ", "order"));
     media.append(badges);
 
     var fav = el("button", "fav-btn absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-night/50 text-ink backdrop-blur-md transition hover:bg-night/80 active:scale-95");
@@ -836,23 +887,17 @@
 
     var add = el("button", "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-white/5 text-ink transition hover:border-accent/50 hover:bg-accent/20 hover:text-accent-soft active:scale-95 disabled:cursor-not-allowed disabled:opacity-40");
     add.type = "button";
-    if (product.stock === false) {
-      add.disabled = true;
-      add.className = "inline-flex h-11 shrink-0 items-center justify-center rounded-xl border border-red-400/30 bg-red-950/40 px-3 text-xs font-semibold text-red-200/90 cursor-not-allowed";
-      add.textContent = "Нет в наличии";
-      add.setAttribute("aria-label", "Нет в наличии: " + product.name);
-    } else {
-      add.innerHTML = icon("bagPlus", 18);
-      add.setAttribute("aria-label", "В корзину: " + product.name);
-      add.addEventListener("click", function () {
-        cart.add(product.id, 1);
-        toast("«" + product.name + "» в корзине");
-        add.innerHTML = icon("check", 18);
-        setTimeout(function () {
-          add.innerHTML = icon("bagPlus", 18);
-        }, 1400);
-      });
-    }
+    var toOrder = isPrintToOrder(product);
+    add.innerHTML = icon("bagPlus", 18);
+    add.setAttribute("aria-label", (toOrder ? "Заказать под печать: " : "В корзину: ") + product.name);
+    add.addEventListener("click", function () {
+      cart.add(product.id, 1);
+      toast("«" + product.name + "» в корзине" + (toOrder ? " — под заказ" : ""));
+      add.innerHTML = icon("check", 18);
+      setTimeout(function () {
+        add.innerHTML = icon("bagPlus", 18);
+      }, 1400);
+    });
 
     row.append(price, add);
     body.append(title, row);
@@ -875,6 +920,7 @@
     getCurrency: getCurrency,
     categoryLabel: categoryLabel,
     normalizeCategory: normalizeCategory,
+    registerCategories: registerCategories,
     plural: plural,
     normalize: normalize,
     productTags: productTags,
@@ -884,6 +930,12 @@
     whatsappLink: whatsappLink,
     whatsappChatLink: whatsappChatLink,
     productOrderText: productOrderText,
+    stockQty: stockQty,
+    readyStock: readyStock,
+    isPrintToOrder: isPrintToOrder,
+    isOutOfReadyStock: isOutOfReadyStock,
+    stockStatusText: stockStatusText,
+    orderStockNote: orderStockNote,
     safeModelUrl: safeModelUrl,
     safeImageUrl: safeImageUrl,
     safeVideoUrl: safeVideoUrl,

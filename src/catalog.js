@@ -23,6 +23,7 @@
     q: params.get("q") || "",
     sort: SORTS.indexOf(params.get("sort")) !== -1 ? params.get("sort") : "new",
     filter: initialCollection ? "all" : (params.get("f") || "all"),
+    sub: initialCollection ? "" : (params.get("sub") || ""),
     collection: initialCollection
   };
   var products = [];
@@ -110,10 +111,44 @@
     return null;
   }
 
+  function normSub(value) {
+    return String(value == null ? "" : value).replace(/\s+/g, " ").trim().toLowerCase().replace(/ё/g, "е");
+  }
+
+  function branchesForCategory(catKey) {
+    var target = normCat(catKey);
+    if (!target || target === "all") return [];
+    var seen = {};
+    var out = [];
+    function addBranch(rawVal) {
+      var raw = String(rawVal == null ? "" : rawVal).replace(/\s+/g, " ").trim();
+      if (!raw) return;
+      var low = normSub(raw);
+      if (seen[low]) return;
+      seen[low] = true;
+      out.push(raw);
+    }
+    for (var i = 0; i < products.length; i++) {
+      var p = products[i];
+      if (!p || normCat(p.category) !== target) continue;
+      addBranch(p.subcategory);
+    }
+    var btns = catalogConfig.filterButtons || [];
+    for (var j = 0; j < btns.length; j++) {
+      var b = btns[j];
+      if (!b || isAllButton(b) || normCat(buttonCategory(b)) !== target) continue;
+      addBranch(b.filterSubcategory);
+    }
+    return out.sort(function (a, b) { return a.localeCompare(b, "ru"); });
+  }
+
   function matchesConfiguredButton(btn, product) {
     var cat = buttonCategory(btn);
     if (cat === "all") return true;
-    return normCat(product.category) === normCat(cat);
+    if (normCat(product.category) !== normCat(cat)) return false;
+    var sub = state.sub ? normSub(state.sub) : "";
+    if (sub) return normSub(product.subcategory) === sub;
+    return true;
   }
 
   function matchesFilter(product, order) {
@@ -128,19 +163,25 @@
       var btn = findFilterButtonById(id.slice(4));
       return btn ? matchesConfiguredButton(btn, product) : true;
     }
-    if (id.indexOf("cat:") === 0) return normCat(product.category) === normCat(id.slice(4));
+    if (id.indexOf("cat:") === 0) {
+      if (normCat(product.category) !== normCat(id.slice(4))) return false;
+      return state.sub ? normSub(product.subcategory) === normSub(state.sub) : true;
+    }
     if (id.indexOf("tag:") === 0) return Forma.productTags(product).indexOf(id.slice(4)) !== -1;
     return true;
   }
 
   function syncUrl() {
     var next = new URLSearchParams(location.search);
-    ["q", "sort", "f", "collection"].forEach(function (key) {
+    ["q", "sort", "f", "sub", "collection"].forEach(function (key) {
       next.delete(key);
     });
     if (state.q.trim()) next.set("q", state.q.trim());
     if (state.sort !== "new") next.set("sort", state.sort);
     if (state.filter !== "all") next.set("f", state.filter);
+    if (state.sub && state.filter !== "all" && state.filter !== "fav" && state.filter !== "new") {
+      next.set("sub", state.sub);
+    }
     if (state.collection) next.set("collection", state.collection);
     var query = next.toString();
     history.replaceState(null, "", location.pathname + (query ? "?" + query : "") + location.hash);
@@ -216,10 +257,12 @@
     filters.replaceChildren();
     if (isCatalogPage && state.collection) {
       filters.hidden = true;
+      paintSubfilters(null);
       return;
     }
     if (catalogConfig.showFilters === false && state.filter !== "fav") {
       filters.hidden = true;
+      paintSubfilters(null);
       return;
     }
     filters.hidden = false;
@@ -315,7 +358,10 @@
       }
 
       button.addEventListener("click", function () {
-        apply({ filter: filterKeyForButton(btn) });
+        apply({
+          filter: filterKeyForButton(btn),
+          sub: isAllButton(btn) ? "" : String(btn.filterSubcategory || "").trim()
+        });
       });
       filters.append(button);
     });
@@ -331,12 +377,98 @@
           ? "border-accent/60 bg-accent/15 text-accent-soft"
           : "border-line bg-panel text-mute hover:border-white/20 hover:text-ink");
       favBtn.addEventListener("click", function () {
-        apply({ filter: "fav" });
+        apply({ filter: "fav", sub: "" });
       });
       filters.append(favBtn);
     }
 
     if (!filters.children.length) filters.hidden = true;
+    paintSubfilters(activeBtnId ? findFilterButtonById(activeBtnId) : null);
+  }
+
+  function ensureSubfiltersEl() {
+    if (!filters || !filters.parentNode) return null;
+    var el = document.querySelector("#subfilters");
+    if (el) return el;
+    el = document.createElement("div");
+    el.id = "subfilters";
+    el.className = "cat-subfilters";
+    el.setAttribute("role", "group");
+    el.setAttribute("aria-label", "Подкатегории");
+    el.setAttribute("aria-hidden", "true");
+    var track = document.createElement("div");
+    track.className = "cat-subfilters__track";
+    var inner = document.createElement("div");
+    inner.className = "cat-subfilters__inner";
+    track.append(inner);
+    el.append(track);
+    filters.insertAdjacentElement("afterend", el);
+    return el;
+  }
+
+  function resolveActiveCategoryForSubfilters(activeBtn) {
+    if (activeBtn && !isAllButton(activeBtn)) {
+      return {
+        cat: buttonCategory(activeBtn),
+        label: activeBtn.label || (Forma.categoryLabel ? Forma.categoryLabel(buttonCategory(activeBtn)) : buttonCategory(activeBtn))
+      };
+    }
+    var f = state.filter || "all";
+    if (f.indexOf("cat:") === 0) {
+      var catKey = f.slice(4);
+      if (catKey && normCat(catKey) !== "all") {
+        return {
+          cat: catKey,
+          label: Forma.categoryLabel ? Forma.categoryLabel(catKey) : catKey
+        };
+      }
+    }
+    return null;
+  }
+
+  function paintSubfilters(activeBtn) {
+    var box = ensureSubfiltersEl();
+    if (!box) return;
+    var inner = box.querySelector(".cat-subfilters__inner");
+    if (!inner) return;
+
+    if ((isCatalogPage && state.collection) || catalogConfig.showFilters === false) {
+      box.classList.remove("is-open");
+      box.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    var ctx = resolveActiveCategoryForSubfilters(activeBtn);
+    var branches = ctx ? branchesForCategory(ctx.cat) : [];
+    if (!ctx || !branches.length) {
+      box.classList.remove("is-open");
+      box.setAttribute("aria-hidden", "true");
+      return;
+    }
+
+    var curSub = normSub(state.sub);
+    inner.replaceChildren();
+
+    var makeSubBtn = function (label, subVal, isActive) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "cat-subfilter-btn" + (isActive ? " is-active" : "");
+      b.textContent = label;
+      b.setAttribute("aria-pressed", isActive ? "true" : "false");
+      b.addEventListener("click", function () {
+        apply({ sub: subVal });
+      });
+      return b;
+    };
+
+    var allLabel = "Все " + String(ctx.label || "").toLowerCase();
+    inner.append(makeSubBtn(allLabel, "", !curSub));
+    branches.forEach(function (br) {
+      inner.append(makeSubBtn(br, br, curSub === normSub(br)));
+    });
+
+    box.setAttribute("aria-hidden", "false");
+    box.classList.add("is-open");
   }
 
   function emptyState() {
@@ -414,9 +546,21 @@
   function apply(next) {
     if (typeof next.q === "string") state.q = next.q;
     if (next.sort && SORTS.indexOf(next.sort) !== -1) state.sort = next.sort;
-    if (typeof next.filter === "string") state.filter = next.filter || "all";
+    if (typeof next.filter === "string") {
+      var prevFilter = state.filter;
+      state.filter = next.filter || "all";
+      if (state.filter === "all" || state.filter === "fav" || state.filter === "new" || state.filter.indexOf("tag:") === 0) {
+        state.sub = "";
+      } else if (typeof next.sub !== "string" && state.filter !== prevFilter) {
+        state.sub = "";
+      }
+    }
+    if (typeof next.sub === "string") state.sub = next.sub.trim();
     if (typeof next.collection === "string") state.collection = next.collection;
-    if (state.collection) state.filter = "all";
+    if (state.collection) {
+      state.filter = "all";
+      state.sub = "";
+    }
     syncUrl();
     paint();
   }
@@ -516,6 +660,7 @@
       q: linkParams.get("q") || "",
       sort: linkParams.get("sort") || state.sort,
       filter: linkParams.get("f") || "all",
+      sub: linkParams.get("sub") || "",
       collection: linkParams.get("collection") || ""
     });
     scrollToCatalog();

@@ -247,7 +247,13 @@
       info.append(chips, title);
 
       var price = el("p", "mt-5 text-4xl font-extrabold tracking-tight text-forge", Forma.formatPrice(product.price));
-      var lead = el("p", "mt-2 text-sm text-mute", product.leadTime ? "Срок печати: " + product.leadTime : "");
+      var toOrder = Forma.isPrintToOrder(product);
+      var stockStatus = el("p", "mt-3 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-semibold " +
+        (toOrder ? "border-forge-amber/40 bg-forge-amber/10 text-forge-amber" : "border-green-400/40 bg-green-500/10 text-green-300"),
+        Forma.stockStatusText(product));
+      var lead = el("p", "mt-2 text-sm text-mute", toOrder
+        ? "Товар напечатаем специально для вас — его можно положить в корзину и оформить заказ."
+        : (product.leadTime ? "Срок печати при заказе сверх остатка: " + product.leadTime : ""));
       var description = el("p", "mt-5 max-w-prose leading-relaxed text-ink/85", product.description || "");
 
       var actions = el("div", "mt-7 flex flex-wrap gap-3");
@@ -256,17 +262,14 @@
       var note = el("p", "mt-3 min-h-6 text-sm text-mute");
       note.setAttribute("role", "status");
 
-      if (product.stock === false) {
-        button.disabled = true;
-        button.textContent = "Нет в наличии";
-      } else {
-        button.innerHTML = Forma.icon("bagPlus", 20) + "<span>В корзину</span>";
-        button.addEventListener("click", function () {
-          Forma.cart.add(product.id, 1);
-          note.textContent = "Товар в корзине. Количество меняется в корзине.";
-          Forma.toast("«" + product.name + "» в корзине");
-        });
-      }
+      button.innerHTML = Forma.icon("bagPlus", 20) + "<span>" + (toOrder ? "Заказать под печать" : "В корзину") + "</span>";
+      button.addEventListener("click", function () {
+        Forma.cart.add(product.id, 1);
+        note.textContent = toOrder
+          ? "Товар в корзине — заказ под печать. Количество меняется в корзине."
+          : "Товар в корзине. Количество меняется в корзине.";
+        Forma.toast("«" + product.name + "» в корзине" + (toOrder ? " — под заказ" : ""));
+      });
 
       var fav = el("button", "fav-btn inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line bg-panel px-5 font-semibold text-ink transition hover:border-accent/50 active:scale-95");
       fav.type = "button";
@@ -284,24 +287,22 @@
       window.addEventListener("forma-favorites", paintFav);
       actions.append(button, fav);
 
-      if (product.stock !== false) {
-        var quick = el("a", "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#25d366]/40 bg-[#25d366]/10 px-6 font-bold text-[#4ade80] transition hover:bg-[#25d366]/20 active:scale-95");
-        quick.href = Forma.whatsappLink(Forma.productOrderText(product, 1));
-        quick.target = "_blank";
-        quick.rel = "noopener";
-        quick.innerHTML = Forma.icon("whatsapp", 20) + "<span>Заказать в WhatsApp</span>";
-        actions.append(quick);
-      }
+      var quick = el("a", "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-[#25d366]/40 bg-[#25d366]/10 px-6 font-bold text-[#4ade80] transition hover:bg-[#25d366]/20 active:scale-95");
+      quick.href = Forma.whatsappLink(Forma.productOrderText(product, 1));
+      quick.target = "_blank";
+      quick.rel = "noopener";
+      quick.innerHTML = Forma.icon("whatsapp", 20) + "<span>Заказать в WhatsApp</span>";
+      actions.append(quick);
 
       var specsBox = el("div", "mt-8 rounded-2xl border border-line bg-panel p-5");
       specsBox.append(el("h2", "text-lg font-bold", "Параметры"));
       var specs = el("dl", "mt-3");
-      [specRow("Материал", product.material), specRow("Размер", product.size), specRow("Срок", product.leadTime)].forEach(function (row) {
+      [specRow("Наличие", Forma.stockStatusText(product)), specRow("Материал", product.material), specRow("Размер", product.size), specRow("Срок", product.leadTime)].forEach(function (row) {
         if (row) specs.append(row);
       });
       specsBox.append(specs);
 
-      info.append(price, lead, description, actions, note);
+      info.append(price, stockStatus, lead, description, actions, note);
       if (specs.children.length) info.append(specsBox);
       layout.append(mediaCol, info);
       root.append(layout);
