@@ -337,7 +337,7 @@
       "showCount": false,
       "cardAspect": "auto",
       "cardSpan": 1,
-      "imageFit": "contain",
+      "imageFit": "natural",
       "objectPosition": "center",
       "imageZoom": 100
     },
@@ -351,7 +351,7 @@
       "showCount": false,
       "cardAspect": "auto",
       "cardSpan": 1,
-      "imageFit": "contain",
+      "imageFit": "natural",
       "objectPosition": "center",
       "imageZoom": 100
     },
@@ -365,7 +365,7 @@
       "showCount": false,
       "cardAspect": "auto",
       "cardSpan": 1,
-      "imageFit": "contain",
+      "imageFit": "natural",
       "objectPosition": "center",
       "imageZoom": 100
     }
