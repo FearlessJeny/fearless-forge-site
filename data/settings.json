@@ -570,10 +570,10 @@
         "background": "inherit"
       },
       "collections": {
-        "text": "hover-bloom",
-        "image": "glass-sweep",
-        "surface": "frosted-glass",
-        "background": "inherit"
+        "text": "none",
+        "image": "none",
+        "surface": "none",
+        "background": "none"
       },
       "footer": {
         "text": "inherit",
