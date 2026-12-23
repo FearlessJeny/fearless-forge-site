@@ -170,12 +170,28 @@
 
   // is3d transitions degrade to `fallback` on weak PCs, mobile, low-power and two-layer SVG masks.
   var CAROUSEL_TRANSITIONS = [
-    { id: "slide", title: "Сдвиг (slide)", load: "low", is3d: false, fallback: "fade" },
-    { id: "fade", title: "Растворение (fade)", load: "low", is3d: false, fallback: "fade" },
-    { id: "coverflow", title: "Coverflow", load: "medium", is3d: true, fallback: "slide" },
-    { id: "flip", title: "Переворот (flip)", load: "medium", is3d: true, fallback: "fade" },
-    { id: "cards", title: "Карты (cards)", load: "medium", is3d: false, fallback: "slide" },
-    { id: "cube", title: "Куб (cube)", load: "heavy", is3d: true, fallback: "fade" }
+    { id: "slide", title: "Сдвиг", load: "low", is3d: false, fallback: "fade" },
+    { id: "fade", title: "Растворение", load: "low", is3d: false, fallback: "fade" },
+    { id: "circle-wipe", title: "Круг / маска", load: "low", is3d: false, fallback: "fade" },
+    { id: "orbit", title: "Орбита / по кругу", load: "low", is3d: false, fallback: "slide" },
+    { id: "conic-sweep", title: "Радар / сектор", load: "medium", is3d: false, fallback: "fade" },
+    { id: "swirl", title: "Вихрь / воронка", load: "medium", is3d: false, fallback: "fade" },
+    { id: "arc-slide", title: "Маятник / дуга", load: "low", is3d: false, fallback: "slide" },
+    { id: "ken-burns", title: "Кен Бёрнс", load: "low", is3d: false, fallback: "fade" },
+    { id: "blinds", title: "Жалюзи / полосы", load: "medium", is3d: false, fallback: "fade" },
+    { id: "curtain", title: "Шторка / раздвиг", load: "low", is3d: false, fallback: "slide" },
+    { id: "spring-snap", title: "Пружинный отскок", load: "low", is3d: false, fallback: "slide" },
+    { id: "glitch-scan", title: "Глитч / сканлайн", load: "medium", is3d: false, fallback: "fade" },
+    { id: "cards", title: "Карты", load: "medium", is3d: false, fallback: "slide" },
+    { id: "coverflow", title: "Cover Flow", load: "medium", is3d: true, fallback: "slide" },
+    { id: "flip", title: "Переворот", load: "medium", is3d: true, fallback: "fade" },
+    { id: "cube", title: "Куб", load: "heavy", is3d: true, fallback: "fade" }
+  ];
+
+  var CAROUSEL_SPEEDS = [
+    { id: "fast", title: "Быстро", durationMs: 350 },
+    { id: "medium", title: "Средне", durationMs: 650 },
+    { id: "smooth", title: "Плавно", durationMs: 1100 }
   ];
 
   var MASKED_SHAPES = ["hexagon", "diamond", "heart"];
@@ -807,6 +823,7 @@
       TRIGGERS: TRIGGERS,
       EASINGS: EASINGS,
       CAROUSEL_TRANSITIONS: CAROUSEL_TRANSITIONS,
+      CAROUSEL_SPEEDS: CAROUSEL_SPEEDS,
       MASKED_SHAPES: MASKED_SHAPES,
       LIMITS: MOTION_LIMITS,
       QUICK_MS: QUICK_MS,

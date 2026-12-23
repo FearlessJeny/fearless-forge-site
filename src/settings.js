@@ -527,10 +527,12 @@
   }
 
   var winterSnowState = null;
+  var winterSnowEnabled = false;
 
   function syncWinterSnowfall(enabled) {
     if (typeof document === "undefined") return;
-    if (!enabled) {
+    winterSnowEnabled = Boolean(enabled);
+    if (!winterSnowEnabled) {
       if (winterSnowState) {
         if (winterSnowState.raf) cancelAnimationFrame(winterSnowState.raf);
         if (winterSnowState.onVis) document.removeEventListener("visibilitychange", winterSnowState.onVis);
@@ -540,11 +542,15 @@
         }
         winterSnowState = null;
       }
+      var staleCanvas = document.getElementById("ff-winter-snow");
+      if (staleCanvas && staleCanvas.parentNode) {
+        staleCanvas.parentNode.removeChild(staleCanvas);
+      }
       return;
     }
     if (winterSnowState) return;
     function mountSnow() {
-      if (winterSnowState || !document.body) return;
+      if (!winterSnowEnabled || winterSnowState || !document.body) return;
       var canvas = document.getElementById("ff-winter-snow");
       if (!canvas) {
         canvas = document.createElement("canvas");
