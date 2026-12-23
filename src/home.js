@@ -747,7 +747,7 @@
     var grid = (settings && settings.collectionsGrid) || {};
     var colsDesktop = Math.min(4, Math.max(1, Number(grid.desktop) || 3));
     var colsMobile = Math.min(3, Math.max(1, Number(grid.mobile) || 1));
-    root.className = "col-grid mt-8 grid items-start gap-4";
+    root.className = "col-grid mt-8 grid items-stretch gap-4";
     root.style.setProperty("--col-cols-d", String(colsDesktop));
     root.style.setProperty("--col-cols-m", String(colsMobile));
     list.forEach(function (col) {
@@ -766,15 +766,11 @@
       var span = Math.max(1, Number(col.cardSpan) || 1);
       var zoom = Math.min(200, Math.max(100, Number(col.imageZoom) || 100));
 
-      var link = el("a", "col-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50");
+      var link = el("a", "col-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50");
       link.href = "catalog.html?collection=" + encodeURIComponent(col.id);
 
-      var media = el("div", "col-card__media relative w-full overflow-hidden bg-night/80");
-      if (fit === "natural" || aspect === "auto") {
-        media.style.aspectRatio = "auto";
-      } else {
-        media.style.aspectRatio = aspect;
-      }
+      var media = el("div", "col-card__media relative w-full shrink-0 overflow-hidden bg-night/80");
+      media.style.aspectRatio = (aspect && aspect !== "auto") ? aspect : "4 / 3";
 
       if (coverUrl) {
         var img = el("img", "col-card__img");
@@ -784,16 +780,11 @@
         var cssPos = COL_POSITIONS[pos] || COL_POSITIONS.center;
         img.style.setProperty("--col-zoom", String(zoom / 100));
         img.style.transformOrigin = cssPos;
-        if (fit === "natural") {
-          img.style.width = "100%";
-          img.style.height = "auto";
-          img.style.display = "block";
-        } else {
-          img.style.width = "100%";
-          img.style.height = "100%";
-          img.style.objectFit = fit;
-          img.style.objectPosition = cssPos;
-        }
+        img.style.width = "100%";
+        img.style.height = "100%";
+        img.style.display = "block";
+        img.style.objectFit = (fit && fit !== "natural") ? fit : "cover";
+        img.style.objectPosition = cssPos;
         media.append(img);
       } else {
         var ph = el("span", "card-media__placeholder block h-full min-h-44 w-full");
@@ -801,8 +792,8 @@
       }
       link.append(media);
 
-      var body = el("div", "flex flex-col gap-1 p-4 sm:p-5");
-      body.append(el("h3", "text-xl font-extrabold tracking-tight text-ink", col.title));
+      var body = el("div", "col-card__body flex flex-1 flex-col gap-1 p-3 sm:p-4");
+      body.append(el("h3", "col-card__title font-extrabold tracking-tight text-ink", col.title));
       if (col.showDescription !== false && col.description) {
         body.append(el("p", "line-clamp-2 text-xs text-mute/90", col.description));
       }
