@@ -450,7 +450,30 @@
     return parts.mobileBar;
   }
 
-  function renderLayout(header, parts) {
+  // Wider gaps on phones push the burger past the right edge of the screen.
+  var MOBILE_GAP_MAX = 10;
+
+  function headerOverflows(parts) {
+    if (!parts.inner) return false;
+    if (parts.inner.scrollWidth > parts.inner.clientWidth + 1) return true;
+    var summary = parts.details && parts.details.style.display !== "none" ? parts.details.querySelector("summary") : null;
+    if (!summary) return false;
+    var viewportW = document.documentElement.clientWidth || window.innerWidth;
+    return summary.getBoundingClientRect().right > viewportW + 1;
+  }
+
+  function renderFitted(header, parts) {
+    var isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
+    var placedTop = renderLayout(header, parts, 0);
+    if (isDesktop) return;
+    var demote = 0;
+    while (demote < placedTop && headerOverflows(parts)) {
+      demote++;
+      renderLayout(header, parts, demote);
+    }
+  }
+
+  function renderLayout(header, parts, demoteCount) {
     var isDesktop = window.matchMedia(DESKTOP_QUERY).matches;
     var layout = header.layout[isDesktop ? "desktop" : "mobile"];
     var actions = header.actions;
@@ -467,6 +490,15 @@
 
     var topIds = layout.top.filter(isRenderable);
     var burgerIds = layout.burger.filter(isRenderable);
+    var inTopRow = function (id) {
+      return id.indexOf("sys:") === 0 || (header.items && header.items.mobileAnchor === "beside-burger");
+    };
+    var topTotal = isDesktop ? 0 : topIds.filter(inTopRow).length;
+    if (!isDesktop && demoteCount > 0) {
+      var demoted = topIds.filter(inTopRow).slice(-demoteCount);
+      topIds = topIds.filter(function (id) { return demoted.indexOf(id) === -1; });
+      burgerIds = demoted.concat(burgerIds);
+    }
 
     document.querySelectorAll("header [data-menu-item]").forEach(function (node) { node.remove(); });
     SYS_KEYS.forEach(function (key) {
@@ -480,6 +512,7 @@
     var offsets = itemsCfg.offsets && typeof itemsCfg.offsets === "object" ? itemsCfg.offsets : {};
     var itemOrder = Array.isArray(itemsCfg.order) ? itemsCfg.order : [];
     var iconGapPx = typeof itemsCfg.iconGapPx === "number" ? itemsCfg.iconGapPx : header.menuGapPx;
+    if (!isDesktop) iconGapPx = Math.min(iconGapPx, MOBILE_GAP_MAX);
     var vAlign = itemsCfg.verticalAlign || "center";
     var desktopAnchor = itemsCfg.desktopAnchor || "center";
     var mobileBesideBurger = !isDesktop && itemsCfg.mobileAnchor === "beside-burger";
@@ -606,6 +639,7 @@
     }
     applyBurgerButton(header.burger, parts);
     applyMenuAnimation(header.menuAnimation, parts, header.burger);
+    return topTotal;
   }
 
   function apply(header) {
@@ -629,12 +663,30 @@
 
     var parts = collectParts();
     if (!parts) return;
-    renderLayout(header, parts);
+    if (parts.root) {
+      parts.root.style.setProperty("--ff-mobile-logo-size", (typeof header.mobileLogoSizePx === "number" ? header.mobileLogoSizePx : 30) + "px");
+      parts.root.style.setProperty("--ff-mobile-brand-size", (typeof header.mobileBrandSizePx === "number" ? header.mobileBrandSizePx : 14) + "px");
+    }
+    renderFitted(header, parts);
 
     var query = window.matchMedia(DESKTOP_QUERY);
-    var rerender = function () { renderLayout(header, parts); };
+    var rerender = function () { renderFitted(header, parts); };
     if (query.addEventListener) query.addEventListener("change", rerender);
     else if (query.addListener) query.addListener(rerender);
+
+    // Mobile browsers fire resize on URL-bar show/hide; only width changes affect the top row.
+    var lastWidth = window.innerWidth;
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        if (parts.details && parts.details.open) parts.details.open = false;
+        rerender();
+      }, 150);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(rerender);
   }
 
   FormaSettings.load().then(function (result) {

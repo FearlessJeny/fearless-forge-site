@@ -1375,6 +1375,16 @@ nav[data-header-menu] {
 }
 
 @media (max-width: 1023px) {
+  header [data-header-logo] {
+    width: var(--ff-mobile-logo-size, 30px) !important;
+    height: var(--ff-mobile-logo-size, 30px) !important;
+    flex-shrink: 0;
+  }
+  header [data-brand-part1],
+  header [data-brand-part2] {
+    font-size: var(--ff-mobile-brand-size, 14px) !important;
+    line-height: 1.1;
+  }
   .ff-header--single-row > div,
   .ff-header--single-row > div > div {
     flex-wrap: nowrap;
@@ -1383,6 +1393,9 @@ nav[data-header-menu] {
     min-width: 0;
   }
   .ff-header--beside-burger > div > div {
+    flex-shrink: 0;
+  }
+  header details[data-menu] {
     flex-shrink: 0;
   }
 }
