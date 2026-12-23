@@ -639,6 +639,9 @@
 
   FormaSettings.load().then(function (result) {
     apply(result.settings.header || FormaSettings.normalizeHeader(null));
+    document.documentElement.classList.remove("ff-header-pending");
     handleInitialHash();
+  }).catch(function () {
+    document.documentElement.classList.remove("ff-header-pending");
   });
 })();

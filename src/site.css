@@ -2,6 +2,17 @@
   display: none !important;
 }
 
+html.ff-header-pending header > div {
+  visibility: hidden;
+  opacity: 0;
+}
+
+html.ff-hero-pending #hero-inner,
+html.ff-hero-pending #hero-bg {
+  visibility: hidden;
+  opacity: 0;
+}
+
 :root {
   color-scheme: dark;
   --bg-dark: #07070a;

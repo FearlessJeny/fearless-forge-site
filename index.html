@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FearlessForge — вселенная 3D-печати</title>
+  <title>FearlessForge — Кузнеца 3D-печати</title>
   <meta name="description" content="FearlessForge: готовые напечатанные 3D-модели на заказ. Каталог с номерами моделей, 3D-превью, избранное и заказ через WhatsApp.">
   <meta name="theme-color" content="#07070a">
   <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -25,8 +25,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="src/tailwind-config.js?v=20261221a"></script>
-  <link rel="stylesheet" href="src/site.css?v=20261222c">
+  <script src="src/tailwind-config.js?v=20261223d"></script>
+  <link rel="stylesheet" href="src/site.css?v=20261223d">
   <link rel="stylesheet" href="src/effects.css?v=20261222a">
 </head>
 <body class="flex min-h-screen flex-col bg-base font-sans text-ink antialiased">
@@ -34,7 +34,7 @@
   <header class="sticky top-0 z-40 border-b border-line bg-night/75 backdrop-blur-xl" data-fx-zone="header">
     <div class="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-6">
       <a href="index.html" class="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl" aria-current="page">
-        <img data-header-logo src="assets/logo.jpg" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-glow-forge">
+        <img data-header-logo src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="" width="36" height="36" class="h-9 w-9 shrink-0 rounded-xl object-cover shadow-glow-forge">
         <span class="text-base font-extrabold tracking-tight sm:text-lg"><span data-brand-part1 style="color:#ffffff">Fearless</span><span data-brand-part2 style="color:#ff6a00">Forge</span></span>
       </a>
       <nav class="mx-auto hidden items-center gap-1 lg:flex" aria-label="Основная" data-header-menu>
@@ -77,7 +77,7 @@
             <span id="hero-count">Каталог 3D-моделей</span>
           </p>
           <h1 id="hero-title" class="hero-copy__title mt-6 font-extrabold leading-[0.95] tracking-[-0.045em]">
-            Вселенная<br><span class="text-gradient">3D-печати</span>
+            Кузнеца<br><span class="text-gradient">3D-печати</span>
           </h1>
           <p id="hero-subtitle" class="hero-copy__subtitle hero-copy__block mt-5 max-w-md text-mute">Готовые 3D-модели для заказа</p>
           <form id="hero-search-form" data-fx-zone="search" class="hero-copy__block mt-8 flex max-w-xl items-center gap-2 rounded-2xl border border-line bg-panel/90 p-2 shadow-card backdrop-blur transition focus-within:border-accent/60" action="catalog.html" method="get" role="search" data-catalog-search>
@@ -96,9 +96,7 @@
         </div>
         <div id="hero-slider" class="hero-slider min-w-0">
           <div class="hero-slider__frame">
-            <div class="hero-slider__media">
-              <model-viewer src="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models@main/2.0/Fox/glTF-Binary/Fox.glb" alt="Трёхмерное превью лиса: модель можно вращать" camera-controls touch-action="pan-y" auto-rotate shadow-intensity="1"></model-viewer>
-            </div>
+            <div class="hero-slider__media"></div>
           </div>
         </div>
       </div>
@@ -172,11 +170,11 @@
   <script src="src/store.js?v=20261222a"></script>
   <script src="src/effects-catalog.js?v=20261221a"></script>
   <script src="src/hero-atmosphere.js?v=20261221a"></script>
-  <script src="src/settings.js?v=20261222a"></script>
+  <script src="src/settings.js?v=20261223d"></script>
   <script src="src/site.js?v=20261221a"></script>
-  <script src="src/header.js?v=20261222c"></script>
+  <script src="src/header.js?v=20261223d"></script>
   <script src="src/filter-icons.js?v=20261221a"></script>
   <script src="src/catalog.js?v=20261222a"></script>
-  <script src="src/home.js?v=20261223a"></script>
+  <script src="src/home.js?v=20261223d"></script>
 </body>
 </html>

@@ -1,4 +1,12 @@
 (function () {
+  var root = document.documentElement;
+  root.classList.add("ff-header-pending", "ff-hero-pending");
+  setTimeout(function () {
+    root.classList.remove("ff-header-pending", "ff-hero-pending");
+  }, 3000);
+})();
+
+(function () {
   try {
     var cached = JSON.parse(localStorage.getItem("ff-theme-cache") || "null");
     if (cached && typeof cached === "object") {

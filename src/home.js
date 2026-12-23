@@ -1005,11 +1005,14 @@
     var products = values[1];
     paintCount(products, settings.hero);
     paintSlider(products, settings.slider, settings.carousel, settings.hero, settings.effects);
+    document.documentElement.classList.remove("ff-hero-pending");
     initCollections(products, settings);
     if (pendingScrollRestore) {
       var saved = pendingScrollRestore;
       pendingScrollRestore = null;
       scheduleCollectionScrollRestore(saved);
     }
+  }).catch(function () {
+    document.documentElement.classList.remove("ff-hero-pending");
   });
 })();

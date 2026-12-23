@@ -133,7 +133,7 @@
         effect: "none"
       },
       title: {
-        part1Text: "Вселенная",
+        part1Text: "Кузнеца",
         part1Color: "#f4f4f5",
         part2Text: "3D-печати",
         part2Color: "#c084fc",
@@ -1261,13 +1261,17 @@
     return result;
   }
 
+  var loadPromise = null;
+
   function load() {
+    if (loadPromise) return loadPromise;
     try { clearDraft(); } catch (error) {}
-    return loadPublished().then(function (settings) {
+    loadPromise = loadPublished().then(function (settings) {
       return { settings: settings, source: "file" };
     }).catch(function () {
       return { settings: normalize(DEFAULTS), source: "defaults" };
     }).then(applyCurrency);
+    return loadPromise;
   }
 
   function serialize(settings) {
