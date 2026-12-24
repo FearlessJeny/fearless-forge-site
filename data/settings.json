@@ -549,7 +549,7 @@
   "effects": {
     "enabled": true,
     "preset": "custom",
-    "mode": "global",
+    "mode": "zones",
     "intensity": 100,
     "lowPowerMode": false,
     "global": {
@@ -563,7 +563,7 @@
         "text": "inherit",
         "image": "inherit",
         "surface": "inherit",
-        "background": "inherit"
+        "background": "none"
       },
       "hero": {
         "text": "inherit",
@@ -572,22 +572,22 @@
         "background": "inherit"
       },
       "search": {
-        "text": "inherit",
-        "image": "inherit",
-        "surface": "inherit",
-        "background": "inherit"
+        "text": "none",
+        "image": "none",
+        "surface": "none",
+        "background": "none"
       },
       "filters": {
         "text": "inherit",
         "image": "inherit",
-        "surface": "inherit",
+        "surface": "none",
         "background": "inherit"
       },
       "cards": {
         "text": "inherit",
         "image": "inherit",
         "surface": "inherit",
-        "background": "inherit"
+        "background": "film-grain"
       },
       "collections": {
         "text": "inherit",
@@ -596,10 +596,10 @@
         "background": "inherit"
       },
       "footer": {
-        "text": "inherit",
-        "image": "inherit",
-        "surface": "inherit",
-        "background": "inherit"
+        "text": "none",
+        "image": "none",
+        "surface": "none",
+        "background": "none"
       }
     },
     "hero": {
