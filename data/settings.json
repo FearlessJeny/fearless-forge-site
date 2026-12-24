@@ -530,20 +530,20 @@
     "showBadge": true
   },
   "theme": {
-    "preset": "new-year",
+    "preset": "cyber-teal",
     "winterDecor": false,
     "colors": {
-      "night": "#050a14",
-      "base": "#07101f",
-      "panel": "#0d1a2e",
-      "panelHi": "#13243f",
-      "ink": "#f0f7ff",
-      "mute": "#94b0cf",
-      "accent": "#dc2626",
-      "forge": "#f59e0b",
-      "accentSoft": "#7dd3fc",
-      "statusSuccess": "#22c55e",
-      "forgeAmber": "#fbbf24"
+      "night": "#05090a",
+      "base": "#070b0c",
+      "panel": "#0f1617",
+      "panelHi": "#151e20",
+      "ink": "#f0fdfa",
+      "mute": "#94a3b8",
+      "accent": "#14b8a6",
+      "forge": "#f472b6",
+      "accentSoft": "#5eead4",
+      "statusSuccess": "#34d399",
+      "forgeAmber": "#fb7185"
     }
   },
   "effects": {
