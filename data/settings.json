@@ -584,7 +584,7 @@
         "background": "inherit"
       },
       "cards": {
-        "text": "inherit",
+        "text": "extrude-3d",
         "image": "inherit",
         "surface": "inherit",
         "background": "ambient-orbs"
