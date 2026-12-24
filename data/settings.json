@@ -389,7 +389,7 @@
         "activeBgColor": "#2a183d",
         "activeBorderColor": "#a855f7",
         "activeGlowColor": "#a855f7",
-        "effect": "shimmer",
+        "effect": "none",
         "glowColor": "#a855f7"
       },
       {
@@ -417,7 +417,7 @@
         "activeBgColor": "#2a183d",
         "activeBorderColor": "#a855f7",
         "activeGlowColor": "#a855f7",
-        "effect": "shimmer",
+        "effect": "none",
         "glowColor": "#a855f7"
       },
       {
@@ -445,7 +445,7 @@
         "activeBgColor": "#2a183d",
         "activeBorderColor": "#a855f7",
         "activeGlowColor": "#a855f7",
-        "effect": "shimmer",
+        "effect": "none",
         "glowColor": "#a855f7"
       },
       {
@@ -473,7 +473,7 @@
         "activeBgColor": "#2a183d",
         "activeBorderColor": "#a855f7",
         "activeGlowColor": "#a855f7",
-        "effect": "shimmer",
+        "effect": "none",
         "glowColor": "#a855f7"
       },
       {
