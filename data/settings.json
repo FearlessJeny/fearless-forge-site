@@ -672,5 +672,11 @@
   "collectionsGrid": {
     "desktop": 4,
     "mobile": 2
+  },
+  "homeShowcase": {
+    "desktopCount": 15,
+    "mobileCount": 8,
+    "rotationDays": 3,
+    "rotationSeed": 0
   }
 }
