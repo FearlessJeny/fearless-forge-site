@@ -548,8 +548,8 @@
   },
   "effects": {
     "enabled": true,
-    "preset": "calm",
-    "mode": "global",
+    "preset": "custom",
+    "mode": "zones",
     "intensity": 45,
     "lowPowerMode": false,
     "global": {
@@ -587,19 +587,19 @@
         "text": "inherit",
         "image": "inherit",
         "surface": "inherit",
-        "background": "inherit"
+        "background": "ambient-orbs"
       },
       "collections": {
         "text": "inherit",
         "image": "inherit",
         "surface": "inherit",
-        "background": "inherit"
+        "background": "ambient-orbs"
       },
       "footer": {
         "text": "inherit",
         "image": "inherit",
         "surface": "inherit",
-        "background": "inherit"
+        "background": "none"
       }
     },
     "hero": {
