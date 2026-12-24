@@ -1090,11 +1090,51 @@
     initSlider(slideItems(products || [], slider), slider, carousel, effects);
   }
 
+  function paintHomeCta(homeCta) {
+    var section = document.querySelector("#order");
+    if (!section) return;
+    var cfg = homeCta && typeof homeCta === "object" ? homeCta : {};
+    if (cfg.enabled === false) {
+      section.hidden = true;
+      return;
+    }
+    section.hidden = false;
+    var titleEl = document.querySelector("#order-title");
+    var textEl = document.querySelector("#order-text");
+    var btnEl = document.querySelector("#order-btn");
+    if (titleEl) {
+      titleEl.textContent = cfg.title || "";
+      titleEl.hidden = !cfg.title;
+    }
+    if (textEl) {
+      textEl.textContent = cfg.text || "";
+      textEl.hidden = !cfg.text;
+    }
+    if (btnEl) {
+      var href = FormaSettings.safeHref(cfg.buttonUrl);
+      if (cfg.buttonText && href) {
+        btnEl.textContent = cfg.buttonText;
+        btnEl.href = href;
+        if (cfg.openInNewTab) {
+          btnEl.target = "_blank";
+          btnEl.rel = "noopener noreferrer";
+        } else {
+          btnEl.removeAttribute("target");
+          btnEl.removeAttribute("rel");
+        }
+        btnEl.hidden = false;
+      } else {
+        btnEl.hidden = true;
+      }
+    }
+  }
+
   settingsReady.then(function (result) {
     var settings = result.settings;
     paintTexts(settings.hero, settings.effects);
     paintHeroBackground(settings.hero.background);
     paintTags(settings.hero);
+    paintHomeCta(settings.homeCta);
     if (cachedInitial) {
       paintCount(cachedInitial, settings.hero);
       initHomeShowcase(cachedInitial, settings);

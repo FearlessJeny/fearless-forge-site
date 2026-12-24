@@ -678,5 +678,13 @@
     "mobileCount": 8,
     "rotationDays": 3,
     "rotationSeed": 0
+  },
+  "homeCta": {
+    "enabled": true,
+    "title": "Заказ в WhatsApp",
+    "text": "Соберите корзину и отправьте заявку в WhatsApp одной кнопкой — номера моделей и сумма подставятся сами. Регистрация не нужна, оплаты на сайте нет.",
+    "buttonText": "Выбрать модель",
+    "buttonUrl": "catalog.html",
+    "openInNewTab": false
   }
 }

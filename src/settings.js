@@ -338,6 +338,14 @@
       rotationDays: 3,
       rotationSeed: 0
     },
+    homeCta: {
+      enabled: true,
+      title: "Заказ в WhatsApp",
+      text: "Соберите корзину и отправьте заявку в WhatsApp одной кнопкой — номера моделей и сумма подставятся сами. Регистрация не нужна, оплаты на сайте нет.",
+      buttonText: "Выбрать модель",
+      buttonUrl: "catalog.html",
+      openInNewTab: false
+    },
     catalog: {
       showFilters: true,
       gapPx: 8,
@@ -1257,6 +1265,20 @@
     };
   }
 
+  function normalizeHomeCta(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var base = DEFAULTS.homeCta;
+    var url = typeof s.buttonUrl === "string" ? safeHref(s.buttonUrl) : base.buttonUrl;
+    return {
+      enabled: typeof s.enabled === "boolean" ? s.enabled : base.enabled,
+      title: typeof s.title === "string" ? text(s.title, 120) : base.title,
+      text: typeof s.text === "string" ? text(s.text, 500) : base.text,
+      buttonText: typeof s.buttonText === "string" ? text(s.buttonText, 60) : base.buttonText,
+      buttonUrl: url,
+      openInNewTab: typeof s.openInNewTab === "boolean" ? s.openInNewTab : base.openInNewTab
+    };
+  }
+
   function normalizeCatalog(source) {
     var data = source && typeof source === "object" ? source : {};
     var base = DEFAULTS.catalog;
@@ -1311,6 +1333,7 @@
         })
         : clone(base.collections),
       homeShowcase: normalizeHomeShowcase(data.homeShowcase),
+      homeCta: normalizeHomeCta(data.homeCta),
       catalog: normalizeCatalog(data.catalog),
       carousel: normalizeCarousel(data.carousel),
       theme: normalizeTheme(data.theme),
@@ -1441,6 +1464,7 @@
     normalizeLayout: normalizeLayout,
     normalizeHeader: normalizeHeader,
     normalizeHomeShowcase: normalizeHomeShowcase,
+    normalizeHomeCta: normalizeHomeCta,
     normalizeCatalog: normalizeCatalog,
     normalizeCarousel: normalizeCarousel,
     normalizeTheme: normalizeTheme,
