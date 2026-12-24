@@ -307,8 +307,8 @@
     },
     "menuAnimation": {
       "preset": "snake",
-      "durationMs": 600,
-      "staggerMs": 90,
+      "durationMs": 310,
+      "staggerMs": 35,
       "respectReducedMotion": true
     }
   },
