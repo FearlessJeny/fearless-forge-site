@@ -270,6 +270,7 @@
           visible: true,
           displayMode: "icon-only",
           label: "Избранное",
+          customIcon: "",
           iconSize: 20,
           fontSize: 14,
           height: 44,
@@ -290,6 +291,7 @@
           visible: true,
           displayMode: "icon-text",
           label: "Корзина",
+          customIcon: "",
           iconSize: 18,
           fontSize: 14,
           height: 44,
@@ -310,6 +312,7 @@
           visible: true,
           displayMode: "icon-text",
           label: "WhatsApp",
+          customIcon: "",
           iconSize: 18,
           fontSize: 14,
           height: 44,
@@ -752,6 +755,13 @@
 
   var HEADER_ACTION_MODES = ["icon-text", "text-icon", "text-only", "icon-only"];
 
+  function normalizeCustomIcon(val, fallback) {
+    var s = String(val == null ? "" : val).trim();
+    if (!s) return "";
+    if (/^assets\/[A-Za-z0-9_./-]+\.(png|webp|svg)$/i.test(s) && s.indexOf("..") === -1) return s;
+    return fallback || "";
+  }
+
   function normalizeHeaderAction(source, fallback) {
     var s = source && typeof source === "object" ? source : {};
     var d = fallback;
@@ -760,6 +770,7 @@
       visible: typeof s.visible === "boolean" ? s.visible : d.visible,
       displayMode: mode,
       label: text(s.label, 30, d.label) || d.label,
+      customIcon: normalizeCustomIcon(s.customIcon, d.customIcon || ""),
       iconSize: clamp(s.iconSize, 12, 48, d.iconSize),
       fontSize: clamp(s.fontSize, 10, 24, d.fontSize),
       height: clamp(s.height, 28, 64, d.height),

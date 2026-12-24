@@ -1848,6 +1848,13 @@ a.ff-nav-btn.ff-nav-btn--mode-icon-only .ff-nav-btn__icon {
   display: block;
 }
 
+.ff-action-btn__icon img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: contain;
+}
+
 .ff-action-btn__label {
   color: var(--ffa-text);
   line-height: 1;

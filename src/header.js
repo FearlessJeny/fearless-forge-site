@@ -192,7 +192,16 @@
       iconWrap = document.createElement("span");
       iconWrap.className = "ff-action-btn__icon";
       iconWrap.setAttribute("aria-hidden", "true");
-      iconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ACTION_ICONS[key] + "</svg>";
+      if (cfg.customIcon) {
+        var iconImg = document.createElement("img");
+        iconImg.className = "ff-action-btn__img";
+        iconImg.src = cfg.customIcon;
+        iconImg.alt = "";
+        iconImg.decoding = "async";
+        iconWrap.append(iconImg);
+      } else {
+        iconWrap.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ACTION_ICONS[key] + "</svg>";
+      }
     }
     var labelEl = null;
     if (mode !== "icon-only") {
