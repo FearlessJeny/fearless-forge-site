@@ -46,6 +46,10 @@ html.ff-hero-pending #hero-bg {
   --ff-forge-rgb: 249 115 22;
   --ff-forge-amber-rgb: 245 158 11;
   --ff-status-success-rgb: 34 197 94;
+  --ff-page-bg:
+    radial-gradient(ellipse 90% 60% at 85% -5%, rgb(var(--ff-accent-rgb) / 0.14), transparent 70%),
+    radial-gradient(ellipse 80% 55% at -5% 105%, rgb(var(--ff-accent-soft-rgb) / 0.08), transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, var(--base) 40%, var(--base) 70%, var(--night) 100%);
 }
 
 html {
@@ -54,13 +58,27 @@ html {
   scroll-padding-top: 5rem;
 }
 
+/* Sections and card grids stay transparent: the whole page shares one theme layer. */
 body {
   margin: 0;
-  background: var(--base);
+  background: transparent;
   color: var(--ink);
   font-family: Manrope, Inter, system-ui, sans-serif;
   overflow-x: clip;
   text-rendering: optimizeLegibility;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  background: var(--ff-page-bg);
+  pointer-events: none;
 }
 
 .font-display {
@@ -164,14 +182,23 @@ input[type="search"]::-webkit-search-cancel-button {
     radial-gradient(1px 1px at 94% 8%, rgb(255 255 255 / 0.4), transparent 60%);
 }
 
-.hero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  z-index: -1;
-  height: 8rem;
-  background: linear-gradient(to bottom, transparent, var(--base));
-  pointer-events: none;
+.hero::before,
+.hero__bg,
+.hero__atmosphere {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 8rem), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 8rem), transparent);
+}
+
+/* A short catalog/collection hero must not cut its glow into a hard horizontal edge. */
+@supports (overflow: clip) {
+  #catalog.hero {
+    overflow: visible;
+    overflow-x: clip;
+  }
+}
+
+body > footer {
+  position: relative;
 }
 
 /* Hero background: mode and values come from settings.hero.background */
@@ -2231,7 +2258,7 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
 .theme-winter .header-cart-btn,
 .theme-winter [data-header-action="cart"],
 .theme-winter [data-add],
-.theme-winter #order a[href="#catalog"],
+.theme-winter #order-btn,
 .theme-winter .btn-primary {
   position: relative;
   overflow: visible !important;
@@ -2257,7 +2284,7 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
 
 .theme-winter .btn-primary::before,
 .theme-winter [data-add]::before,
-.theme-winter #order a[href="#catalog"]::before {
+.theme-winter #order-btn::before {
   content: "";
   position: absolute;
   top: -2px;

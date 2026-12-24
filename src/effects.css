@@ -258,6 +258,45 @@
   background-size: 4px 4px;
 }
 
+/* On the storefront an atmosphere effect is one page-wide layer, not a box per section or grid. */
+[data-fx-zone]:not(.fx-p-zone):is(.ff-fx-ambient-orbs, .ff-fx-grid-scan, .ff-fx-film-grain) {
+  background-image: none;
+  animation: none;
+}
+
+html.ff-fx-enabled body::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html.ff-fx-enabled:has([data-fx-zone]:not(.fx-p-zone).ff-fx-film-grain) body::after {
+  background-image: radial-gradient(rgba(255, 255, 255, calc(0.08 * var(--ff-fx-intensity, 0.5))) 1px, transparent 0);
+  background-size: 4px 4px;
+}
+
+html.ff-fx-enabled:has([data-fx-zone]:not(.fx-p-zone).ff-fx-grid-scan) body::after {
+  background-image:
+    linear-gradient(rgb(var(--ff-accent-rgb, 168 85 247) / calc(0.12 * var(--ff-fx-intensity, 0.5))) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(var(--ff-accent-rgb, 168 85 247) / calc(0.12 * var(--ff-fx-intensity, 0.5))) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: ff-fx-grid-scan 10s linear infinite;
+}
+
+html.ff-fx-enabled:has([data-fx-zone]:not(.fx-p-zone).ff-fx-ambient-orbs) body::after {
+  background-image:
+    radial-gradient(circle at 18% 25%, rgb(var(--ff-accent-rgb, 168 85 247) / calc(0.22 * var(--ff-fx-intensity, 0.5))), transparent 48%),
+    radial-gradient(circle at 82% 75%, rgb(var(--ff-forge-rgb, 249 115 22) / calc(0.18 * var(--ff-fx-intensity, 0.5))), transparent 50%);
+  background-size: 130% 130%;
+  animation: ff-fx-ambient-orbs 14s ease-in-out infinite;
+}
+
 /* Filter-button pictures own their transform (iconScale / iconOffsetX / iconOffsetY) */
 .cat-filter-btn__media .cat-filter-btn__icon--img,
 .cat-flt-prev-btn__media img {

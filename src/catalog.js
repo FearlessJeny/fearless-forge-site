@@ -10,8 +10,6 @@
   var sortWrap = sortSelect ? sortSelect.parentElement : null;
   var section = document.querySelector("#catalog");
   var catalogTitle = document.querySelector("#catalog-title");
-  var collectionBar = document.querySelector("#collection-bar");
-  var collectionBack = document.querySelector("#collection-back");
   var collectionDesc = document.querySelector("#collection-desc");
   var headingLevel = Number(grid.dataset.heading) || 2;
   var SORTS = ["new", "cheap", "expensive"];
@@ -211,7 +209,6 @@
       var titleText = active ? active.title : state.collection;
       if (catalogTitle) catalogTitle.textContent = titleText;
       document.title = titleText + " — Коллекция — FearlessForge";
-      if (collectionBar) collectionBar.hidden = false;
       if (collectionDesc) {
         var showDesc = active && active.showDescription !== false && active.description;
         collectionDesc.textContent = showDesc ? active.description : "";
@@ -220,7 +217,6 @@
     } else {
       if (catalogTitle) catalogTitle.textContent = "Каталог моделей";
       document.title = "Каталог моделей — FearlessForge";
-      if (collectionBar) collectionBar.hidden = true;
       if (collectionDesc) {
         collectionDesc.textContent = "";
         collectionDesc.hidden = true;
@@ -609,53 +605,6 @@
       scrollToCatalog();
     });
   });
-
-  var COL_RETURN_KEY = "ff-collection-return";
-
-  function readCollectionReturn() {
-    try {
-      var raw = sessionStorage.getItem(COL_RETURN_KEY);
-      if (!raw) return null;
-      var parsed = JSON.parse(raw);
-      if (!parsed || typeof parsed !== "object") return null;
-      if (parsed.ts && Date.now() - parsed.ts > 30 * 60 * 1000) return null;
-      return parsed;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  function hasSameOriginReferrer() {
-    if (!document.referrer) return false;
-    try {
-      return new URL(document.referrer).origin === location.origin;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  if (collectionBack) {
-    collectionBack.addEventListener("click", function (event) {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
-      event.preventDefault();
-      var saved = readCollectionReturn();
-      if (saved) {
-        try {
-          saved.restore = true;
-          sessionStorage.setItem(COL_RETURN_KEY, JSON.stringify(saved));
-        } catch (e) {}
-      }
-      if ((saved && window.history.length > 1) || (window.history.length > 1 && hasSameOriginReferrer())) {
-        window.history.back();
-        return;
-      }
-      if (saved && saved.url) {
-        location.href = saved.url;
-        return;
-      }
-      location.href = "index.html#collections";
-    });
-  }
 
   document.addEventListener("click", function (event) {
     var link = event.target.closest && event.target.closest('a[href^="catalog.html?"]');
