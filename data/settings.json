@@ -191,7 +191,7 @@
         "visible": true,
         "displayMode": "icon-text",
         "label": "Корзина",
-        "customIcon": "assets/icons/cart-safe.png",
+        "customIcon": "assets/icons/wallet-dynamic-color.png",
         "iconSize": 28,
         "fontSize": 14,
         "height": 44,
