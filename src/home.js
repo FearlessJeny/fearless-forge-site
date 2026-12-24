@@ -844,6 +844,8 @@
     right: "right center"
   };
 
+  var lastCollectionsKey = "";
+
   function initCollections(products, settings) {
     var root = document.querySelector("#collections-grid");
     if (!root) return;
@@ -861,16 +863,31 @@
       ? settings.collections.filter(function (c) { return c && c.id && c.title && c.visible !== false; })
       : [];
 
+    var allProducts = Array.isArray(products) ? products : [];
+    var grid = (settings && settings.collectionsGrid) || {};
+    var colsDesktop = Math.min(4, Math.max(1, Number(grid.desktop) || 3));
+    var colsMobile = Math.min(3, Math.max(1, Number(grid.mobile) || 1));
+
+    var colKey = JSON.stringify({
+      d: colsDesktop,
+      m: colsMobile,
+      list: list.map(function (c) {
+        var cnt = 0;
+        for (var i = 0; i < allProducts.length; i++) {
+          if (Forma.productCollections(allProducts[i]).indexOf(c.id) !== -1) cnt++;
+        }
+        return [c.id, c.title, c.coverUrl || "", c.cardAspect || "", c.imageFit || "", c.cardSpan || 1, cnt];
+      })
+    });
+    if (colKey === lastCollectionsKey && root.children.length > 0) return;
+    lastCollectionsKey = colKey;
+
     root.replaceChildren();
     if (!list.length) {
       root.append(el("li", "text-mute", "Коллекции пока не добавлены."));
       return;
     }
 
-    var allProducts = Array.isArray(products) ? products : [];
-    var grid = (settings && settings.collectionsGrid) || {};
-    var colsDesktop = Math.min(4, Math.max(1, Number(grid.desktop) || 3));
-    var colsMobile = Math.min(3, Math.max(1, Number(grid.mobile) || 1));
     root.className = "col-grid mt-8 grid items-stretch gap-4";
     root.style.setProperty("--col-cols-d", String(colsDesktop));
     root.style.setProperty("--col-cols-m", String(colsMobile));
@@ -982,8 +999,83 @@
     }
   }
 
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function pickShowcaseProducts(products, showcaseCfg) {
+    var list = Array.isArray(products) ? products.slice() : [];
+    if (!list.length) return [];
+    var cfg = showcaseCfg && typeof showcaseCfg === "object" ? showcaseCfg : {};
+    var days = Math.max(0, Math.round(Number(cfg.rotationDays) || 0));
+    var manualSeed = Math.max(0, Math.round(Number(cfg.rotationSeed) || 0));
+    if (days > 0 || manualSeed > 0) {
+      var period = days > 0 ? Math.floor(Math.floor(Date.now() / 86400000) / days) : 0;
+      var seed = (Math.imul(period + 1, 2654435761) + Math.imul(manualSeed, 1597334677)) >>> 0;
+      var rand = mulberry32(seed || 1);
+      for (var i = list.length - 1; i > 0; i--) {
+        var j = Math.floor(rand() * (i + 1));
+        var tmp = list[i];
+        list[i] = list[j];
+        list[j] = tmp;
+      }
+    }
+    var isMobile = window.matchMedia && window.matchMedia("(max-width: 767px)").matches;
+    var limit = isMobile
+      ? Math.max(1, Math.min(30, Math.round(Number(cfg.mobileCount) || 6)))
+      : Math.max(1, Math.min(60, Math.round(Number(cfg.desktopCount) || 15)));
+    return list.slice(0, limit);
+  }
+
+  var lastShowcaseKey = "";
+  var showcaseState = { products: null, settings: null };
+
+  function initHomeShowcase(products, settings) {
+    var grid = document.querySelector("#catalog-grid");
+    if (!grid) return;
+    showcaseState.products = products;
+    showcaseState.settings = settings;
+    var cfg = (settings && settings.homeShowcase) || {};
+    var picked = pickShowcaseProducts(products, cfg);
+    var key = picked.map(function (p) { return p.id; }).join("|");
+    if (key === lastShowcaseKey && grid.children.length > 0) return;
+    lastShowcaseKey = key;
+
+    var headingLevel = Number(grid.dataset.heading) || 3;
+    if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(grid);
+    grid.replaceChildren();
+    if (!picked.length) {
+      var empty = el("p", "col-span-full py-10 text-center text-mute", "Каталог пока пуст. Загляните чуть позже.");
+      grid.append(empty);
+      return;
+    }
+    picked.forEach(function (product, index) {
+      grid.append(Forma.createProductCard(product, index, headingLevel, {
+        isNew: Forma.isNewProduct(product)
+      }));
+    });
+  }
+
+  if (window.matchMedia) {
+    var mqMobile = window.matchMedia("(max-width: 767px)");
+    var onMqChange = function () {
+      if (showcaseState.products && showcaseState.settings) {
+        initHomeShowcase(showcaseState.products, showcaseState.settings);
+      }
+    };
+    if (typeof mqMobile.addEventListener === "function") mqMobile.addEventListener("change", onMqChange);
+    else if (typeof mqMobile.addListener === "function") mqMobile.addListener(onMqChange);
+  }
+
   var settingsReady = FormaSettings.load();
-  var productsReady = Forma.loadProducts().catch(function () { return null; });
+  var cachedInitial = typeof Forma.getCachedProducts === "function" ? Forma.getCachedProducts() : null;
+  var productsReady = Forma.loadProducts().catch(function () { return cachedInitial; });
   var sliderKey = "";
 
   function paintSlider(products, slider, carousel, hero, effects) {
@@ -999,9 +1091,15 @@
   }
 
   settingsReady.then(function (result) {
-    paintTexts(result.settings.hero, result.settings.effects);
-    paintHeroBackground(result.settings.hero.background);
-    paintTags(result.settings.hero);
+    var settings = result.settings;
+    paintTexts(settings.hero, settings.effects);
+    paintHeroBackground(settings.hero.background);
+    paintTags(settings.hero);
+    if (cachedInitial) {
+      paintCount(cachedInitial, settings.hero);
+      initHomeShowcase(cachedInitial, settings);
+      initCollections(cachedInitial, settings);
+    }
   });
 
   Promise.all([settingsReady, productsReady]).then(function (values) {
@@ -1010,6 +1108,7 @@
     paintCount(products, settings.hero);
     paintSlider(products, settings.slider, settings.carousel, settings.hero, settings.effects);
     document.documentElement.classList.remove("ff-hero-pending");
+    initHomeShowcase(products, settings);
     initCollections(products, settings);
     if (pendingScrollRestore) {
       var saved = pendingScrollRestore;

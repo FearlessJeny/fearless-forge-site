@@ -25,9 +25,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="src/tailwind-config.js?v=20261223d"></script>
-  <link rel="stylesheet" href="src/site.css?v=20261223h">
-  <link rel="stylesheet" href="src/effects.css?v=20261224b">
+  <script src="src/tailwind-config.js?v=20261224d"></script>
+  <link rel="stylesheet" href="src/site.css?v=20261224d">
+  <link rel="stylesheet" href="src/effects.css?v=20261224d">
 </head>
 <body class="flex min-h-screen flex-col bg-base font-sans text-ink antialiased">
   <a class="skip-link" href="#main">К содержанию</a>
@@ -105,26 +105,21 @@
     <section id="catalog" class="border-t border-line" aria-labelledby="catalog-title">
       <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
         <div class="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="catalog-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Каталог моделей</h2>
-          <div class="flex items-center gap-2">
-            <label for="catalog-sort" class="sr-only">Сортировка</label>
-            <select id="catalog-sort" class="select min-h-11 cursor-pointer rounded-xl border border-line bg-panel py-2 pl-4 pr-10 text-sm font-semibold text-ink transition hover:border-white/20">
-              <option value="new">Сначала новые</option>
-              <option value="cheap">Сначала дешевле</option>
-              <option value="expensive">Сначала дороже</option>
-            </select>
+          <div>
+            <h2 id="catalog-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Каталог моделей</h2>
           </div>
+          <a href="catalog.html" class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-accent/40 bg-accent/15 px-5 text-sm font-bold text-accent-soft transition hover:border-accent/70 hover:bg-accent/25 active:scale-95">
+            <span>Открыть весь каталог</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
         </div>
-        <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <form class="relative w-full sm:max-w-sm" role="search" action="catalog.html" method="get">
-            <label for="catalog-q" class="sr-only">Поиск по названию или номеру модели</label>
-            <svg class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mute" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <input id="catalog-q" name="q" type="search" placeholder="Название или номер модели" autocomplete="off" class="min-h-11 w-full rounded-xl border border-line bg-panel py-2 pl-11 pr-4 text-sm text-ink transition hover:border-white/20 focus:border-accent/60">
-          </form>
-          <p id="catalog-count" class="text-sm text-mute" role="status">Загружаем каталог…</p>
-        </div>
-        <div id="filters" data-fx-zone="filters" class="mt-5 flex flex-wrap gap-2" role="group" aria-label="Фильтры"></div>
         <div id="catalog-grid" data-fx-zone="cards" class="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5" data-heading="3"></div>
+        <div class="mt-10 flex justify-center">
+          <a href="catalog.html" class="inline-flex min-h-12 items-center gap-2.5 rounded-xl bg-gradient-to-br from-accent to-accent-soft px-7 text-sm font-bold text-white shadow-glow transition hover:brightness-110 active:scale-95">
+            <span>Открыть весь каталог</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -134,9 +129,7 @@
           <h2 id="collections-title" class="text-3xl font-extrabold tracking-tight sm:text-4xl">Коллекции</h2>
           <p id="collections-subtitle" class="text-sm text-mute">Модели, собранные по коллекциям</p>
         </div>
-        <ul id="collections-grid" class="col-grid mt-8 grid items-start gap-4">
-          <li class="text-mute">Загружаем коллекции…</li>
-        </ul>
+        <ul id="collections-grid" class="col-grid mt-8 grid items-start gap-4"></ul>
       </div>
     </section>
 
@@ -167,14 +160,12 @@
   </footer>
   <noscript><p class="mx-auto max-w-7xl px-4 py-6">Каталог и корзина включаются скриптом. Без JavaScript останутся только текст и разделы этой страницы.</p></noscript>
   <script type="module" src="https://unpkg.com/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
-  <script src="src/store.js?v=20261223e"></script>
-  <script src="src/effects-catalog.js?v=20261224b"></script>
-  <script src="src/hero-atmosphere.js?v=20261223f"></script>
-  <script src="src/settings.js?v=20261224a"></script>
-  <script src="src/site.js?v=20261221a"></script>
-  <script src="src/header.js?v=20261223h"></script>
-  <script src="src/filter-icons.js?v=20261221a"></script>
-  <script src="src/catalog.js?v=20261223e"></script>
-  <script src="src/home.js?v=20261223f"></script>
+  <script src="src/store.js?v=20261224d"></script>
+  <script src="src/effects-catalog.js?v=20261224d"></script>
+  <script src="src/hero-atmosphere.js?v=20261224d"></script>
+  <script src="src/settings.js?v=20261224d"></script>
+  <script src="src/site.js?v=20261224d"></script>
+  <script src="src/header.js?v=20261224d"></script>
+  <script src="src/home.js?v=20261224d"></script>
 </body>
 </html>

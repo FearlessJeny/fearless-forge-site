@@ -326,7 +326,35 @@
     return "product.html?id=" + encodeURIComponent(id);
   }
 
+  var PRODUCTS_CACHE_KEY = "ff-products-cache-v1";
+  var PRODUCTS_CACHE_TTL = 5 * 60 * 1000;
+  var cachedProducts = null;
+  var productsPromise = null;
+
+  function getCachedProducts() {
+    if (Array.isArray(cachedProducts) && cachedProducts.length) return cachedProducts;
+    try {
+      var raw = sessionStorage.getItem(PRODUCTS_CACHE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.items) || !parsed.items.length) return null;
+      if (parsed.ts && Date.now() - parsed.ts > PRODUCTS_CACHE_TTL) return null;
+      cachedProducts = parsed.items;
+      return cachedProducts;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function writeProductsCache(items) {
+    cachedProducts = items;
+    try {
+      sessionStorage.setItem(PRODUCTS_CACHE_KEY, JSON.stringify({ ts: Date.now(), items: items }));
+    } catch (e) {}
+  }
+
   function loadProducts() {
+    if (productsPromise) return productsPromise;
     var settingsReady = window.FormaSettings
       ? FormaSettings.load().catch(function () { return null; })
       : Promise.resolve(null);
@@ -334,14 +362,20 @@
       if (!response.ok) throw new Error("Не удалось загрузить каталог");
       return response.json();
     });
-    return Promise.all([request, settingsReady, siteSettingsReady]).then(function (values) {
+    productsPromise = Promise.all([request, settingsReady, siteSettingsReady]).then(function (values) {
       return values[0];
     }).then(function (data) {
       var list = Array.isArray(data) ? data : (data && data.products) || [];
-      return list.filter(function (item) {
+      var clean = list.filter(function (item) {
         return item && item.id && item.name;
       });
+      writeProductsCache(clean);
+      return clean;
+    }).catch(function (err) {
+      productsPromise = null;
+      throw err;
     });
+    return productsPromise;
   }
 
   function readIds(key) {
@@ -944,6 +978,7 @@
     createGallery: createGallery,
     productHref: productHref,
     loadProducts: loadProducts,
+    getCachedProducts: getCachedProducts,
     createProductCard: createProductCard,
     cleanupCards: cleanupCards,
     paintFavButton: paintFavButton,

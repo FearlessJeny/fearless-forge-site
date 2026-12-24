@@ -332,6 +332,12 @@
     collectionsSubtitle: "Модели, собранные по коллекциям",
     collectionsGrid: { desktop: 3, mobile: 1 },
     collections: [],
+    homeShowcase: {
+      desktopCount: 15,
+      mobileCount: 6,
+      rotationDays: 3,
+      rotationSeed: 0
+    },
     catalog: {
       showFilters: true,
       gapPx: 8,
@@ -1240,6 +1246,17 @@
     };
   }
 
+  function normalizeHomeShowcase(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var base = DEFAULTS.homeShowcase;
+    return {
+      desktopCount: clamp(s.desktopCount, 1, 60, base.desktopCount),
+      mobileCount: clamp(s.mobileCount, 1, 30, base.mobileCount),
+      rotationDays: clamp(s.rotationDays, 0, 365, base.rotationDays),
+      rotationSeed: clamp(s.rotationSeed, 0, 999999, base.rotationSeed)
+    };
+  }
+
   function normalizeCatalog(source) {
     var data = source && typeof source === "object" ? source : {};
     var base = DEFAULTS.catalog;
@@ -1293,6 +1310,7 @@
           return c.id && c.title;
         })
         : clone(base.collections),
+      homeShowcase: normalizeHomeShowcase(data.homeShowcase),
       catalog: normalizeCatalog(data.catalog),
       carousel: normalizeCarousel(data.carousel),
       theme: normalizeTheme(data.theme),
@@ -1422,6 +1440,7 @@
     normalizeHero: normalizeHero,
     normalizeLayout: normalizeLayout,
     normalizeHeader: normalizeHeader,
+    normalizeHomeShowcase: normalizeHomeShowcase,
     normalizeCatalog: normalizeCatalog,
     normalizeCarousel: normalizeCarousel,
     normalizeTheme: normalizeTheme,

@@ -498,6 +498,8 @@
     return box;
   }
 
+  var lastGridKey = "";
+
   function paintGrid() {
     var list = products
       .map(function (product, order) {
@@ -514,15 +516,20 @@
       });
     }
 
-    grid.setAttribute("data-ff-view", state.filter === "fav" ? "favorites" : "all");
-    if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(grid);
-    grid.replaceChildren();
-    list.forEach(function (entry, index) {
-      grid.append(Forma.createProductCard(entry.product, index, headingLevel, {
-        isNew: Forma.isNewProduct(entry.product)
-      }));
-    });
-    if (!list.length) grid.append(emptyState());
+    var viewMode = state.filter === "fav" ? "favorites" : "all";
+    var gridKey = viewMode + "|" + state.collection + "|" + state.filter + "|" + list.map(function (e) { return e.product.id; }).join(",");
+    if (gridKey !== lastGridKey || !grid.children.length) {
+      lastGridKey = gridKey;
+      grid.setAttribute("data-ff-view", viewMode);
+      if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(grid);
+      grid.replaceChildren();
+      list.forEach(function (entry, index) {
+        grid.append(Forma.createProductCard(entry.product, index, headingLevel, {
+          isNew: Forma.isNewProduct(entry.product)
+        }));
+      });
+      if (!list.length) grid.append(emptyState());
+    }
 
     if (count) {
       var total = state.collection
@@ -678,6 +685,13 @@
     ? FormaSettings.load().then(function (res) { return res && res.settings ? res.settings : null; }).catch(function () { return null; })
     : Promise.resolve(null);
 
+  var cachedInitial = typeof Forma.getCachedProducts === "function" ? Forma.getCachedProducts() : null;
+  if (cachedInitial && cachedInitial.length) {
+    products = cachedInitial;
+    loaded = true;
+    paint();
+  }
+
   Promise.all([Forma.loadProducts(), settingsPromise])
     .then(function (values) {
       products = values[0];
@@ -694,6 +708,6 @@
       }
     })
     .catch(function () {
-      if (count) count.textContent = "Каталог не загрузился. Откройте сайт через локальный адрес или GitHub Pages.";
+      if (!loaded && count) count.textContent = "Каталог не загрузился. Откройте сайт через локальный адрес или GitHub Pages.";
     });
 })();
