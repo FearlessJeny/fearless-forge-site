@@ -189,7 +189,7 @@
       },
       "cart": {
         "visible": true,
-        "displayMode": "icon-text",
+        "displayMode": "text-icon",
         "label": "Корзина",
         "customIcon": "assets/icons/wallet-dynamic-color.png",
         "iconSize": 28,
