@@ -726,6 +726,12 @@
       "categories": true,
       "favorites": true,
       "accessibility": false
+    },
+    "modes": {
+      "home": "scroll",
+      "catalog": "scroll",
+      "categories": "scroll",
+      "favorites": "catalog"
     }
   }
 }

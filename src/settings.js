@@ -1611,9 +1611,20 @@
     };
   }
 
+  var MBB_MODE_DEFAULTS = {
+    home: "scroll",
+    catalog: "scroll",
+    categories: "scroll",
+    favorites: "catalog"
+  };
+
   function normalizeMobileBottomBar(raw) {
     var src = raw && typeof raw === "object" ? raw : {};
     var items = src.items && typeof src.items === "object" ? src.items : {};
+    var modes = src.modes && typeof src.modes === "object" ? src.modes : {};
+    var normMode = function (key) {
+      return modes[key] === "catalog" || modes[key] === "scroll" ? modes[key] : MBB_MODE_DEFAULTS[key];
+    };
     return {
       enabled: Boolean(src.enabled),
       style: src.style === "floating" ? "floating" : "docked",
@@ -1623,6 +1634,12 @@
         categories: typeof items.categories === "boolean" ? items.categories : true,
         favorites: typeof items.favorites === "boolean" ? items.favorites : true,
         accessibility: typeof items.accessibility === "boolean" ? items.accessibility : false
+      },
+      modes: {
+        home: normMode("home"),
+        catalog: normMode("catalog"),
+        categories: normMode("categories"),
+        favorites: normMode("favorites")
       }
     };
   }

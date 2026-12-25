@@ -693,25 +693,33 @@
     {
       key: "home",
       label: "Главная",
-      href: "index.html#home",
+      hrefScroll: "index.html#home",
+      hrefCatalog: "catalog.html",
+      defaultMode: "scroll",
       icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'
     },
     {
       key: "catalog",
       label: "Каталог",
-      href: "index.html#catalog",
+      hrefScroll: "index.html#catalog",
+      hrefCatalog: "catalog.html",
+      defaultMode: "scroll",
       icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
     },
     {
       key: "categories",
       label: "Категории",
-      href: "index.html#collections",
+      hrefScroll: "index.html#collections",
+      hrefCatalog: "catalog.html",
+      defaultMode: "scroll",
       icon: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'
     },
     {
       key: "favorites",
       label: "Избранное",
-      href: "catalog.html?f=fav",
+      hrefScroll: "index.html?f=fav#catalog",
+      hrefCatalog: "catalog.html?f=fav",
+      defaultMode: "catalog",
       icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
       hasFavBadge: true
     },
@@ -722,6 +730,11 @@
       icon: '<circle cx="12" cy="4.5" r="2"/><path d="m5 9 7 1.5L19 9"/><path d="M12 10.5V15"/><path d="m9 21 3-6 3 6"/>'
     }
   ];
+
+  function getBottomBarItemMode(cfg, item) {
+    var m = cfg && cfg.modes && cfg.modes[item.key];
+    return (m === "scroll" || m === "catalog") ? m : (item.defaultMode || "scroll");
+  }
 
   function isBottomBarActive(cfg) {
     if (!cfg || !cfg.enabled || !cfg.items) return false;
@@ -789,13 +802,30 @@
           try { window.dispatchEvent(new CustomEvent("ff-accessibility-toggle")); } catch (error) {}
         });
       } else {
-        el.href = item.href;
+        var mode = getBottomBarItemMode(cfg, item);
+        var href = mode === "catalog" ? item.hrefCatalog : item.hrefScroll;
+        el.href = href;
+        el.setAttribute("data-mbb-mode", mode);
         if (item.key === activeKey) el.setAttribute("aria-current", "page");
         el.addEventListener("click", function (event) {
-          if (handleAnchorClick(item.href, event, updateBottomBarActiveState)) return;
-          if (item.key === "favorites") {
-            setTimeout(updateBottomBarActiveState, 0);
+          if (mode === "catalog") {
+            if (item.key === "favorites" && pageName(location.pathname) !== "catalog.html") {
+              event.stopPropagation();
+              return;
+            }
+            if (item.key === "favorites") {
+              setTimeout(updateBottomBarActiveState, 0);
+            }
+            return;
           }
+          if (item.key === "favorites" && document.getElementById("catalog") && window.FormaCatalog && typeof window.FormaCatalog.apply === "function") {
+            event.preventDefault();
+            window.FormaCatalog.apply({ filter: "fav" });
+            scrollToAnchor("#catalog", true);
+            updateBottomBarActiveState();
+            return;
+          }
+          handleAnchorClick(href, event, updateBottomBarActiveState);
         });
       }
 
