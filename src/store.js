@@ -234,9 +234,49 @@
         if (data && (data.whatsapp || typeof data.whatsappGroupUrl === "string")) {
           applyWhatsappConfig(data.whatsapp, data.whatsappGroupUrl);
         }
+        if (data) initAnalytics(data.analytics);
       })
       .catch(function () {})
     : Promise.resolve();
+
+  // GoatCounter: script is injected only when enabled with a valid site code; track() is a no-op otherwise.
+  var analyticsState = { enabled: false, ready: false, queue: [] };
+
+  function initAnalytics(cfg) {
+    if (analyticsState.enabled || !cfg || cfg.enabled !== true) return;
+    var code = String(cfg.goatcounterCode || "").trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9-]{0,62}$/.test(code)) return;
+    analyticsState.enabled = true;
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://gc.zgo.at/count.js";
+    script.setAttribute("data-goatcounter", "https://" + code + ".goatcounter.com/count");
+    script.addEventListener("load", function () {
+      analyticsState.ready = true;
+      var pending = analyticsState.queue.splice(0);
+      pending.forEach(sendEvent);
+    });
+    script.addEventListener("error", function () {
+      analyticsState.enabled = false;
+      analyticsState.queue = [];
+    });
+    document.head.append(script);
+  }
+
+  function sendEvent(evt) {
+    try {
+      if (window.goatcounter && typeof window.goatcounter.count === "function") {
+        window.goatcounter.count({ path: evt.name, title: evt.title, event: true });
+      }
+    } catch (error) {}
+  }
+
+  function track(name, title) {
+    if (!analyticsState.enabled) return;
+    var evt = { name: String(name), title: String(title || name) };
+    if (analyticsState.ready) sendEvent(evt);
+    else if (analyticsState.queue.length < 20) analyticsState.queue.push(evt);
+  }
 
   function stockQty(product) {
     var raw = product && product.stockQty;
@@ -427,6 +467,7 @@
       if (found) found.qty = Math.min(99, found.qty + amount);
       else items.push({ id: id, qty: amount });
       writeCart(items);
+      track("add_to_cart", "Добавление в корзину");
     },
     setQty: function (id, qty) {
       var amount = Math.round(Number(qty));
@@ -459,6 +500,7 @@
       else ids.splice(position, 1);
       localStorage.setItem(FAV_KEY, JSON.stringify(ids));
       window.dispatchEvent(new CustomEvent("forma-favorites"));
+      if (position === -1) track("add_to_favorites", "Добавление в избранное");
       return position === -1;
     }
   };
@@ -987,6 +1029,7 @@
     matchesQuery: matchesQuery,
     whatsappLink: whatsappLink,
     whatsappChatLink: whatsappChatLink,
+    track: track,
     productOrderText: productOrderText,
     stockQty: stockQty,
     readyStock: readyStock,

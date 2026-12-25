@@ -231,6 +231,9 @@
     nameField.input.addEventListener("input", paintLink);
     commentField.input.addEventListener("input", paintLink);
     paintLink();
+    send.addEventListener("click", function () {
+      if (send.hasAttribute("href") && Forma.track) Forma.track("whatsapp_order", "Заказ в WhatsApp");
+    });
 
     if (!lines.length) {
       send.removeAttribute("href");

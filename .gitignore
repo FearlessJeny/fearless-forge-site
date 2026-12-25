@@ -4,4 +4,5 @@ Desktop.ini
 *.token
 *.log
 admin/
-
+# Local GoatCounter API token (admin/ is ignored above; kept explicit on purpose)
+admin/config.local.json

@@ -292,6 +292,9 @@
       quick.target = "_blank";
       quick.rel = "noopener";
       quick.innerHTML = Forma.icon("whatsapp", 20) + "<span>Заказать в WhatsApp</span>";
+      quick.addEventListener("click", function () {
+        if (Forma.track) Forma.track("whatsapp_order", "Заказ в WhatsApp");
+      });
       actions.append(quick);
 
       var specsBox = el("div", "mt-8 rounded-2xl border border-line bg-panel p-5");
