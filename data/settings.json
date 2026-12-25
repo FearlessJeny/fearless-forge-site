@@ -729,7 +729,7 @@
     },
     "modes": {
       "home": "scroll",
-      "catalog": "scroll",
+      "catalog": "catalog",
       "categories": "scroll",
       "favorites": "catalog"
     }
