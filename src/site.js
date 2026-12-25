@@ -71,7 +71,7 @@
     var disablePattern = Boolean(cfg && cfg.disablePattern);
     var hasImage = mode === "image" && Boolean(cfg && cfg.imageUrl);
 
-    root.classList.toggle("ff-catalog-no-pattern", disablePattern || mode === "solid");
+    root.classList.toggle("ff-catalog-no-pattern", disablePattern || mode === "solid" || hasImage);
     root.classList.toggle("ff-catalog-bg-solid", mode === "solid");
     root.classList.toggle("ff-catalog-bg-image", hasImage);
 

@@ -127,6 +127,9 @@ html.ff-catalog-bg-image .hero__atmosphere {
   display: none !important;
 }
 
+html.ff-catalog-no-pattern body::after,
+html.ff-catalog-bg-solid body::after,
+html.ff-catalog-bg-image body::after,
 html.ff-catalog-no-pattern .ff-fx-film-grain::before,
 html.ff-catalog-no-pattern .ff-fx-film-grain::after,
 html.ff-catalog-no-pattern .ff-fx-ambient-orbs::before,
@@ -140,9 +143,17 @@ html.ff-catalog-bg-solid .ff-fx-ambient-orbs::before,
 html.ff-catalog-bg-solid .ff-fx-ambient-orbs::after,
 html.ff-catalog-bg-solid .ff-fx-grid-scan::before,
 html.ff-catalog-bg-solid .ff-fx-grid-scan::after,
-html.ff-catalog-bg-solid .ff-fx-bg-layer {
+html.ff-catalog-bg-solid .ff-fx-bg-layer,
+html.ff-catalog-bg-image .ff-fx-film-grain::before,
+html.ff-catalog-bg-image .ff-fx-film-grain::after,
+html.ff-catalog-bg-image .ff-fx-ambient-orbs::before,
+html.ff-catalog-bg-image .ff-fx-ambient-orbs::after,
+html.ff-catalog-bg-image .ff-fx-grid-scan::before,
+html.ff-catalog-bg-image .ff-fx-grid-scan::after,
+html.ff-catalog-bg-image .ff-fx-bg-layer {
   display: none !important;
   background-image: none !important;
+  animation: none !important;
 }
 
 .font-display {
