@@ -737,8 +737,8 @@
     "endsAt": ""
   },
   "analytics": {
-    "enabled": false,
-    "goatcounterCode": ""
+    "enabled": true,
+    "goatcounterCode": "jeny"
   },
   "mobileBottomBar": {
     "enabled": true,
