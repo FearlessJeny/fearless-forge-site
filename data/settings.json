@@ -316,6 +316,22 @@
   "collectionsSubtitle": "Модели, собранные по коллекциям",
   "collections": [
     {
+      "id": "slasher-legends",
+      "title": "Slasher Legends",
+      "description": "",
+      "coverUrl": "assets/collections/slasher-legends-my3kz3kg.webp",
+      "visible": true,
+      "showTitle": false,
+      "showDescription": false,
+      "showCount": false,
+      "frameless": true,
+      "cardAspect": "2/3",
+      "cardSpan": 1,
+      "imageFit": "contain",
+      "objectPosition": "center",
+      "imageZoom": 100
+    },
+    {
       "id": "one-piece",
       "title": "One Piece",
       "description": "",
