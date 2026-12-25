@@ -86,24 +86,39 @@
     link.addEventListener("click", function (event) {
       var details = document.querySelector("header details[data-menu]");
       if (details && details.open) details.open = false;
-      if (FormaSettings.isExternal(item.url)) return;
-      try {
-        var targetUrl = new URL(item.url, location.href);
-        if (
-          targetUrl.origin === location.origin &&
-          targetUrl.hash &&
-          pageName(targetUrl.pathname) === pageName(location.pathname)
-        ) {
-          if (scrollToAnchor(targetUrl.hash, true)) {
-            event.preventDefault();
-            if (history.replaceState) {
-              history.replaceState(null, "", targetUrl.pathname + targetUrl.search + targetUrl.hash);
-            }
-          }
-        }
-      } catch (error) {}
+      handleAnchorClick(item.url, event, updateBottomBarActiveState);
     });
     return link;
+  }
+
+  function handleAnchorClick(href, event, onHandled) {
+    if (FormaSettings.isExternal(href)) return false;
+    try {
+      var targetUrl = new URL(href, location.href);
+      if (targetUrl.origin !== location.origin || !targetUrl.hash) return false;
+      var samePage = pageName(targetUrl.pathname) === pageName(location.pathname);
+      var id = targetUrl.hash.replace(/^#/, "");
+      var canScrollHere = samePage || (id === "catalog" && Boolean(document.getElementById("catalog")));
+      if (!canScrollHere) return false;
+      if (id === "catalog" && window.FormaCatalog && typeof window.FormaCatalog.apply === "function") {
+        var curParams = new URLSearchParams(location.search || "");
+        if (curParams.get("f") === "fav") {
+          window.FormaCatalog.apply({ filter: "all" });
+        }
+      }
+      if (scrollToAnchor(targetUrl.hash, true)) {
+        event.preventDefault();
+        if (history.replaceState) {
+          var nextUrl = samePage
+            ? (targetUrl.pathname + targetUrl.search + targetUrl.hash)
+            : (location.pathname + location.search + targetUrl.hash);
+          history.replaceState(null, "", nextUrl);
+        }
+        if (onHandled) onHandled();
+        return true;
+      }
+    } catch (error) {}
+    return false;
   }
 
   function scrollToAnchor(hash, smooth) {
@@ -678,13 +693,13 @@
     {
       key: "home",
       label: "Главная",
-      href: "index.html",
+      href: "index.html#home",
       icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'
     },
     {
       key: "catalog",
       label: "Каталог",
-      href: "catalog.html",
+      href: "index.html#catalog",
       icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
     },
     {
@@ -718,11 +733,13 @@
     var params = new URLSearchParams(location.search || "");
     var f = params.get("f") || "";
     var hash = location.hash || "";
+    if (f === "fav") return "favorites";
     if (page === "index.html") {
-      return hash === "#collections" ? "categories" : "home";
+      if (hash === "#collections") return "categories";
+      if (hash === "#catalog") return "catalog";
+      return "home";
     }
     if (page === "catalog.html") {
-      if (f === "fav") return "favorites";
       if (f.indexOf("cat:") === 0 || f.indexOf("col:") === 0) return "categories";
       return "catalog";
     }
@@ -775,22 +792,10 @@
         el.href = item.href;
         if (item.key === activeKey) el.setAttribute("aria-current", "page");
         el.addEventListener("click", function (event) {
-          try {
-            var targetUrl = new URL(item.href, location.href);
-            if (
-              targetUrl.origin === location.origin &&
-              targetUrl.hash &&
-              pageName(targetUrl.pathname) === pageName(location.pathname)
-            ) {
-              if (scrollToAnchor(targetUrl.hash, true)) {
-                event.preventDefault();
-                if (history.replaceState) {
-                  history.replaceState(null, "", targetUrl.pathname + targetUrl.search + targetUrl.hash);
-                }
-                updateBottomBarActiveState();
-              }
-            }
-          } catch (error) {}
+          if (handleAnchorClick(item.href, event, updateBottomBarActiveState)) return;
+          if (item.key === "favorites") {
+            setTimeout(updateBottomBarActiveState, 0);
+          }
         });
       }
 
