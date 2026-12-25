@@ -333,7 +333,7 @@
     },
     collectionsTitle: "Коллекции",
     collectionsSubtitle: "Модели, собранные по коллекциям",
-    collectionsGrid: { desktop: 3, mobile: 1 },
+    collectionsGrid: { desktop: 3, mobile: 1, uniformAspect: "" },
     collections: [],
     homeShowcase: {
       desktopCount: 15,
@@ -1043,15 +1043,17 @@
     };
   }
 
-  var COLLECTION_ASPECTS = ["4/3", "16/10", "1/1", "3/4", "auto"];
+  var COLLECTION_ASPECTS = ["4/3", "16/10", "1/1", "4/5", "3/4", "2/3", "auto"];
   var COLLECTION_FITS = ["contain", "cover", "fill", "natural"];
   var COLLECTION_POSITIONS = ["center", "top", "bottom", "left", "right"];
 
   function normalizeCollectionsGrid(source) {
     var s = source && typeof source === "object" ? source : {};
+    var ua = COLLECTION_ASPECTS.indexOf(s.uniformAspect) !== -1 && s.uniformAspect !== "auto" ? s.uniformAspect : "";
     return {
       desktop: clamp(s.desktop, 1, 4, 3),
-      mobile: clamp(s.mobile, 1, 3, 1)
+      mobile: clamp(s.mobile, 1, 3, 1),
+      uniformAspect: ua
     };
   }
 
@@ -1067,8 +1069,10 @@
       description: text(s.description, 160),
       coverUrl: safeImage(s.coverUrl),
       visible: !(s.visible === false),
+      showTitle: !(s.showTitle === false),
       showDescription: !(s.showDescription === false),
       showCount: !(s.showCount === false),
+      frameless: s.frameless === true,
       cardAspect: cardAspect,
       cardSpan: clamp(s.cardSpan, 1, 4, 1),
       imageFit: imageFit,

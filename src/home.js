@@ -867,16 +867,24 @@
     var grid = (settings && settings.collectionsGrid) || {};
     var colsDesktop = Math.min(4, Math.max(1, Number(grid.desktop) || 3));
     var colsMobile = Math.min(3, Math.max(1, Number(grid.mobile) || 1));
+    var uniformAspect = (grid.uniformAspect && grid.uniformAspect !== "auto") ? String(grid.uniformAspect) : "";
 
     var colKey = JSON.stringify({
       d: colsDesktop,
       m: colsMobile,
+      ua: uniformAspect,
       list: list.map(function (c) {
         var cnt = 0;
         for (var i = 0; i < allProducts.length; i++) {
           if (Forma.productCollections(allProducts[i]).indexOf(c.id) !== -1) cnt++;
         }
-        return [c.id, c.title, c.coverUrl || "", c.cardAspect || "", c.imageFit || "", c.cardSpan || 1, cnt];
+        return [
+          c.id, c.title, c.description || "", c.coverUrl || "",
+          c.cardAspect || "", c.imageFit || "", c.objectPosition || "",
+          c.imageZoom || 100, c.cardSpan || 1,
+          c.showTitle !== false, c.showDescription !== false, c.showCount !== false,
+          c.frameless === true, cnt
+        ];
       })
     });
     if (colKey === lastCollectionsKey && root.children.length > 0) return;
@@ -902,21 +910,31 @@
       }
 
       var fit = col.imageFit || "contain";
-      var aspect = col.cardAspect || "4/3";
+      var aspect = uniformAspect || col.cardAspect || "4/3";
+      var isAutoAspect = aspect === "auto";
       var pos = col.objectPosition || "center";
       var span = Math.max(1, Number(col.cardSpan) || 1);
       var zoom = Math.min(200, Math.max(100, Number(col.imageZoom) || 100));
+      var frameless = col.frameless === true;
+      var showTitle = col.showTitle !== false;
 
-      var link = el("a", "col-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50");
+      var linkCls = frameless
+        ? "col-card col-card--frameless group flex h-full flex-col overflow-hidden rounded-2xl transition"
+        : "col-card group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-accent/50";
+      var link = el("a", linkCls);
       link.href = "catalog.html?collection=" + encodeURIComponent(col.id);
       link.setAttribute("data-collection-id", col.id);
+      if (!showTitle && col.title) link.setAttribute("aria-label", col.title);
       link.addEventListener("click", function (event) {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
         saveCollectionReturn(col.id);
       });
 
-      var media = el("div", "col-card__media relative w-full shrink-0 overflow-hidden bg-night/80");
-      media.style.aspectRatio = (aspect && aspect !== "auto") ? aspect : "4 / 3";
+      var mediaCls = frameless
+        ? "col-card__media relative w-full shrink-0 overflow-hidden"
+        : "col-card__media relative w-full shrink-0 overflow-hidden bg-night/80";
+      var media = el("div", mediaCls);
+      media.style.aspectRatio = isAutoAspect ? "auto" : aspect;
 
       if (coverUrl) {
         var img = el("img", "col-card__img");
@@ -924,12 +942,13 @@
         img.alt = col.title || "";
         img.loading = "lazy";
         var cssPos = COL_POSITIONS[pos] || COL_POSITIONS.center;
+        var resolvedFit = (fit === "natural") ? "contain" : fit;
         img.style.setProperty("--col-zoom", String(zoom / 100));
         img.style.transformOrigin = cssPos;
         img.style.width = "100%";
-        img.style.height = "100%";
+        img.style.height = isAutoAspect ? "auto" : "100%";
         img.style.display = "block";
-        img.style.objectFit = (fit && fit !== "natural") ? fit : "cover";
+        img.style.objectFit = resolvedFit;
         img.style.objectPosition = cssPos;
         media.append(img);
       } else {
@@ -938,18 +957,20 @@
       }
       link.append(media);
 
-      var body = el("div", "col-card__body flex flex-1 flex-col gap-1 p-3 sm:p-4");
-      body.append(el("h3", "col-card__title font-extrabold tracking-tight text-ink", col.title));
-      if (col.showDescription !== false && col.description) {
-        body.append(el("p", "line-clamp-2 text-xs text-mute/90", col.description));
+      if (showTitle) {
+        var body = el("div", "col-card__body flex flex-1 flex-col gap-1 p-3 sm:p-4");
+        body.append(el("h3", "col-card__title font-extrabold tracking-tight text-ink", col.title));
+        if (col.showDescription !== false && col.description) {
+          body.append(el("p", "line-clamp-2 text-xs text-mute/90", col.description));
+        }
+        if (col.showCount !== false) {
+          var metaText = items.length
+            ? (items.length + " " + Forma.plural(items.length, "модель", "модели", "моделей"))
+            : "Пока пусто";
+          body.append(el("p", "mt-0.5 text-sm font-semibold text-mute", metaText));
+        }
+        link.append(body);
       }
-      if (col.showCount !== false) {
-        var metaText = items.length
-          ? (items.length + " " + Forma.plural(items.length, "модель", "модели", "моделей"))
-          : "Пока пусто";
-        body.append(el("p", "mt-0.5 text-sm font-semibold text-mute", metaText));
-      }
-      link.append(body);
 
       var item = el("li");
       item.style.setProperty("--col-span-d", String(Math.min(span, colsDesktop)));

@@ -2188,8 +2188,22 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
 }
 
 .col-card__media {
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 4 / 3;
   flex-shrink: 0;
+}
+
+.col-card--frameless {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+.col-card--frameless .col-card__media {
+  background: transparent !important;
+  border-radius: 1rem;
 }
 
 .col-card__img {
