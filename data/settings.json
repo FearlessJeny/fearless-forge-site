@@ -316,6 +316,22 @@
   "collectionsSubtitle": "Модели, собранные по коллекциям",
   "collections": [
     {
+      "id": "one-piece",
+      "title": "One Piece",
+      "description": "",
+      "coverUrl": "assets/collections/one-piece-my32eq60.webp",
+      "visible": true,
+      "showTitle": false,
+      "showDescription": false,
+      "showCount": false,
+      "frameless": true,
+      "cardAspect": "2/3",
+      "cardSpan": 1,
+      "imageFit": "contain",
+      "objectPosition": "center",
+      "imageZoom": 100
+    },
+    {
       "id": "collection-mxym1fup",
       "title": "The Last Of Us",
       "description": "",
