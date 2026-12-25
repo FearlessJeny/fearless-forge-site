@@ -9,6 +9,43 @@
 
   var id = new URLSearchParams(location.search).get("id");
 
+  var CATALOG_RETURN_KEY = "ff_catalog_return";
+
+  function isCatalogReferrer(ref) {
+    if (!ref) return false;
+    try {
+      var u = new URL(ref, location.href);
+      if (u.origin !== location.origin) return false;
+      return /(?:^|\/)catalog\.html$/i.test(u.pathname);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function hasSavedCatalogReturn() {
+    try {
+      return Boolean(sessionStorage.getItem(CATALOG_RETURN_KEY));
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var backLink = document.querySelector("[data-back-to-catalog]");
+  if (backLink) {
+    backLink.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      if (window.history.length > 1 && isCatalogReferrer(document.referrer)) {
+        event.preventDefault();
+        window.history.back();
+        return;
+      }
+      if (hasSavedCatalogReturn()) {
+        event.preventDefault();
+        location.href = "catalog.html?restore=1";
+      }
+    });
+  }
+
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;

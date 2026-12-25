@@ -857,6 +857,7 @@
     var modelUrl = safeModelUrl(product.model);
 
     var article = el("article", "ff-product-card group relative flex min-w-0 flex-col");
+    if (product && product.id != null) article.dataset.productId = String(product.id);
 
     var media = el("div", "card-media card-media__placeholder relative aspect-square overflow-hidden rounded-2xl border border-line shadow-card transition duration-300 group-hover:border-accent/40");
 

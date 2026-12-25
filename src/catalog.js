@@ -15,15 +15,88 @@
   var SORTS = ["new", "cheap", "expensive"];
   var isCatalogPage = location.pathname.indexOf("catalog.html") !== -1;
 
+  var CATALOG_RETURN_KEY = "ff_catalog_return";
+
+  function readSavedReturn() {
+    if (!isCatalogPage) return null;
+    try {
+      var raw = sessionStorage.getItem(CATALOG_RETURN_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function clearSavedReturn() {
+    try {
+      sessionStorage.removeItem(CATALOG_RETURN_KEY);
+    } catch (e) {}
+  }
+
+  function saveCatalogReturn(productId) {
+    if (!isCatalogPage) return;
+    try {
+      var payload = {
+        scrollY: Math.max(0, Math.round(window.scrollY || window.pageYOffset || 0)),
+        productId: productId ? String(productId) : "",
+        q: state.q || "",
+        sort: state.sort || "new",
+        filter: state.filter || "all",
+        sub: state.sub || "",
+        collection: state.collection || "",
+        ts: Date.now()
+      };
+      sessionStorage.setItem(CATALOG_RETURN_KEY, JSON.stringify(payload));
+    } catch (e) {}
+  }
+
+  function isBackForwardNav() {
+    try {
+      var entries = window.performance && typeof performance.getEntriesByType === "function"
+        ? performance.getEntriesByType("navigation")
+        : null;
+      if (entries && entries.length && entries[0].type === "back_forward") return true;
+      if (window.performance && performance.navigation && performance.navigation.type === 2) return true;
+    } catch (e) {}
+    return false;
+  }
+
   var params = new URLSearchParams(location.search);
-  var initialCollection = params.get("collection") || "";
+  var hasRestoreParam = params.get("restore") === "1";
+  var pendingReturn = null;
+  if (isCatalogPage) {
+    var savedReturn = readSavedReturn();
+    if (savedReturn && (hasRestoreParam || isBackForwardNav())) {
+      pendingReturn = savedReturn;
+    } else if (savedReturn) {
+      clearSavedReturn();
+    }
+  }
+
+  var initialCollection = params.get("collection") || (pendingReturn && !params.has("f") ? (pendingReturn.collection || "") : "");
+  var initialSort = SORTS.indexOf(params.get("sort")) !== -1
+    ? params.get("sort")
+    : (pendingReturn && SORTS.indexOf(pendingReturn.sort) !== -1 ? pendingReturn.sort : "new");
+  var initialQ = params.has("q") ? (params.get("q") || "") : (pendingReturn ? (pendingReturn.q || "") : "");
+  var initialFilter = initialCollection
+    ? "all"
+    : (params.has("f") ? (params.get("f") || "all") : (pendingReturn ? (pendingReturn.filter || "all") : "all"));
+  var initialSub = initialCollection
+    ? ""
+    : (params.has("sub") ? (params.get("sub") || "") : (pendingReturn ? (pendingReturn.sub || "") : ""));
+
   var state = {
-    q: params.get("q") || "",
-    sort: SORTS.indexOf(params.get("sort")) !== -1 ? params.get("sort") : "new",
-    filter: initialCollection ? "all" : (params.get("f") || "all"),
-    sub: initialCollection ? "" : (params.get("sub") || ""),
+    q: initialQ,
+    sort: initialSort,
+    filter: initialFilter,
+    sub: initialSub,
     collection: initialCollection
   };
+  if (pendingReturn || hasRestoreParam) {
+    syncUrl();
+  }
   var products = [];
   var collections = [];
   var catalogConfig = {
@@ -171,7 +244,7 @@
 
   function syncUrl() {
     var next = new URLSearchParams(location.search);
-    ["q", "sort", "f", "sub", "collection"].forEach(function (key) {
+    ["q", "sort", "f", "sub", "collection", "restore"].forEach(function (key) {
       next.delete(key);
     });
     if (state.q.trim()) next.set("q", state.q.trim());
@@ -628,6 +701,61 @@
     if (state.filter === "fav") paintGrid();
   });
 
+  function findCardByProductId(productId) {
+    if (!productId || !grid) return null;
+    var cards = grid.children;
+    for (var i = 0; i < cards.length; i++) {
+      if (cards[i] && cards[i].dataset && cards[i].dataset.productId === productId) {
+        return cards[i];
+      }
+    }
+    return null;
+  }
+
+  function restoreScrollPosition(saved, finalize) {
+    if (!isCatalogPage || !saved) return;
+    requestAnimationFrame(function () {
+      var targetY = typeof saved.scrollY === "number" && saved.scrollY >= 0 ? saved.scrollY : 0;
+      window.scrollTo(0, targetY);
+      var card = findCardByProductId(saved.productId);
+      if (card) {
+        var rect = card.getBoundingClientRect();
+        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        var visible = rect.bottom > 0 && rect.top < vh;
+        if (!visible) {
+          card.scrollIntoView({ block: "center", behavior: "auto" });
+        }
+      }
+      if (finalize) {
+        pendingReturn = null;
+        clearSavedReturn();
+      }
+    });
+  }
+
+  if (isCatalogPage) {
+    grid.addEventListener("click", function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      var link = event.target.closest && event.target.closest('a[href^="product.html"]');
+      if (!link) return;
+      var card = link.closest && link.closest("article[data-product-id]");
+      var pid = card && card.dataset ? card.dataset.productId : "";
+      if (!pid) {
+        try {
+          pid = new URLSearchParams((link.getAttribute("href") || "").split("?")[1] || "").get("id") || "";
+        } catch (e) {}
+      }
+      saveCatalogReturn(pid);
+    });
+
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      var saved = readSavedReturn();
+      if (!saved) return;
+      restoreScrollPosition(saved, true);
+    });
+  }
+
   window.FormaCatalog = { apply: apply };
 
   var settingsPromise = window.FormaSettings
@@ -639,6 +767,7 @@
     products = cachedInitial;
     loaded = true;
     paint();
+    if (pendingReturn) restoreScrollPosition(pendingReturn, false);
   }
 
   Promise.all([Forma.loadProducts(), settingsPromise])
@@ -652,7 +781,9 @@
       }
       loaded = true;
       paint();
-      if (params.has("q") || params.has("f") || params.has("collection")) {
+      if (pendingReturn) {
+        restoreScrollPosition(pendingReturn, true);
+      } else if (params.has("q") || params.has("f") || params.has("collection")) {
         if (!isCatalogPage) scrollToCatalog();
       }
     })
