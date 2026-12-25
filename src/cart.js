@@ -169,12 +169,27 @@
     var aside = el("aside", "rounded-2xl border border-line bg-panel p-6 lg:sticky lg:top-24");
     aside.setAttribute("aria-labelledby", "order-title");
 
+    function promoTimerLine() {
+      if (!promoResult.active || !window.FormaSettings || typeof FormaSettings.promoRemainingMs !== "function") return null;
+      var left = FormaSettings.promoRemainingMs(activePromo);
+      if (left === null || left <= 0) return null;
+      var line = el("p", "mt-1 flex items-baseline gap-1.5 text-xs text-mute");
+      line.setAttribute("data-promo-timer", "");
+      line.append(el("span", "", "До конца акции:"));
+      var clock = el("span", "font-bold tabular-nums text-ink", FormaSettings.formatPromoCountdown(left));
+      clock.setAttribute("data-promo-countdown", "");
+      line.append(clock);
+      return line;
+    }
+
     if (promoResult.discount > 0) {
       var promoBanner = el("div", "mb-4 rounded-xl border border-forge/30 bg-forge/10 px-3.5 py-2.5");
       promoBanner.append(el("p", "text-xs font-bold uppercase tracking-wider text-forge-amber", "Акция «" + promoResult.title + "»"));
       if (promoResult.appliedRule) {
         promoBanner.append(el("p", "mt-0.5 text-xs text-mute", "Применено: " + promoResult.appliedRule));
       }
+      var bannerTimer = promoTimerLine();
+      if (bannerTimer) promoBanner.append(bannerTimer);
       aside.append(promoBanner);
 
       var subLine = el("p", "flex items-baseline justify-between gap-4 text-sm");
@@ -184,7 +199,9 @@
       aside.append(subLine, discLine);
     } else if (promoResult.active && promoResult.condition) {
       var promoHint = el("div", "mb-4 rounded-xl border border-line bg-night/60 px-3.5 py-2.5 text-xs text-mute");
-      promoHint.textContent = "Акция «" + promoResult.title + "»: " + promoResult.condition;
+      promoHint.append(el("p", "", "Акция «" + promoResult.title + "»: " + promoResult.condition));
+      var hintTimer = promoTimerLine();
+      if (hintTimer) promoHint.append(hintTimer);
       aside.append(promoHint);
     }
 
@@ -229,6 +246,9 @@
   }
 
   window.addEventListener("forma-cart", render);
+  window.addEventListener("forma-promo-expired", function () {
+    if (products.length) render();
+  });
 
   Promise.all([
     Forma.loadProducts().catch(function () { return []; }),

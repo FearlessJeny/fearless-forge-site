@@ -904,8 +904,21 @@
       if (promo && promo.showBadge && FormaSettings.isProductInPromo(product, promo)) {
         var promoText = FormaSettings.promoBadgeText(promo);
         if (promoText) {
-          var promoPill = el("span", "pointer-events-none absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-4.25rem)] truncate rounded-full border border-forge/40 bg-night/80 px-2.5 py-1 text-[11px] font-bold text-forge-amber backdrop-blur-md", promoText);
-          media.append(promoPill);
+          var promoWrap = el("div", "pointer-events-none absolute left-2.5 top-2.5 z-10 flex max-w-[calc(100%-4.25rem)] flex-col items-start gap-1");
+          promoWrap.setAttribute("data-promo-badge", "");
+          var promoPill = el("span", "max-w-full truncate rounded-full border border-forge/40 bg-night/80 px-2.5 py-1 text-[11px] font-bold text-forge-amber backdrop-blur-md", promoText);
+          promoWrap.append(promoPill);
+          var promoLeft = FormaSettings.promoRemainingMs(promo);
+          if (promoLeft !== null && promoLeft > 0) {
+            var promoTimer = el("span", "inline-flex items-center gap-1 rounded-full border border-white/10 bg-night/80 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink backdrop-blur-md");
+            promoTimer.setAttribute("aria-label", "До конца акции");
+            promoTimer.append(el("span", "text-mute", "до конца"));
+            var promoClock = el("span", "", FormaSettings.formatPromoCountdown(promoLeft));
+            promoClock.setAttribute("data-promo-countdown", "");
+            promoTimer.append(promoClock);
+            promoWrap.append(promoTimer);
+          }
+          media.append(promoWrap);
         }
       }
     }

@@ -382,7 +382,9 @@
         freeQty: 1
       },
       combineMode: "best",
-      showBadge: true
+      showBadge: true,
+      timerEnabled: false,
+      endsAt: ""
     }
   };
 
@@ -1369,13 +1371,59 @@
         freeQty: clamp(b.freeQty, 1, 20, base.bulk.freeQty)
       },
       combineMode: PROMO_COMBINE_MODES.indexOf(s.combineMode) !== -1 ? s.combineMode : base.combineMode,
-      showBadge: typeof s.showBadge === "boolean" ? s.showBadge : base.showBadge
+      showBadge: typeof s.showBadge === "boolean" ? s.showBadge : base.showBadge,
+      timerEnabled: Boolean(s.timerEnabled),
+      endsAt: normalizePromoEndsAt(s.endsAt)
     };
   }
 
-  function isProductInPromo(product, promo) {
-    if (!product || !promo || !promo.enabled) return false;
+  function normalizePromoEndsAt(value) {
+    var raw = text(value, 40);
+    if (!raw) return "";
+    var time = Date.parse(raw);
+    return isFinite(time) ? raw : "";
+  }
+
+  function promoEndTime(promo) {
+    if (!promo || !promo.timerEnabled || !promo.endsAt) return null;
+    var time = Date.parse(promo.endsAt);
+    return isFinite(time) ? time : null;
+  }
+
+  function promoRemainingMs(promo, now) {
+    var end = promoEndTime(promo);
+    if (end === null) return null;
+    return Math.max(0, end - (typeof now === "number" ? now : Date.now()));
+  }
+
+  function isPromoExpired(promo, now) {
+    var left = promoRemainingMs(promo, now);
+    return left !== null && left <= 0;
+  }
+
+  function isPromoLive(promo) {
+    if (!promo || !promo.enabled) return false;
+    if (!promo.percent || !promo.bulk) return false;
     if (!promo.percent.enabled && !promo.bulk.enabled) return false;
+    return !isPromoExpired(promo);
+  }
+
+  function pad2(n) {
+    return (n < 10 ? "0" : "") + n;
+  }
+
+  function formatPromoCountdown(ms) {
+    var total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
+    var days = Math.floor(total / 86400);
+    var hours = Math.floor((total % 86400) / 3600);
+    var minutes = Math.floor((total % 3600) / 60);
+    var seconds = total % 60;
+    var clock = pad2(hours) + ":" + pad2(minutes) + ":" + pad2(seconds);
+    return days > 0 ? days + " д " + clock : clock;
+  }
+
+  function isProductInPromo(product, promo) {
+    if (!product || !isPromoLive(promo)) return false;
     if (promo.scope === "all") return true;
     if (promo.scope === "categories") {
       if (!promo.categories.length) return false;
@@ -1411,7 +1459,7 @@
   }
 
   function promoBadgeText(promo) {
-    if (!promo || !promo.enabled) return "";
+    if (!isPromoLive(promo)) return "";
     var cond = promoConditionSummary(promo);
     if (!cond) return "";
     var title = promo.title ? promo.title.slice(0, 24) : "Акция";
@@ -1441,9 +1489,9 @@
     });
 
     var title = promo.title || "Праздничная скидка";
-    if (!promo.enabled || (!promo.percent.enabled && !promo.bulk.enabled) || eligibleSubtotal <= 0) {
+    if (!isPromoLive(promo) || eligibleSubtotal <= 0) {
       return {
-        active: promo.enabled && (promo.percent.enabled || promo.bulk.enabled),
+        active: isPromoLive(promo),
         title: title,
         condition: promoConditionSummary(promo),
         subtotal: subtotal,
@@ -1658,15 +1706,58 @@
       latestSettings = result.settings;
       applyTheme(result.settings.theme);
       applyEffects(result.settings.effects);
+      startPromoTicker(result.settings.holidayPromo);
     }
     return result;
   }
 
   function getActivePromo() {
     var promo = latestSettings && latestSettings.holidayPromo;
-    if (!promo || !promo.enabled) return null;
-    if (!promo.percent.enabled && !promo.bulk.enabled) return null;
-    return promo;
+    return isPromoLive(promo) ? promo : null;
+  }
+
+  var promoTickerId = 0;
+  var promoExpiredFired = false;
+
+  function paintPromoCountdowns(left) {
+    var label = formatPromoCountdown(left);
+    var nodes = document.querySelectorAll("[data-promo-countdown]");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].textContent !== label) nodes[i].textContent = label;
+    }
+  }
+
+  function expirePromoUi() {
+    var nodes = document.querySelectorAll("[data-promo-badge], [data-promo-timer]");
+    for (var i = 0; i < nodes.length; i++) {
+      if (nodes[i].parentNode) nodes[i].parentNode.removeChild(nodes[i]);
+    }
+    if (promoExpiredFired) return;
+    promoExpiredFired = true;
+    try {
+      window.dispatchEvent(new CustomEvent("forma-promo-expired"));
+    } catch (error) {}
+  }
+
+  function startPromoTicker(promo) {
+    if (promoTickerId) {
+      clearInterval(promoTickerId);
+      promoTickerId = 0;
+    }
+    if (!promo || !promo.enabled || promoEndTime(promo) === null) return;
+    function tick() {
+      var left = promoRemainingMs(promo);
+      if (left === null) return;
+      if (left <= 0) {
+        clearInterval(promoTickerId);
+        promoTickerId = 0;
+        expirePromoUi();
+        return;
+      }
+      paintPromoCountdowns(left);
+    }
+    promoTickerId = setInterval(tick, 1000);
+    tick();
   }
 
   var loadPromise = null;
@@ -1706,6 +1797,9 @@
     promoBadgeText: promoBadgeText,
     calculatePromoDiscount: calculatePromoDiscount,
     getActivePromo: getActivePromo,
+    isPromoLive: isPromoLive,
+    promoRemainingMs: promoRemainingMs,
+    formatPromoCountdown: formatPromoCountdown,
     applyTheme: applyTheme,
     themeColor: themeColor,
     applyEffects: applyEffects,

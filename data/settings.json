@@ -709,6 +709,8 @@
       "freeQty": 1
     },
     "combineMode": "best",
-    "showBadge": true
+    "showBadge": true,
+    "timerEnabled": false,
+    "endsAt": ""
   }
 }
