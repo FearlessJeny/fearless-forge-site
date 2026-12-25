@@ -780,5 +780,71 @@
     "overlayOpacity": 55,
     "overlayColor": "#07070a",
     "disablePattern": true
-  }
+  },
+  "productCategories": [
+    {
+      "value": "statuettes",
+      "label": "Статуэтки"
+    },
+    {
+      "value": "toys",
+      "label": "Игрушки"
+    },
+    {
+      "value": "decor",
+      "label": "Декор"
+    },
+    {
+      "value": "lamps",
+      "label": "Лампы"
+    },
+    {
+      "value": "light",
+      "label": "Свет"
+    },
+    {
+      "value": "vases",
+      "label": "Вазы"
+    },
+    {
+      "value": "kitchen",
+      "label": "Кухня"
+    },
+    {
+      "value": "cutters",
+      "label": "Формы для резки"
+    },
+    {
+      "value": "furniture",
+      "label": "Мебель"
+    },
+    {
+      "value": "object",
+      "label": "Предметы"
+    },
+    {
+      "value": "keychains-nfc",
+      "label": "Брелоки и NFC"
+    },
+    {
+      "value": "stands-organizers",
+      "label": "Подставки и органайзеры"
+    },
+    {
+      "value": "planters",
+      "label": "Кашпо и горшки"
+    },
+    {
+      "value": "cosplay-masks",
+      "label": "Косплей и маски"
+    },
+    {
+      "value": "accessories-gadgets",
+      "label": "Аксессуары и гаджеты"
+    },
+    {
+      "value": "seasonal-gifts",
+      "label": "Сезонное и подарки"
+    }
+  ]
 }
