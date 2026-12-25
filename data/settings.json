@@ -716,5 +716,16 @@
   "analytics": {
     "enabled": false,
     "goatcounterCode": ""
+  },
+  "mobileBottomBar": {
+    "enabled": true,
+    "style": "docked",
+    "items": {
+      "home": true,
+      "catalog": true,
+      "categories": true,
+      "favorites": true,
+      "accessibility": false
+    }
   }
 }

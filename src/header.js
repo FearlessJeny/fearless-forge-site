@@ -515,11 +515,16 @@
 
     var topIds = layout.top.filter(isRenderable);
     var burgerIds = layout.burger.filter(isRenderable);
+    var bottomBarActive = !isDesktop && isBottomBarActive(currentBottomBar);
+    if (bottomBarActive) {
+      topIds = ["sys:whatsapp", "sys:cart"].filter(isRenderable);
+      burgerIds = [];
+    }
     var inTopRow = function (id) {
       return id.indexOf("sys:") === 0 || (header.items && header.items.mobileAnchor === "beside-burger");
     };
     var topTotal = isDesktop ? 0 : topIds.filter(inTopRow).length;
-    if (!isDesktop && demoteCount > 0) {
+    if (!isDesktop && !bottomBarActive && demoteCount > 0) {
       var demoted = topIds.filter(inTopRow).slice(-demoteCount);
       topIds = topIds.filter(function (id) { return demoted.indexOf(id) === -1; });
       burgerIds = demoted.concat(burgerIds);
@@ -639,7 +644,7 @@
     }
 
     var wa = header.burgerWhatsapp;
-    var showWa = Boolean(parts.burgerWa && (isDesktop ? wa.showDesktop : wa.showMobile));
+    var showWa = Boolean(parts.burgerWa && (isDesktop ? wa.showDesktop : (!bottomBarActive && wa.showMobile)));
     if (parts.burgerWa) {
       if (showWa) {
         parts.burgerWa.hidden = false;
@@ -667,7 +672,158 @@
     return topTotal;
   }
 
-  function apply(header) {
+  var currentBottomBar = null;
+
+  var MBB_ITEMS = [
+    {
+      key: "home",
+      label: "Главная",
+      href: "index.html",
+      icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>'
+    },
+    {
+      key: "catalog",
+      label: "Каталог",
+      href: "catalog.html",
+      icon: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+    },
+    {
+      key: "categories",
+      label: "Категории",
+      href: "index.html#collections",
+      icon: '<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>'
+    },
+    {
+      key: "favorites",
+      label: "Избранное",
+      href: "catalog.html?f=fav",
+      icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+      hasFavBadge: true
+    },
+    {
+      key: "accessibility",
+      label: "Доступность",
+      isButton: true,
+      icon: '<circle cx="12" cy="4.5" r="2"/><path d="m5 9 7 1.5L19 9"/><path d="M12 10.5V15"/><path d="m9 21 3-6 3 6"/>'
+    }
+  ];
+
+  function isBottomBarActive(cfg) {
+    if (!cfg || !cfg.enabled || !cfg.items) return false;
+    return MBB_ITEMS.some(function (it) { return Boolean(cfg.items[it.key]); });
+  }
+
+  function activeBottomBarKey() {
+    var page = pageName(location.pathname);
+    var params = new URLSearchParams(location.search || "");
+    var f = params.get("f") || "";
+    var hash = location.hash || "";
+    if (page === "index.html") {
+      return hash === "#collections" ? "categories" : "home";
+    }
+    if (page === "catalog.html") {
+      if (f === "fav") return "favorites";
+      if (f.indexOf("cat:") === 0 || f.indexOf("col:") === 0) return "categories";
+      return "catalog";
+    }
+    if (page === "product.html") return "catalog";
+    return "";
+  }
+
+  function updateBottomBarActiveState() {
+    var nav = document.getElementById("ff-mobile-bottom-bar");
+    if (!nav) return;
+    var active = activeBottomBarKey();
+    nav.querySelectorAll("[data-mbb-key]").forEach(function (el) {
+      var isAct = el.getAttribute("data-mbb-key") === active;
+      el.classList.toggle("is-active", isAct);
+      if (isAct) el.setAttribute("aria-current", "page");
+      else el.removeAttribute("aria-current");
+    });
+  }
+
+  function renderMobileBottomBar(cfg) {
+    var existing = document.getElementById("ff-mobile-bottom-bar");
+    if (existing) existing.remove();
+
+    var active = isBottomBarActive(cfg);
+    document.body.classList.toggle("ff-has-mbb", active);
+    document.body.classList.toggle("ff-has-mbb--floating", active && cfg.style === "floating");
+    if (!active) return;
+
+    var nav = document.createElement("nav");
+    nav.id = "ff-mobile-bottom-bar";
+    nav.className = "ff-mbb ff-mbb--" + (cfg.style === "floating" ? "floating" : "docked");
+    nav.setAttribute("aria-label", "Мобильная навигация");
+
+    var activeKey = activeBottomBarKey();
+    var favCount = window.Forma && Forma.favorites ? Forma.favorites.count() : 0;
+
+    MBB_ITEMS.forEach(function (item) {
+      if (!cfg.items[item.key]) return;
+      var el = document.createElement(item.isButton ? "button" : "a");
+      el.className = "ff-mbb__item" + (item.key === activeKey ? " is-active" : "");
+      el.setAttribute("data-mbb-key", item.key);
+      if (item.isButton) {
+        el.type = "button";
+        el.setAttribute("data-accessibility-trigger", "");
+        el.setAttribute("aria-label", item.label);
+        el.addEventListener("click", function () {
+          try { window.dispatchEvent(new CustomEvent("ff-accessibility-toggle")); } catch (error) {}
+        });
+      } else {
+        el.href = item.href;
+        if (item.key === activeKey) el.setAttribute("aria-current", "page");
+        el.addEventListener("click", function (event) {
+          try {
+            var targetUrl = new URL(item.href, location.href);
+            if (
+              targetUrl.origin === location.origin &&
+              targetUrl.hash &&
+              pageName(targetUrl.pathname) === pageName(location.pathname)
+            ) {
+              if (scrollToAnchor(targetUrl.hash, true)) {
+                event.preventDefault();
+                if (history.replaceState) {
+                  history.replaceState(null, "", targetUrl.pathname + targetUrl.search + targetUrl.hash);
+                }
+                updateBottomBarActiveState();
+              }
+            }
+          } catch (error) {}
+        });
+      }
+
+      var iconWrap = document.createElement("span");
+      iconWrap.className = "ff-mbb__icon";
+      iconWrap.setAttribute("aria-hidden", "true");
+      iconWrap.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + item.icon + "</svg>";
+      if (item.hasFavBadge) {
+        var badge = document.createElement("span");
+        badge.className = "ff-mbb__badge";
+        badge.setAttribute("data-fav-count", "");
+        badge.textContent = String(favCount);
+        badge.hidden = favCount <= 0;
+        iconWrap.appendChild(badge);
+      }
+
+      var label = document.createElement("span");
+      label.className = "ff-mbb__label";
+      label.textContent = item.label;
+
+      el.appendChild(iconWrap);
+      el.appendChild(label);
+      nav.appendChild(el);
+    });
+
+    document.body.appendChild(nav);
+  }
+
+  window.addEventListener("hashchange", updateBottomBarActiveState);
+
+  function apply(header, mobileBottomBar) {
+    currentBottomBar = mobileBottomBar || FormaSettings.normalizeMobileBottomBar(null);
+    renderMobileBottomBar(currentBottomBar);
     document.querySelectorAll("[data-header-logo]").forEach(function (img) {
       img.src = header.logoUrl;
     });
@@ -718,7 +874,10 @@
   }
 
   FormaSettings.load().then(function (result) {
-    apply(result.settings.header || FormaSettings.normalizeHeader(null));
+    apply(
+      result.settings.header || FormaSettings.normalizeHeader(null),
+      result.settings.mobileBottomBar || FormaSettings.normalizeMobileBottomBar(null)
+    );
     document.documentElement.classList.remove("ff-header-pending");
     handleInitialHash();
   }).catch(function () {

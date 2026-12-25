@@ -1606,7 +1606,24 @@
       carousel: normalizeCarousel(data.carousel),
       theme: normalizeTheme(data.theme),
       effects: normalizeEffects(data.effects),
-      holidayPromo: normalizeHolidayPromo(data.holidayPromo)
+      holidayPromo: normalizeHolidayPromo(data.holidayPromo),
+      mobileBottomBar: normalizeMobileBottomBar(data.mobileBottomBar)
+    };
+  }
+
+  function normalizeMobileBottomBar(raw) {
+    var src = raw && typeof raw === "object" ? raw : {};
+    var items = src.items && typeof src.items === "object" ? src.items : {};
+    return {
+      enabled: Boolean(src.enabled),
+      style: src.style === "floating" ? "floating" : "docked",
+      items: {
+        home: typeof items.home === "boolean" ? items.home : true,
+        catalog: typeof items.catalog === "boolean" ? items.catalog : true,
+        categories: typeof items.categories === "boolean" ? items.categories : true,
+        favorites: typeof items.favorites === "boolean" ? items.favorites : true,
+        accessibility: typeof items.accessibility === "boolean" ? items.accessibility : false
+      }
     };
   }
 
@@ -1793,6 +1810,7 @@
     normalizeEffects: normalizeEffects,
     normalizeHeroBackground: normalizeHeroBackground,
     normalizeHolidayPromo: normalizeHolidayPromo,
+    normalizeMobileBottomBar: normalizeMobileBottomBar,
     isProductInPromo: isProductInPromo,
     promoBadgeText: promoBadgeText,
     calculatePromoDiscount: calculatePromoDiscount,
