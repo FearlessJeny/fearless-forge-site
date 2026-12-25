@@ -691,7 +691,7 @@
     "openInNewTab": false
   },
   "holidayPromo": {
-    "enabled": false,
+    "enabled": true,
     "title": "",
     "scope": "all",
     "categories": [],
@@ -703,7 +703,7 @@
     "bulk": {
       "enabled": false,
       "mode": "percent_from_n",
-      "minQty": 3,
+      "minQty": 4,
       "percent": 15,
       "buyQty": 2,
       "freeQty": 1
