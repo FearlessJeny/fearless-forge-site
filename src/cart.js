@@ -3,6 +3,7 @@
   if (!root) return;
 
   var products = [];
+  var activePromo = null;
   var draft = { name: "", comment: "" };
   var PRIMARY = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-br from-accent to-accent-soft px-6 font-bold text-white shadow-glow transition hover:brightness-110 active:scale-95";
   var WHATSAPP = "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#25d366] px-6 font-bold text-night shadow-[0_10px_30px_-10px_rgba(37,211,102,0.6)] transition hover:brightness-110 active:scale-95";
@@ -24,8 +25,17 @@
       " = " + Forma.formatPrice(product.price * qty) + Forma.orderStockNote(product, qty);
   }
 
-  function orderText(lines, total, name, comment) {
-    var parts = ["Заявка с сайта FearlessForge:", ""].concat(lines, ["", "Итого: " + Forma.formatPrice(total)]);
+  function orderText(lines, promoResult, name, comment) {
+    var summary = [];
+    if (promoResult && promoResult.discount > 0) {
+      summary.push("Сумма до скидки: " + Forma.formatPrice(promoResult.subtotal));
+      var ruleNote = promoResult.appliedRule ? " (" + promoResult.appliedRule + ")" : "";
+      summary.push("Акция «" + promoResult.title + "»" + ruleNote + ": −" + Forma.formatPrice(promoResult.discount));
+      summary.push("Итого: " + Forma.formatPrice(promoResult.total));
+    } else {
+      summary.push("Итого: " + Forma.formatPrice(promoResult ? promoResult.total : 0));
+    }
+    var parts = ["Заявка с сайта FearlessForge:", ""].concat(lines, [""], summary);
     if (name) parts.push("Имя: " + name);
     if (comment) parts.push("Комментарий: " + comment);
     return parts.join("\n");
@@ -85,6 +95,7 @@
     var list = el("ul", "flex flex-col gap-3");
     var total = 0;
     var lines = [];
+    var promoEntries = [];
 
     items.forEach(function (item) {
       var product = products.find(function (entry) {
@@ -112,6 +123,7 @@
         var lineTotal = el("p", "mt-1 font-extrabold text-forge", Forma.formatPrice(product.price * item.qty));
         total += product.price * item.qty;
         lines.push(orderLine(product, item.qty, lines.length));
+        promoEntries.push({ product: product, qty: item.qty });
         text.append(name, sum, lineTotal);
         var ready = Forma.readyStock(product);
         if (!ready || item.qty > ready) {
@@ -150,10 +162,34 @@
       list.append(row);
     });
 
+    var promoResult = window.FormaSettings && typeof FormaSettings.calculatePromoDiscount === "function"
+      ? FormaSettings.calculatePromoDiscount(promoEntries, activePromo)
+      : { active: false, title: "", condition: "", subtotal: total, discount: 0, total: total, appliedRule: "" };
+
     var aside = el("aside", "rounded-2xl border border-line bg-panel p-6 lg:sticky lg:top-24");
     aside.setAttribute("aria-labelledby", "order-title");
-    var totalLine = el("p", "flex items-baseline justify-between gap-4");
-    totalLine.append(el("span", "text-mute", "Итого"), el("span", "text-3xl font-extrabold tracking-tight text-forge", Forma.formatPrice(total)));
+
+    if (promoResult.discount > 0) {
+      var promoBanner = el("div", "mb-4 rounded-xl border border-forge/30 bg-forge/10 px-3.5 py-2.5");
+      promoBanner.append(el("p", "text-xs font-bold uppercase tracking-wider text-forge-amber", "Акция «" + promoResult.title + "»"));
+      if (promoResult.appliedRule) {
+        promoBanner.append(el("p", "mt-0.5 text-xs text-mute", "Применено: " + promoResult.appliedRule));
+      }
+      aside.append(promoBanner);
+
+      var subLine = el("p", "flex items-baseline justify-between gap-4 text-sm");
+      subLine.append(el("span", "text-mute", "Сумма до скидки"), el("span", "font-semibold text-ink line-through opacity-75", Forma.formatPrice(promoResult.subtotal)));
+      var discLine = el("p", "mt-1.5 flex items-baseline justify-between gap-4 text-sm");
+      discLine.append(el("span", "text-mute", "Скидка"), el("span", "font-bold text-[#4ade80]", "−" + Forma.formatPrice(promoResult.discount)));
+      aside.append(subLine, discLine);
+    } else if (promoResult.active && promoResult.condition) {
+      var promoHint = el("div", "mb-4 rounded-xl border border-line bg-night/60 px-3.5 py-2.5 text-xs text-mute");
+      promoHint.textContent = "Акция «" + promoResult.title + "»: " + promoResult.condition;
+      aside.append(promoHint);
+    }
+
+    var totalLine = el("p", "flex items-baseline justify-between gap-4" + (promoResult.discount > 0 ? " mt-3 border-t border-line pt-3" : ""));
+    totalLine.append(el("span", "text-mute", "Итого"), el("span", "text-3xl font-extrabold tracking-tight text-forge", Forma.formatPrice(promoResult.total)));
 
     var formTitle = el("h2", "mt-6 text-lg font-bold", "Заказ через WhatsApp");
     formTitle.id = "order-title";
@@ -173,7 +209,7 @@
     function paintLink() {
       draft.name = nameField.input.value;
       draft.comment = commentField.input.value;
-      send.href = Forma.whatsappLink(orderText(lines, total, nameField.input.value.trim(), commentField.input.value.trim()));
+      send.href = Forma.whatsappLink(orderText(lines, promoResult, nameField.input.value.trim(), commentField.input.value.trim()));
     }
     nameField.input.addEventListener("input", paintLink);
     commentField.input.addEventListener("input", paintLink);
@@ -194,11 +230,14 @@
 
   window.addEventListener("forma-cart", render);
 
-  Forma.loadProducts().then(function (list) {
-    products = list;
-    render();
-  }).catch(function () {
-    products = [];
+  Promise.all([
+    Forma.loadProducts().catch(function () { return []; }),
+    window.FormaSettings && typeof FormaSettings.load === "function"
+      ? FormaSettings.load().catch(function () { return null; })
+      : Promise.resolve(null)
+  ]).then(function (results) {
+    products = results[0] || [];
+    activePromo = results[1] && results[1].settings ? results[1].settings.holidayPromo : null;
     render();
   });
 })();

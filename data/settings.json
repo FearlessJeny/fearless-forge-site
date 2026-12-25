@@ -689,5 +689,26 @@
     "buttonText": "Выбрать модель",
     "buttonUrl": "catalog.html",
     "openInNewTab": false
+  },
+  "holidayPromo": {
+    "enabled": false,
+    "title": "",
+    "scope": "all",
+    "categories": [],
+    "collections": [],
+    "percent": {
+      "enabled": false,
+      "value": 10
+    },
+    "bulk": {
+      "enabled": false,
+      "mode": "percent_from_n",
+      "minQty": 3,
+      "percent": 15,
+      "buyQty": 2,
+      "freeQty": 1
+    },
+    "combineMode": "best",
+    "showBadge": true
   }
 }

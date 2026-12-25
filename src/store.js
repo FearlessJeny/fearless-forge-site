@@ -899,6 +899,17 @@
     if (isOutOfReadyStock(product)) badges.append(badge("Под заказ", "order"));
     media.append(badges);
 
+    if (window.FormaSettings && typeof FormaSettings.getActivePromo === "function") {
+      var promo = FormaSettings.getActivePromo();
+      if (promo && promo.showBadge && FormaSettings.isProductInPromo(product, promo)) {
+        var promoText = FormaSettings.promoBadgeText(promo);
+        if (promoText) {
+          var promoPill = el("span", "pointer-events-none absolute left-2.5 top-2.5 z-10 max-w-[calc(100%-4.25rem)] truncate rounded-full border border-forge/40 bg-night/80 px-2.5 py-1 text-[11px] font-bold text-forge-amber backdrop-blur-md", promoText);
+          media.append(promoPill);
+        }
+      }
+    }
+
     var fav = el("button", "fav-btn absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-night/50 text-ink backdrop-blur-md transition hover:bg-night/80 active:scale-95");
     fav.type = "button";
     fav.dataset.favId = product.id;

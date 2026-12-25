@@ -362,6 +362,27 @@
         { id: "flt-figures", label: "Фигуры", filterCategory: "figures", visible: true, order: 1 },
         { id: "flt-toys", label: "Игрушки", filterCategory: "toys", visible: true, order: 2 }
       ]
+    },
+    holidayPromo: {
+      enabled: false,
+      title: "",
+      scope: "all",
+      categories: [],
+      collections: [],
+      percent: {
+        enabled: false,
+        value: 10
+      },
+      bulk: {
+        enabled: false,
+        mode: "percent_from_n",
+        minQty: 3,
+        percent: 15,
+        buyQty: 2,
+        freeQty: 1
+      },
+      combineMode: "best",
+      showBadge: true
     }
   };
 
@@ -1309,6 +1330,194 @@
     };
   }
 
+  var PROMO_SCOPES = ["all", "categories", "collections"];
+  var PROMO_BULK_MODES = ["percent_from_n", "buy_x_get_y"];
+  var PROMO_COMBINE_MODES = ["best", "stack"];
+
+  function normalizeHolidayPromo(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var base = DEFAULTS.holidayPromo;
+    var p = s.percent && typeof s.percent === "object" ? s.percent : {};
+    var b = s.bulk && typeof s.bulk === "object" ? s.bulk : {};
+    var categories = Array.isArray(s.categories)
+      ? s.categories.map(function (c) {
+        var raw = text(c, 60);
+        return window.Forma && typeof Forma.normalizeCategory === "function"
+          ? Forma.normalizeCategory(raw)
+          : raw.toLowerCase();
+      }).filter(Boolean).slice(0, 40)
+      : [];
+    var collections = Array.isArray(s.collections)
+      ? s.collections.map(function (id) { return text(id, 60); }).filter(Boolean).slice(0, 40)
+      : [];
+    return {
+      enabled: Boolean(s.enabled),
+      title: text(s.title, 80),
+      scope: PROMO_SCOPES.indexOf(s.scope) !== -1 ? s.scope : base.scope,
+      categories: categories,
+      collections: collections,
+      percent: {
+        enabled: Boolean(p.enabled),
+        value: clamp(p.value, 1, 90, base.percent.value)
+      },
+      bulk: {
+        enabled: Boolean(b.enabled),
+        mode: PROMO_BULK_MODES.indexOf(b.mode) !== -1 ? b.mode : base.bulk.mode,
+        minQty: clamp(b.minQty, 2, 99, base.bulk.minQty),
+        percent: clamp(b.percent, 1, 90, base.bulk.percent),
+        buyQty: clamp(b.buyQty, 1, 50, base.bulk.buyQty),
+        freeQty: clamp(b.freeQty, 1, 20, base.bulk.freeQty)
+      },
+      combineMode: PROMO_COMBINE_MODES.indexOf(s.combineMode) !== -1 ? s.combineMode : base.combineMode,
+      showBadge: typeof s.showBadge === "boolean" ? s.showBadge : base.showBadge
+    };
+  }
+
+  function isProductInPromo(product, promo) {
+    if (!product || !promo || !promo.enabled) return false;
+    if (!promo.percent.enabled && !promo.bulk.enabled) return false;
+    if (promo.scope === "all") return true;
+    if (promo.scope === "categories") {
+      if (!promo.categories.length) return false;
+      var cat = window.Forma && typeof Forma.normalizeCategory === "function"
+        ? Forma.normalizeCategory(product.category)
+        : String(product.category || "").trim().toLowerCase();
+      return Boolean(cat) && promo.categories.indexOf(cat) !== -1;
+    }
+    if (promo.scope === "collections") {
+      if (!promo.collections.length) return false;
+      var cols = window.Forma && typeof Forma.productCollections === "function"
+        ? Forma.productCollections(product)
+        : (Array.isArray(product.collections) ? product.collections : []);
+      return cols.some(function (id) { return promo.collections.indexOf(id) !== -1; });
+    }
+    return false;
+  }
+
+  function promoConditionSummary(promo) {
+    if (!promo || !promo.enabled) return "";
+    var parts = [];
+    if (promo.percent.enabled && promo.percent.value > 0) {
+      parts.push("−" + promo.percent.value + "%");
+    }
+    if (promo.bulk.enabled) {
+      if (promo.bulk.mode === "buy_x_get_y") {
+        parts.push(promo.bulk.buyQty + "+" + promo.bulk.freeQty);
+      } else {
+        parts.push("от " + promo.bulk.minQty + " шт. −" + promo.bulk.percent + "%");
+      }
+    }
+    return parts.join(" · ");
+  }
+
+  function promoBadgeText(promo) {
+    if (!promo || !promo.enabled) return "";
+    var cond = promoConditionSummary(promo);
+    if (!cond) return "";
+    var title = promo.title ? promo.title.slice(0, 24) : "Акция";
+    return title + " · " + cond;
+  }
+
+  function calculatePromoDiscount(entries, rawPromo) {
+    var promo = normalizeHolidayPromo(rawPromo);
+    var list = Array.isArray(entries) ? entries : [];
+    var subtotal = 0;
+    var eligibleSubtotal = 0;
+    var eligibleQty = 0;
+    var unitPrices = [];
+
+    list.forEach(function (entry) {
+      if (!entry || !entry.product) return;
+      var qty = Math.max(0, Math.round(Number(entry.qty) || 0));
+      var price = Math.max(0, Number(entry.product.price) || 0);
+      if (!qty) return;
+      var line = price * qty;
+      subtotal += line;
+      if (isProductInPromo(entry.product, promo)) {
+        eligibleSubtotal += line;
+        eligibleQty += qty;
+        for (var i = 0; i < qty; i++) unitPrices.push(price);
+      }
+    });
+
+    var title = promo.title || "Праздничная скидка";
+    if (!promo.enabled || (!promo.percent.enabled && !promo.bulk.enabled) || eligibleSubtotal <= 0) {
+      return {
+        active: promo.enabled && (promo.percent.enabled || promo.bulk.enabled),
+        title: title,
+        condition: promoConditionSummary(promo),
+        subtotal: subtotal,
+        eligibleSubtotal: eligibleSubtotal,
+        eligibleQty: eligibleQty,
+        discount: 0,
+        total: subtotal,
+        appliedRule: ""
+      };
+    }
+
+    var percentDiscount = 0;
+    var percentLabel = "";
+    if (promo.percent.enabled && promo.percent.value > 0) {
+      percentDiscount = Math.round(eligibleSubtotal * promo.percent.value / 100);
+      percentLabel = "−" + promo.percent.value + "%";
+    }
+
+    var bulkDiscount = 0;
+    var bulkLabel = "";
+    if (promo.bulk.enabled && eligibleQty > 0) {
+      if (promo.bulk.mode === "buy_x_get_y") {
+        var groupSize = promo.bulk.buyQty + promo.bulk.freeQty;
+        var freeCount = groupSize > 0 ? Math.floor(eligibleQty / groupSize) * promo.bulk.freeQty : 0;
+        if (freeCount > 0) {
+          unitPrices.sort(function (a, b) { return a - b; });
+          var freeSum = 0;
+          for (var j = 0; j < freeCount && j < unitPrices.length; j++) freeSum += unitPrices[j];
+          bulkDiscount = Math.round(freeSum);
+          bulkLabel = promo.bulk.buyQty + "+" + promo.bulk.freeQty + " (" + freeCount + " в подарок)";
+        }
+      } else if (eligibleQty >= promo.bulk.minQty && promo.bulk.percent > 0) {
+        bulkDiscount = Math.round(eligibleSubtotal * promo.bulk.percent / 100);
+        bulkLabel = "от " + promo.bulk.minQty + " шт. −" + promo.bulk.percent + "%";
+      }
+    }
+
+    var discount = 0;
+    var appliedRule = "";
+    if (percentDiscount > 0 && bulkDiscount > 0) {
+      if (promo.combineMode === "stack") {
+        var factor = (100 - promo.percent.value) / 100;
+        var stackedBulk = Math.round(bulkDiscount * factor);
+        discount = Math.min(eligibleSubtotal, percentDiscount + stackedBulk);
+        appliedRule = percentLabel + " + " + bulkLabel;
+      } else if (bulkDiscount > percentDiscount) {
+        discount = bulkDiscount;
+        appliedRule = bulkLabel;
+      } else {
+        discount = percentDiscount;
+        appliedRule = percentLabel;
+      }
+    } else if (percentDiscount > 0) {
+      discount = percentDiscount;
+      appliedRule = percentLabel;
+    } else if (bulkDiscount > 0) {
+      discount = bulkDiscount;
+      appliedRule = bulkLabel;
+    }
+
+    discount = Math.min(subtotal, Math.max(0, Math.round(discount)));
+    return {
+      active: true,
+      title: title,
+      condition: promoConditionSummary(promo),
+      subtotal: subtotal,
+      eligibleSubtotal: eligibleSubtotal,
+      eligibleQty: eligibleQty,
+      discount: discount,
+      total: subtotal - discount,
+      appliedRule: appliedRule
+    };
+  }
+
   function normalize(input) {
     var data = input && typeof input === "object" ? input : {};
     var slider = data.slider && typeof data.slider === "object" ? data.slider : {};
@@ -1348,7 +1557,8 @@
       catalog: normalizeCatalog(data.catalog),
       carousel: normalizeCarousel(data.carousel),
       theme: normalizeTheme(data.theme),
-      effects: normalizeEffects(data.effects)
+      effects: normalizeEffects(data.effects),
+      holidayPromo: normalizeHolidayPromo(data.holidayPromo)
     };
   }
 
@@ -1440,13 +1650,23 @@
     }).then(normalize);
   }
 
+  var latestSettings = null;
+
   function applyCurrency(result) {
     if (window.Forma && result && result.settings) Forma.setCurrency(result.settings.currency);
     if (result && result.settings) {
+      latestSettings = result.settings;
       applyTheme(result.settings.theme);
       applyEffects(result.settings.effects);
     }
     return result;
+  }
+
+  function getActivePromo() {
+    var promo = latestSettings && latestSettings.holidayPromo;
+    if (!promo || !promo.enabled) return null;
+    if (!promo.percent.enabled && !promo.bulk.enabled) return null;
+    return promo;
   }
 
   var loadPromise = null;
@@ -1481,6 +1701,11 @@
     normalizeTheme: normalizeTheme,
     normalizeEffects: normalizeEffects,
     normalizeHeroBackground: normalizeHeroBackground,
+    normalizeHolidayPromo: normalizeHolidayPromo,
+    isProductInPromo: isProductInPromo,
+    promoBadgeText: promoBadgeText,
+    calculatePromoDiscount: calculatePromoDiscount,
+    getActivePromo: getActivePromo,
     applyTheme: applyTheme,
     themeColor: themeColor,
     applyEffects: applyEffects,
