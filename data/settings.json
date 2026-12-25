@@ -306,9 +306,9 @@
       "panelWidth": "edge"
     },
     "menuAnimation": {
-      "preset": "snake",
-      "durationMs": 310,
-      "staggerMs": 35,
+      "preset": "cards",
+      "durationMs": 180,
+      "staggerMs": 20,
       "respectReducedMotion": true
     }
   },
