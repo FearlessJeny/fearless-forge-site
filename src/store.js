@@ -564,13 +564,13 @@
   function badge(text, tone) {
     var tones = {
       new: "bg-gradient-to-r from-forge-amber to-forge text-night",
-      accent: "border border-accent/40 bg-accent/20 text-accent-soft",
-      muted: "border border-white/10 bg-night/60 text-ink",
-      number: "border border-forge/40 bg-night/70 font-mono text-forge-amber",
-      out: "border border-red-400/50 bg-red-950/80 text-red-200",
-      order: "border border-forge-amber/50 bg-night/80 text-forge-amber"
+      accent: "border border-accent/40 bg-night/85 text-accent-soft",
+      muted: "border border-white/10 bg-night/85 text-ink",
+      number: "border border-forge/40 bg-night/90 font-mono text-forge-amber",
+      out: "border border-red-400/50 bg-red-950/90 text-red-200",
+      order: "border border-forge-amber/50 bg-night/90 text-forge-amber"
     };
-    return el("span", "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold backdrop-blur-md " + (tones[tone] || tones.muted), text);
+    return el("span", "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold " + (tones[tone] || tones.muted), text);
   }
 
   function productImages(product) {
@@ -856,7 +856,7 @@
     var imageUrl = images[0] || "";
     var modelUrl = safeModelUrl(product.model);
 
-    var article = el("article", "group relative flex min-w-0 flex-col");
+    var article = el("article", "ff-product-card group relative flex min-w-0 flex-col");
 
     var media = el("div", "card-media card-media__placeholder relative aspect-square overflow-hidden rounded-2xl border border-line shadow-card transition duration-300 group-hover:border-accent/40");
 
@@ -948,11 +948,11 @@
         if (promoText) {
           var promoWrap = el("div", "pointer-events-none absolute left-2.5 top-2.5 z-10 flex max-w-[calc(100%-4.25rem)] flex-col items-start gap-1");
           promoWrap.setAttribute("data-promo-badge", "");
-          var promoPill = el("span", "max-w-full truncate rounded-full border border-forge/40 bg-night/80 px-2.5 py-1 text-[11px] font-bold text-forge-amber backdrop-blur-md", promoText);
+          var promoPill = el("span", "max-w-full truncate rounded-full border border-forge/40 bg-night/90 px-2.5 py-1 text-[11px] font-bold text-forge-amber", promoText);
           promoWrap.append(promoPill);
           var promoLeft = FormaSettings.promoRemainingMs(promo);
           if (promoLeft !== null && promoLeft > 0) {
-            var promoTimer = el("span", "inline-flex items-center gap-1 rounded-full border border-white/10 bg-night/80 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink backdrop-blur-md");
+            var promoTimer = el("span", "inline-flex items-center gap-1 rounded-full border border-white/10 bg-night/90 px-2 py-0.5 text-[10px] font-semibold tabular-nums text-ink");
             promoTimer.setAttribute("aria-label", "До конца акции");
             promoTimer.append(el("span", "text-mute", "до конца"));
             var promoClock = el("span", "", FormaSettings.formatPromoCountdown(promoLeft));
@@ -965,7 +965,7 @@
       }
     }
 
-    var fav = el("button", "fav-btn absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-night/50 text-ink backdrop-blur-md transition hover:bg-night/80 active:scale-95");
+    var fav = el("button", "fav-btn absolute right-2 top-2 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-night/80 text-ink transition hover:bg-night/95 active:scale-95");
     fav.type = "button";
     fav.dataset.favId = product.id;
     fav.innerHTML = icon("heart", 18);

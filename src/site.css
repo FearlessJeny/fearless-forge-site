@@ -54,7 +54,6 @@ html.ff-hero-pending #hero-bg {
 
 html {
   background: var(--night);
-  scroll-behavior: smooth;
   scroll-padding-top: 5rem;
 }
 
@@ -2318,6 +2317,31 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
   box-shadow: 0 1px 6px rgba(186, 230, 253, 0.5);
 }
 
+/* Mobile scroll & compositing optimizations */
+.ff-product-card,
+.col-card {
+  contain: layout style paint;
+}
+
+@media (max-width: 1023.98px) {
+  header {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgb(var(--ff-night-rgb) / 0.94) !important;
+  }
+
+  [data-header-menu-mobile],
+  .toast,
+  .draft-note {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .ff-product-card .card-media {
+    box-shadow: none;
+  }
+}
+
 /* Mobile Bottom Navigation Bar */
 .ff-mbb {
   display: none;
@@ -2338,11 +2362,12 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
     display: flex;
     align-items: stretch;
     justify-content: space-around;
-    background: color-mix(in srgb, var(--ff-panel, #121216) 88%, transparent);
-    -webkit-backdrop-filter: blur(18px);
-    backdrop-filter: blur(18px);
+    background: color-mix(in srgb, var(--ff-panel, #121216) 96%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    transform: translateZ(0);
     border-top: 1px solid rgba(255, 255, 255, 0.09);
-    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.42);
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.36);
   }
 
   .ff-mbb--docked {

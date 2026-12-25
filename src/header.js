@@ -141,17 +141,33 @@
   function handleInitialHash() {
     var hash = location.hash;
     if (hash !== "#home" && hash !== "#catalog" && hash !== "#collections") return;
-    var run = function () { scrollToAnchor(hash, true); };
+    var cancelled = false;
+    var timers = [];
+    var cancelEvents = ["wheel", "touchstart", "pointerdown", "keydown"];
+    function cancel() {
+      if (cancelled) return;
+      cancelled = true;
+      timers.forEach(function (id) { clearTimeout(id); });
+      timers = [];
+      cancelEvents.forEach(function (evt) {
+        window.removeEventListener(evt, cancel, { passive: true });
+      });
+    }
+    cancelEvents.forEach(function (evt) {
+      window.addEventListener(evt, cancel, { passive: true });
+    });
+    var run = function () {
+      if (cancelled) return;
+      scrollToAnchor(hash, false);
+    };
     requestAnimationFrame(function () {
+      if (cancelled) return;
       requestAnimationFrame(run);
     });
-    if (document.readyState === "complete") {
-      setTimeout(run, 120);
-    } else {
-      window.addEventListener("load", function () {
-        setTimeout(run, 120);
-      }, { once: true });
-    }
+    timers.push(setTimeout(function () {
+      run();
+      cancel();
+    }, 180));
   }
 
   var ACTION_ICONS = {
@@ -904,7 +920,7 @@
         if (parts.details && parts.details.open) parts.details.open = false;
         rerender();
       }, 150);
-    });
+    }, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(rerender);
   }
 
