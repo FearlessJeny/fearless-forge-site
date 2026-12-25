@@ -701,9 +701,9 @@
       "value": 10
     },
     "bulk": {
-      "enabled": false,
+      "enabled": true,
       "mode": "percent_from_n",
-      "minQty": 4,
+      "minQty": 3,
       "percent": 15,
       "buyQty": 2,
       "freeQty": 1
