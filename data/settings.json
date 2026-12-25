@@ -316,16 +316,34 @@
   "collectionsSubtitle": "Модели, собранные по коллекциям",
   "collections": [
     {
+      "id": "collection-mxym1fup",
+      "title": "The Last Of Us",
+      "description": "",
+      "coverUrl": "assets/collections/collection-mxym1fup-my31c1om.webp",
+      "visible": true,
+      "showTitle": false,
+      "showDescription": false,
+      "showCount": false,
+      "frameless": true,
+      "cardAspect": "2/3",
+      "cardSpan": 1,
+      "imageFit": "contain",
+      "objectPosition": "center",
+      "imageZoom": 100
+    },
+    {
       "id": "figures",
       "title": "GTA 6",
       "description": "Коллекционные персонажи",
-      "coverUrl": "assets/collections/figures-mxxdsx0k.webp",
+      "coverUrl": "assets/collections/figures-my31fqxz.webp",
       "visible": true,
+      "showTitle": false,
       "showDescription": false,
       "showCount": false,
-      "cardAspect": "auto",
+      "frameless": true,
+      "cardAspect": "2/3",
       "cardSpan": 1,
-      "imageFit": "natural",
+      "imageFit": "contain",
       "objectPosition": "center",
       "imageZoom": 100
     },
@@ -333,27 +351,15 @@
       "id": "collection-mxwknpkm",
       "title": "GTA 5",
       "description": "Коллекционные персонажи",
-      "coverUrl": "assets/collections/collection-mxwknpkm-mxxduozd.webp",
+      "coverUrl": "assets/collections/collection-mxwknpkm-my31f74x.webp",
       "visible": true,
+      "showTitle": false,
       "showDescription": false,
       "showCount": false,
-      "cardAspect": "auto",
+      "frameless": true,
+      "cardAspect": "2/3",
       "cardSpan": 1,
-      "imageFit": "natural",
-      "objectPosition": "center",
-      "imageZoom": 100
-    },
-    {
-      "id": "collection-mxym1fup",
-      "title": "The Last Of Us",
-      "description": "",
-      "coverUrl": "assets/collections/collection-mxym1fup-mxzcsebb.webp",
-      "visible": true,
-      "showDescription": true,
-      "showCount": false,
-      "cardAspect": "auto",
-      "cardSpan": 1,
-      "imageFit": "natural",
+      "imageFit": "contain",
       "objectPosition": "center",
       "imageZoom": 100
     }
@@ -674,7 +680,8 @@
   },
   "collectionsGrid": {
     "desktop": 4,
-    "mobile": 2
+    "mobile": 2,
+    "uniformAspect": ""
   },
   "homeShowcase": {
     "desktopCount": 15,
