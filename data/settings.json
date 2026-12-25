@@ -13,7 +13,7 @@
       "effect": "shimmer"
     },
     "title": {
-      "part1Text": "Кузнеца",
+      "part1Text": "Кузница",
       "part1Color": "#f4f4f5",
       "part2Text": "3D-печати",
       "part2Color": "#c084fc",
@@ -55,8 +55,8 @@
     },
     "entrance": {
       "preset": "slide-from-sides",
-      "durationMs": 2000,
-      "delayMs": 300
+      "durationMs": 300,
+      "delayMs": 80
     },
     "background": {
       "mode": "sync-carousel",
