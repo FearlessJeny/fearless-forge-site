@@ -758,11 +758,11 @@
     }
   },
   "catalogBackground": {
-    "mode": "inherit",
-    "color": "#09090b",
+    "mode": "solid",
+    "color": "#030311",
     "imageUrl": "",
     "overlayOpacity": 55,
     "overlayColor": "#07070a",
-    "disablePattern": false
+    "disablePattern": true
   }
 }
