@@ -64,12 +64,61 @@
     });
   });
 
-  if (window.FormaSettings && window.FFHeroAtmosphere) {
+  function applyCatalogBackground(cfg) {
+    var root = document.documentElement;
+    var existing = document.getElementById("ff-catalog-bg-layer");
+    var mode = (cfg && cfg.mode) || "inherit";
+    var disablePattern = Boolean(cfg && cfg.disablePattern);
+    var hasImage = mode === "image" && Boolean(cfg && cfg.imageUrl);
+
+    root.classList.toggle("ff-catalog-no-pattern", disablePattern || mode === "solid");
+    root.classList.toggle("ff-catalog-bg-solid", mode === "solid");
+    root.classList.toggle("ff-catalog-bg-image", hasImage);
+
+    if (mode === "solid" && cfg && cfg.color) {
+      root.style.setProperty("--ff-catalog-bg-color", cfg.color);
+    } else {
+      root.style.removeProperty("--ff-catalog-bg-color");
+    }
+
+    if (hasImage) {
+      if (!existing) {
+        existing = document.createElement("div");
+        existing.id = "ff-catalog-bg-layer";
+        existing.className = "ff-catalog-bg-layer";
+        existing.setAttribute("aria-hidden", "true");
+        existing.innerHTML = '<div class="ff-catalog-bg-img"></div><div class="ff-catalog-bg-overlay"></div>';
+        document.body.insertBefore(existing, document.body.firstChild);
+      }
+      var imgEl = existing.querySelector(".ff-catalog-bg-img");
+      var ovEl = existing.querySelector(".ff-catalog-bg-overlay");
+      if (imgEl) imgEl.style.backgroundImage = 'url("' + String(cfg.imageUrl).replace(/"/g, '\\"') + '")';
+      if (ovEl) {
+        var op = Math.max(0, Math.min(100, Number(cfg.overlayOpacity != null ? cfg.overlayOpacity : 55))) / 100;
+        ovEl.style.backgroundColor = (cfg && cfg.overlayColor) || "#07070a";
+        ovEl.style.opacity = String(op);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
+  if (window.FormaSettings) {
     var heroSection = document.querySelector("section.hero");
+    var isCatalogPage = Boolean(document.querySelector("section#catalog.hero")) && !document.querySelector("#hero-bg");
     if (heroSection && !document.querySelector("#hero-bg")) {
       window.FormaSettings.load().then(function (settings) {
+        var catBg = isCatalogPage ? (settings && settings.catalogBackground) : null;
+        if (isCatalogPage && catBg) {
+          applyCatalogBackground(catBg);
+        }
+        var suppressHeroDecor = Boolean(isCatalogPage && catBg && (catBg.disablePattern || catBg.mode === "solid" || (catBg.mode === "image" && catBg.imageUrl)));
+        if (suppressHeroDecor) {
+          heroSection.classList.add("hero--no-stars", "hero--no-glow");
+          return;
+        }
         var bg = settings && settings.hero && settings.hero.background;
-        if (!bg) return;
+        if (!bg || !window.FFHeroAtmosphere) return;
         var starsOn = typeof bg.starsEnabled === "boolean" ? bg.starsEnabled : bg.showStars !== false;
         var glowOn = typeof bg.purpleGlow === "boolean" ? bg.purpleGlow : bg.showGlow !== false;
         heroSection.classList.toggle("hero--no-stars", !starsOn);

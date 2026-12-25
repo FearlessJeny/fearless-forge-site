@@ -28,6 +28,7 @@
   };
   var VALIGNS = ["top", "center", "bottom"];
   var HERO_BG_MODES = ["default", "solid", "gradient", "image", "sync-carousel"];
+  var CATALOG_BG_MODES = ["inherit", "solid", "image"];
   var HERO_OVERLAY_EFFECTS = ["none", "stars", "snow", "rain", "embers", "fog", "dust"];
   var HERO_MEDIA_LAYOUTS = ["default", "full-top", "full-bottom", "full-bleed"];
   var HERO_TITLE_PLACEMENTS = ["left", "right", "above", "below", "overlay"];
@@ -385,6 +386,14 @@
       showBadge: true,
       timerEnabled: false,
       endsAt: ""
+    },
+    catalogBackground: {
+      mode: "inherit",
+      color: "#09090b",
+      imageUrl: "",
+      overlayOpacity: 55,
+      overlayColor: "#07070a",
+      disablePattern: false
     }
   };
 
@@ -1611,7 +1620,21 @@
       theme: normalizeTheme(data.theme),
       effects: normalizeEffects(data.effects),
       holidayPromo: normalizeHolidayPromo(data.holidayPromo),
-      mobileBottomBar: normalizeMobileBottomBar(data.mobileBottomBar)
+      mobileBottomBar: normalizeMobileBottomBar(data.mobileBottomBar),
+      catalogBackground: normalizeCatalogBackground(data.catalogBackground)
+    };
+  }
+
+  function normalizeCatalogBackground(source) {
+    var s = source && typeof source === "object" ? source : {};
+    var base = DEFAULTS.catalogBackground;
+    return {
+      mode: CATALOG_BG_MODES.indexOf(s.mode) !== -1 ? s.mode : base.mode,
+      color: color(s.color, base.color),
+      imageUrl: safeImage(s.imageUrl),
+      overlayOpacity: clamp(s.overlayOpacity, 0, 100, base.overlayOpacity),
+      overlayColor: color(s.overlayColor, base.overlayColor),
+      disablePattern: Boolean(s.disablePattern)
     };
   }
 
@@ -1832,6 +1855,7 @@
     normalizeHeroBackground: normalizeHeroBackground,
     normalizeHolidayPromo: normalizeHolidayPromo,
     normalizeMobileBottomBar: normalizeMobileBottomBar,
+    normalizeCatalogBackground: normalizeCatalogBackground,
     isProductInPromo: isProductInPromo,
     promoBadgeText: promoBadgeText,
     calculatePromoDiscount: calculatePromoDiscount,

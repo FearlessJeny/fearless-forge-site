@@ -80,6 +80,71 @@ body::before {
   pointer-events: none;
 }
 
+/* Catalog-specific background overrides (lightweight fixed layer, no background-attachment: fixed, no blur) */
+.ff-catalog-bg-layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  background-color: var(--base);
+}
+
+.ff-catalog-bg-img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.ff-catalog-bg-overlay {
+  position: absolute;
+  inset: 0;
+}
+
+html.ff-catalog-no-pattern body::before {
+  background: var(--base);
+}
+
+html.ff-catalog-bg-solid body::before {
+  background: var(--ff-catalog-bg-color, var(--base));
+}
+
+html.ff-catalog-bg-image body::before {
+  display: none;
+}
+
+html.ff-catalog-no-pattern .hero::before,
+html.ff-catalog-no-pattern .hero__glow,
+html.ff-catalog-no-pattern .hero__atmosphere,
+html.ff-catalog-bg-solid .hero::before,
+html.ff-catalog-bg-solid .hero__glow,
+html.ff-catalog-bg-solid .hero__atmosphere,
+html.ff-catalog-bg-image .hero::before,
+html.ff-catalog-bg-image .hero__glow,
+html.ff-catalog-bg-image .hero__atmosphere {
+  display: none !important;
+}
+
+html.ff-catalog-no-pattern .ff-fx-film-grain::before,
+html.ff-catalog-no-pattern .ff-fx-film-grain::after,
+html.ff-catalog-no-pattern .ff-fx-ambient-orbs::before,
+html.ff-catalog-no-pattern .ff-fx-ambient-orbs::after,
+html.ff-catalog-no-pattern .ff-fx-grid-scan::before,
+html.ff-catalog-no-pattern .ff-fx-grid-scan::after,
+html.ff-catalog-no-pattern .ff-fx-bg-layer,
+html.ff-catalog-bg-solid .ff-fx-film-grain::before,
+html.ff-catalog-bg-solid .ff-fx-film-grain::after,
+html.ff-catalog-bg-solid .ff-fx-ambient-orbs::before,
+html.ff-catalog-bg-solid .ff-fx-ambient-orbs::after,
+html.ff-catalog-bg-solid .ff-fx-grid-scan::before,
+html.ff-catalog-bg-solid .ff-fx-grid-scan::after,
+html.ff-catalog-bg-solid .ff-fx-bg-layer {
+  display: none !important;
+  background-image: none !important;
+}
+
 .font-display {
   font-family: Manrope, Inter, system-ui, sans-serif;
   font-weight: 800;

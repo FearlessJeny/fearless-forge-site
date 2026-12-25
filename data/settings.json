@@ -756,5 +756,13 @@
       "categories": "scroll",
       "favorites": "catalog"
     }
+  },
+  "catalogBackground": {
+    "mode": "inherit",
+    "color": "#09090b",
+    "imageUrl": "",
+    "overlayOpacity": 55,
+    "overlayColor": "#07070a",
+    "disablePattern": false
   }
 }
