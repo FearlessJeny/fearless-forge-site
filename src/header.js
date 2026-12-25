@@ -708,7 +708,7 @@
     },
     {
       key: "categories",
-      label: "Категории",
+      label: "Коллекции",
       hrefScroll: "index.html#collections",
       hrefCatalog: "catalog.html",
       defaultMode: "scroll",
