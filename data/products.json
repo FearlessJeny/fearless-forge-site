@@ -1,5 +1,30 @@
 [
   {
+    "id": "model-my3ntgp3",
+    "sku": "09",
+    "name": "Art The Clown",
+    "price": 80,
+    "category": "toys",
+    "material": "PLA +",
+    "size": "15 см",
+    "leadTime": "3 дня",
+    "description": "",
+    "stock": false,
+    "subcategory": "Фигурки",
+    "stockQty": 0,
+    "galleryMode": "static",
+    "galleryEffect": "fade",
+    "galleryInterval": 4,
+    "collections": [
+      "slasher-legends"
+    ],
+    "images": [
+      "assets/products/model-my3ntgp3-2.webp",
+      "assets/products/model-my3ntgp3.webp"
+    ],
+    "image": "assets/products/model-my3ntgp3-2.webp"
+  },
+  {
     "id": "model-mxylz9x6",
     "sku": "08",
     "name": "Ellie",
