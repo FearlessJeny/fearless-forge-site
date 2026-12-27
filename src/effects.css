@@ -675,3 +675,20 @@ html.ff-m-boot-footer footer[data-fx-zone="footer"] > p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Pause looping decorative animations on cards outside the viewport.
+   Reveal transitions (data-ff-aos) are never touched here. */
+.ff-fx-gradient-flow .ff-offscreen h2,
+.ff-fx-metallic-sheen .ff-offscreen h2,
+.ff-fx-glitch-subtle .ff-offscreen h2,
+.ff-fx-ken-burns-soft .ff-offscreen img,
+.ff-fx-border-trace .ff-offscreen,
+.ff-fx-border-trace .ff-offscreen button,
+.ff-fx-pulse-glow .ff-offscreen,
+.ff-fx-aurora-ring .ff-offscreen {
+  animation-play-state: paused;
+}
+
+.ff-fx-ken-burns-soft .ff-offscreen img {
+  will-change: auto;
+}

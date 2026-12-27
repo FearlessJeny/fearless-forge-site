@@ -502,11 +502,43 @@
       return cfg[zoneId];
     }
 
+    var armQueue = [];
+    var playQueue = [];
+    var batching = false;
+
+    function flushBatch() {
+      var armed = armQueue;
+      var playing = playQueue;
+      armQueue = [];
+      playQueue = [];
+      var probe = armed[0] || playing[0];
+      if (!probe) return;
+      // A single style read commits the hidden state of the whole batch.
+      void computed(probe).opacity;
+      for (var a = 0; a < armed.length; a++) armed[a].classList.remove("ff-aos-arming");
+      for (var p = 0; p < playing.length; p++) startPlay(playing[p]);
+    }
+
+    function batch(fn) {
+      if (batching) { fn(); return; }
+      batching = true;
+      try { fn(); } finally {
+        batching = false;
+        flushBatch();
+      }
+    }
+
     function play(el) {
       var meta = el[MOTION_KEY];
       if (!meta || !el.hasAttribute("data-ff-aos")) return;
+      if (playQueue.indexOf(el) === -1) playQueue.push(el);
+      if (!batching) flushBatch();
+    }
+
+    function startPlay(el) {
+      var meta = el[MOTION_KEY];
+      if (!meta || !el.hasAttribute("data-ff-aos")) return;
       var z = zoneCfg(meta.zone);
-      void computed(el).opacity;
       el.style.setProperty("will-change", "opacity, transform");
       el.classList.add("ff-aos-in");
       meta.played = true;
@@ -528,8 +560,10 @@
       // Commit the hidden state without a transition, otherwise play() only reverses a fade-out.
       el.classList.add("ff-aos-arming");
       el.setAttribute("data-ff-aos", preset);
-      void computed(el).opacity;
-      el.classList.remove("ff-aos-arming");
+      var queued = playQueue.indexOf(el);
+      if (queued !== -1) playQueue.splice(queued, 1);
+      armQueue.push(el);
+      if (!batching) flushBatch();
       return true;
     }
 
@@ -573,7 +607,7 @@
 
     if (!st.immediate && typeof global.IntersectionObserver === "function") {
       st.io = new global.IntersectionObserver(function (entries) {
-        entries.forEach(function (entry) {
+        batch(function () { entries.forEach(function (entry) {
           var el = entry.target;
           var meta = el[MOTION_KEY];
           if (!meta) return;
@@ -584,11 +618,11 @@
           } else if (trigger === "on-change" && meta.played && entry.intersectionRatio === 0) {
             arm(el);
           }
-        });
+        }); });
       }, { root: opts.observerRoot || null, threshold: [0, 0.12], rootMargin: "0px 0px -6% 0px" });
     }
 
-    MOTION_ZONES.forEach(function (zone) {
+    batch(function () { MOTION_ZONES.forEach(function (zone) {
       var target = targets[zone.id];
       if (!target) return;
       var z = zoneCfg(zone.id);
@@ -604,7 +638,7 @@
           el.style.setProperty("--ff-m-ease", z.easing);
         });
       }
-    });
+    }); });
 
     // Re-rendered containers: first fill counts as entry, later fills are "changes".
     var watched = [];
@@ -628,7 +662,7 @@
           if (!added.length) return;
           var isChange = filled;
           filled = true;
-          MOTION_ZONES.forEach(function (zone) {
+          batch(function () { MOTION_ZONES.forEach(function (zone) {
             var target = targets[zone.id];
             if (!target || !target.watch || !box.matches(target.watch)) return;
             added.filter(function (el) {
@@ -636,7 +670,7 @@
             }).forEach(function (el, index) {
               setup(el, zone.id, index, isChange);
             });
-          });
+          }); });
         });
         mo.observe(box, { childList: true });
         st.observers.push(mo);

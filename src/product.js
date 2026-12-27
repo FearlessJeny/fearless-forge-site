@@ -54,6 +54,7 @@
   }
 
   function fail(message) {
+    root.classList.add("is-failed");
     title.textContent = "Товар не найден";
     document.title = "Товар не найден — FearlessForge";
     if (!status) return;
@@ -79,6 +80,17 @@
       number: "border border-forge/40 bg-forge/10 font-mono text-forge-amber"
     };
     return el("span", "inline-flex items-center rounded-full px-3 py-1 text-xs font-bold " + (tones[tone] || tones.muted), text);
+  }
+
+  // Nonstandard posters are shown whole inside the same square frame.
+  function fitProductPhoto(img) {
+    function check() {
+      if (!img.naturalWidth || !img.naturalHeight) return;
+      var ratio = img.naturalWidth / img.naturalHeight;
+      img.classList.toggle("is-contain", ratio < 0.9 || ratio > 1.1);
+    }
+    img.addEventListener("load", check);
+    if (img.complete) check();
   }
 
   Forma.loadProducts()
@@ -125,11 +137,11 @@
           mediaSlides.forEach(function (item, i) {
             if (item.type === "video") {
               var vid = el("video", "card-gal__slide card-gal__slide--video" + (i === 0 ? " is-active" : ""));
-              vid.src = item.src;
+              vid.preload = "none";
               if (item.poster) vid.poster = item.poster;
+              vid.src = item.src;
               vid.playsInline = true;
               vid.controls = true;
-              vid.preload = "metadata";
               vid.setAttribute("playsinline", "");
               vid.setAttribute("controls", "");
               vid.setAttribute("aria-label", "Видеообзор: " + product.name);
@@ -138,12 +150,12 @@
               galleryVideo = vid;
             } else {
               var img = el("img", "card-gal__slide" + (i === 0 ? " is-active" : ""));
-              img.src = item.src;
               img.alt = product.name + (item.index > 0 ? " — фото " + (item.index + 1) : "");
               img.width = 800;
               img.height = 800;
-              img.loading = i === 0 ? "eager" : "lazy";
-              img.decoding = "async";
+              fitProductPhoto(img);
+              if (i === 0) Forma.setImageSource(img, item.src, { priority: "high" });
+              else Forma.deferImageSource(img, item.src);
               pgal.append(img);
               pSlides.push(img);
             }
@@ -173,9 +185,15 @@
             resetOnLeave: false,
             swipe: true,
             keyboard: true,
+            preloadNext: true,
             onChange: function (idx, total) {
               var isVideoSlide = mediaSlides[idx] && mediaSlides[idx].type === "video";
               frame.classList.toggle("is-video-active", Boolean(isVideoSlide));
+              if (galleryVideo && isVideoSlide && galleryVideo.preload === "none") {
+                galleryVideo.preload = "metadata";
+                galleryVideo.load();
+              }
+              Forma.loadDeferredImage(pSlides[(idx + 1) % total]);
               if (galleryVideo && !isVideoSlide) {
                 galleryVideo.pause();
               }
@@ -199,11 +217,11 @@
             tb.setAttribute("aria-current", i === 0 ? "true" : "false");
             if (item.type === "video") {
               var tv = el("video");
-              tv.src = item.src;
+              tv.preload = "none";
               if (item.poster) tv.poster = item.poster;
+              tv.src = item.src;
               tv.muted = true;
               tv.playsInline = true;
-              tv.preload = "metadata";
               tv.setAttribute("muted", "");
               tv.setAttribute("playsinline", "");
               tv.setAttribute("aria-hidden", "true");
@@ -212,17 +230,28 @@
               tb.append(tv, playMark);
             } else {
               var ti = el("img");
-              ti.src = item.src;
               ti.alt = "";
-              ti.loading = "lazy";
-              ti.decoding = "async";
+              ti.width = 160;
+              ti.height = 160;
+              if (i === 0) Forma.setImageSource(ti, item.src, { priority: "low" });
+              else Forma.deferImageSource(ti, item.src);
               tb.append(ti);
             }
+            var warmThumb = function () { Forma.loadDeferredImage(pSlides[i]); };
+            tb.addEventListener("pointerenter", warmThumb);
+            tb.addEventListener("focus", warmThumb);
             tb.addEventListener("click", function () { productGallery.slideTo(i); });
             thumbsWrap.append(tb);
             thumbBtns.push(tb);
           });
 
+          Forma.afterImageSettled(pSlides[0], function () {
+            thumbsWrap.querySelectorAll("img[data-ff-src]").forEach(function (thumb) {
+              Forma.setImageSource(thumb, thumb.getAttribute("data-ff-src"), { priority: "lazy" });
+            });
+          });
+          prevBtn.addEventListener("pointerenter", function () { Forma.loadDeferredImage(pSlides[pSlides.length - 1]); });
+          nextBtn.addEventListener("pointerenter", function () { Forma.loadDeferredImage(pSlides[1]); });
           prevBtn.addEventListener("click", function () { productGallery.prev(); });
           nextBtn.addEventListener("click", function () { productGallery.next(); });
 
@@ -232,10 +261,11 @@
           mediaCol.append(frame, thumbsWrap);
         } else if (mediaSlides[0].type === "image") {
           var photo = el("img");
-          photo.src = mediaSlides[0].src;
           photo.alt = product.name;
           photo.width = 800;
           photo.height = 800;
+          fitProductPhoto(photo);
+          Forma.setImageSource(photo, mediaSlides[0].src, { priority: "high" });
           frame.append(photo);
           mediaCol.append(frame);
         } else {
@@ -251,6 +281,7 @@
           mediaCol.append(frame);
         }
       } else if (modelUrl) {
+        Forma.ensureModelViewer();
         var viewer = document.createElement("model-viewer");
         viewer.setAttribute("src", modelUrl);
         viewer.setAttribute("alt", "Объёмная модель: " + product.name);
@@ -360,7 +391,9 @@
         related.replaceChildren();
         siblings.forEach(function (item, index) {
           related.append(Forma.createProductCard(item, index, 3, {
-            isNew: Forma.isNewProduct(item)
+            isNew: Forma.isNewProduct(item),
+            eagerCount: 0,
+            keyIndex: -1
           }));
         });
       }

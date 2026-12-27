@@ -109,6 +109,34 @@
     return list;
   }
 
+  var sprites = {};
+  var solids = {};
+
+  function solid(rgb) {
+    return solids[rgb] || (solids[rgb] = "rgb(" + rgb + ")");
+  }
+
+  function glowSprite(rgb, inner, size) {
+    var key = rgb + "|" + inner + "|" + size;
+    if (sprites[key]) return sprites[key];
+    var c = document.createElement("canvas");
+    c.width = c.height = size;
+    var g = c.getContext("2d");
+    var half = size / 2;
+    var grad = g.createRadialGradient(half, half, half * inner, half, half, half);
+    grad.addColorStop(0, "rgba(" + rgb + ",1)");
+    grad.addColorStop(1, "rgba(" + rgb + ",0)");
+    g.fillStyle = grad;
+    g.fillRect(0, 0, size, size);
+    sprites[key] = c;
+    return c;
+  }
+
+  function drawGlow(ctx, sprite, x, y, radius, alpha) {
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+  }
+
   function stepAndDraw(inst, dt, nowSec) {
     var ctx = inst.ctx;
     var w = inst.w;
@@ -125,12 +153,14 @@
         p.x = (p.x + p.vx * dt + w) % w;
         p.y = (p.y + p.vy * dt + h) % h;
         var a = (0.22 + 0.72 * (0.5 + 0.5 * Math.sin(nowSec * p.speed + p.phase))) * alphaBoost;
-        ctx.fillStyle = "rgba(" + p.tint + "," + a.toFixed(3) + ")";
+        ctx.fillStyle = solid(p.tint);
+        ctx.globalAlpha = a;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (effect === "snow") {
+      ctx.fillStyle = "#fff";
       for (var j = 0; j < particles.length; j++) {
         var s = particles[j];
         s.y += s.vy * dt;
@@ -138,13 +168,14 @@
         if (s.y > h + 8) { s.y = -8; s.x = Math.random() * w; }
         if (s.x < -8) s.x = w + 8;
         if (s.x > w + 8) s.x = -8;
-        ctx.fillStyle = "rgba(255,255,255," + (s.alpha * alphaBoost).toFixed(3) + ")";
+        ctx.globalAlpha = s.alpha * alphaBoost;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
         ctx.fill();
       }
     } else if (effect === "rain") {
       ctx.lineCap = "round";
+      ctx.strokeStyle = solid("196,214,255");
       for (var k = 0; k < particles.length; k++) {
         var r = particles[k];
         r.x += r.vx * dt;
@@ -154,7 +185,7 @@
           r.x = Math.random() * (w + 180);
         }
         var dx = (r.vx / r.vy) * r.len;
-        ctx.strokeStyle = "rgba(196,214,255," + (r.alpha * alphaBoost).toFixed(3) + ")";
+        ctx.globalAlpha = r.alpha * alphaBoost;
         ctx.lineWidth = r.width;
         ctx.beginPath();
         ctx.moveTo(r.x, r.y);
@@ -174,13 +205,7 @@
         if (e.x > w + 12) e.x = -12;
         var flicker = 0.55 + 0.45 * Math.sin(nowSec * e.freq * 2.2 + e.phase);
         var ea = e.alpha * flicker * alphaBoost;
-        var grad = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, e.r * 3.2);
-        grad.addColorStop(0, "rgba(" + e.color + "," + ea.toFixed(3) + ")");
-        grad.addColorStop(1, "rgba(" + e.color + ",0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(ctx, glowSprite(e.color, 0, 32), e.x, e.y, e.r * 3.2, ea);
       }
     } else if (effect === "fog") {
       for (var f = 0; f < particles.length; f++) {
@@ -189,13 +214,7 @@
         if (c.vx > 0 && c.x - c.r > w) c.x = -c.r;
         if (c.vx < 0 && c.x + c.r < 0) c.x = w + c.r;
         var fa = c.alpha * alphaBoost;
-        var fg = ctx.createRadialGradient(c.x, c.y, c.r * 0.08, c.x, c.y, c.r);
-        fg.addColorStop(0, "rgba(" + c.tint + "," + fa.toFixed(3) + ")");
-        fg.addColorStop(1, "rgba(" + c.tint + ",0)");
-        ctx.fillStyle = fg;
-        ctx.beginPath();
-        ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(ctx, glowSprite(c.tint, 0.08, 256), c.x, c.y, c.r, fa);
       }
     } else if (effect === "dust") {
       for (var d = 0; d < particles.length; d++) {
@@ -208,20 +227,16 @@
         if (u.y > h + 10) u.y = -10;
         var pulse = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(nowSec * u.freq * 1.6 + u.phase));
         var da = 0.72 * pulse * alphaBoost;
-        var dg = ctx.createRadialGradient(u.x, u.y, 0, u.x, u.y, u.r * 3.5);
-        dg.addColorStop(0, "rgba(" + u.tint + "," + da.toFixed(3) + ")");
-        dg.addColorStop(1, "rgba(" + u.tint + ",0)");
-        ctx.fillStyle = dg;
-        ctx.beginPath();
-        ctx.arc(u.x, u.y, u.r * 3.5, 0, Math.PI * 2);
-        ctx.fill();
+        drawGlow(ctx, glowSprite(u.tint, 0, 32), u.x, u.y, u.r * 3.5, da);
       }
     }
+    ctx.globalAlpha = 1;
   }
 
   function resize(inst) {
     var w = Math.max(1, inst.container.clientWidth || 1);
     var h = Math.max(1, inst.container.clientHeight || 1);
+    if (inst.viewportHeight) h = Math.max(1, Math.min(h, inst.canvas.clientHeight || window.innerHeight || h));
     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     if (inst.w === w && inst.h === h && inst.dpr === dpr) return;
     inst.w = w;
@@ -261,11 +276,11 @@
       stepAndDraw(inst, 0, 0);
       return;
     }
-    if (document.hidden) return;
+    if (document.hidden || inst.offscreen) return;
     inst.lastTime = performance.now();
     function tick(now) {
       inst.raf = 0;
-      if (document.hidden || inst.effect === "none" || inst.intensity <= 0 || isRainPausedByWinter(inst)) return;
+      if (document.hidden || inst.offscreen || inst.effect === "none" || inst.intensity <= 0 || isRainPausedByWinter(inst)) return;
       var dt = Math.min(0.05, Math.max(0.001, (now - inst.lastTime) / 1000));
       inst.lastTime = now;
       stepAndDraw(inst, dt, now / 1000);
@@ -304,7 +319,9 @@
         dpr: 1,
         particles: [],
         raf: 0,
-        lastTime: 0
+        lastTime: 0,
+        offscreen: false,
+        viewportHeight: Boolean(o.viewportHeight)
       };
       inst.onVisibility = function () {
         if (document.hidden) stopLoop(inst);
@@ -323,6 +340,16 @@
           }
         });
         inst.ro.observe(container);
+      }
+      if (typeof IntersectionObserver === "function") {
+        inst.io = new IntersectionObserver(function (entries) {
+          var off = !entries[entries.length - 1].isIntersecting;
+          if (off === inst.offscreen) return;
+          inst.offscreen = off;
+          if (off) stopLoop(inst);
+          else if (inst.effect !== "none" && inst.intensity > 0) startLoop(inst);
+        }, { rootMargin: "100px 0px" });
+        inst.io.observe(inst.viewportHeight ? canvas : container);
       }
       container._ffAtmo = inst;
     }
@@ -352,6 +379,7 @@
     document.removeEventListener("visibilitychange", inst.onVisibility);
     if (inst.onThemeChange) window.removeEventListener("ff:theme-change", inst.onThemeChange);
     if (inst.ro) inst.ro.disconnect();
+    if (inst.io) inst.io.disconnect();
     if (inst.canvas && inst.canvas.parentNode) inst.canvas.parentNode.removeChild(inst.canvas);
     delete container._ffAtmo;
   }

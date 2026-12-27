@@ -1130,13 +1130,13 @@ body > footer {
 }
 
 .hero-slider__dot::after {
-  right: auto;
-  width: 0;
   background: linear-gradient(90deg, var(--accent), var(--accent-soft));
+  transform: scaleX(0);
+  transform-origin: left center;
 }
 
 .hero-slider__dot[aria-current="true"]::after {
-  width: calc(100% - 0.5rem);
+  transform: scaleX(1);
 }
 
 .hero-slider.is-playing .hero-slider__dot[aria-current="true"]::after {
@@ -1148,11 +1148,49 @@ body > footer {
 }
 
 @keyframes hero-progress {
-  from { width: 0; }
-  to { width: calc(100% - 0.5rem); }
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 /* Product cards */
+
+.card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.card-badges {
+  position: absolute;
+  left: 0.625rem;
+  right: 0.625rem;
+  bottom: 0.625rem;
+}
+
+.card-title {
+  line-height: 1.375;
+  min-height: calc(2 * 1.375em);
+  max-height: calc(2 * 1.375em);
+  overflow: hidden;
+}
+
+.card-actions {
+  height: 3.25rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 
 .card-media model-viewer {
   position: absolute;
@@ -1182,6 +1220,7 @@ body > footer {
 
 .viewer-frame {
   position: relative;
+  width: 100%;
   aspect-ratio: 1 / 1;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -1193,6 +1232,9 @@ body > footer {
 
 .viewer-frame model-viewer,
 .viewer-frame img {
+  position: absolute;
+  inset: 0;
+  max-width: none;
   display: block;
   width: 100%;
   height: 100%;
@@ -1214,7 +1256,6 @@ body > footer {
   object-fit: cover;
   opacity: 0;
   pointer-events: none;
-  will-change: opacity, transform;
   transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1362,10 +1403,14 @@ body > footer {
 
 .pgal-thumb img,
 .pgal-thumb video {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
+  object-position: center top;
   pointer-events: none;
 }
 
@@ -2282,6 +2327,9 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
 }
 
 .col-card__img {
+  position: absolute;
+  inset: 0;
+  max-width: none;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -2527,4 +2575,66 @@ details[data-menu][open] > .ff-burger-btn--anim-squeeze {
     line-height: 17px;
     text-align: center;
   }
+}
+
+/* Stable frames and reserved space before content renders */
+.viewer-frame img.is-contain {
+  object-fit: contain;
+  object-position: center center;
+}
+
+.hero-slider__controls--placeholder {
+  min-height: 2.75rem;
+  visibility: hidden;
+}
+
+#catalog-grid:empty {
+  min-height: 100vh;
+}
+
+#filters:empty {
+  min-height: 2.75rem;
+}
+
+#collections-grid:empty {
+  min-height: 24rem;
+}
+
+#product-root:empty:not(.is-failed) {
+  min-height: 100vh;
+}
+
+.cat-subfilters.is-instant {
+  transition: none;
+}
+
+img.ff-img-missing {
+  visibility: hidden !important;
+}
+
+.ff-media-missing {
+  background:
+    radial-gradient(circle at 50% 40%, rgb(var(--ff-accent-rgb) / 0.18), transparent 65%),
+    linear-gradient(160deg, var(--bg-input, var(--panel-hi)), var(--bg-dark, var(--night)));
+}
+
+.viewer-frame:has(.card-gal__slide.is-active:not(.ff-img-missing)) > .ff-media-placeholder {
+  display: none;
+}
+
+.ff-media-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgb(var(--ff-accent-soft-rgb) / 0.4);
+  pointer-events: none;
+}
+
+#catalog.hero .hero__atmosphere {
+  bottom: auto;
+  height: 100vh;
+  height: 100lvh;
+  max-height: 100%;
 }

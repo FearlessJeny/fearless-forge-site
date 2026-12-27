@@ -432,6 +432,21 @@
     });
   }
 
+  function slideImage(img, src, index, priority) {
+    if (index === 0) Forma.setImageSource(img, src, { priority: priority });
+    else Forma.deferImageSource(img, src);
+  }
+
+  function warmSlide(slide) {
+    if (!slide) return;
+    slide.querySelectorAll("img[data-ff-src]").forEach(Forma.loadDeferredImage);
+    var video = slide.querySelector("video[data-ff-poster]");
+    if (video) {
+      video.poster = video.getAttribute("data-ff-poster");
+      video.removeAttribute("data-ff-poster");
+    }
+  }
+
   function buildSlide(item, index, total, carousel) {
     var c = carousel || {};
     var showBadge = c.showBadge !== false;
@@ -450,36 +465,47 @@
     if (item.video) {
       if (item.image && showBlur) {
         var videoBlur = el("img", "hero-slider__blur");
-        videoBlur.src = item.image;
         videoBlur.alt = "";
         videoBlur.setAttribute("aria-hidden", "true");
-        videoBlur.loading = index === 0 ? "eager" : "lazy";
+        slideImage(videoBlur, item.image, index, "high");
         media.append(videoBlur);
       }
       var video = el("video", "hero-slider__media-main");
-      video.src = item.video;
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
-      video.preload = index === 0 ? "auto" : "metadata";
+      video.preload = index === 0 ? "auto" : "none";
       video.setAttribute("aria-label", label);
-      if (item.image) video.poster = item.image;
+      if (item.image) {
+        if (index === 0) {
+          video.poster = item.image;
+          if (!showBlur) {
+            var preload = document.createElement("link");
+            preload.rel = "preload";
+            preload.as = "image";
+            preload.href = item.image;
+            preload.setAttribute("fetchpriority", "high");
+            document.head.append(preload);
+          }
+        } else {
+          video.setAttribute("data-ff-poster", item.image);
+        }
+      }
+      video.src = item.video;
       media.append(video);
     } else if (item.image) {
       if (showBlur) {
         var blurBg = el("img", "hero-slider__blur");
-        blurBg.src = item.image;
         blurBg.alt = "";
         blurBg.setAttribute("aria-hidden", "true");
-        blurBg.loading = index === 0 ? "eager" : "lazy";
+        slideImage(blurBg, item.image, index, "eager");
         media.append(blurBg);
       }
       var photo = el("img", "hero-slider__media-main");
-      photo.src = item.image;
       photo.alt = label;
       photo.width = 800;
       photo.height = 800;
-      photo.loading = index === 0 ? "eager" : "lazy";
+      slideImage(photo, item.image, index, "high");
       media.append(photo);
     } else if (item.model) {
       slide.dataset.model = item.model;
@@ -518,6 +544,7 @@
   function mountModel(slide) {
     if (!slide.dataset.model || slide.dataset.mounted) return;
     slide.dataset.mounted = "1";
+    Forma.ensureModelViewer();
     var viewer = document.createElement("model-viewer");
     viewer.setAttribute("src", slide.dataset.model);
     viewer.setAttribute("alt", slide.dataset.alt || "");
@@ -592,6 +619,8 @@
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var userPaused = reduced || !slider.autoplay;
     var hoverPaused = false;
+    var offscreen = false;
+    var sliderAlive = true;
 
     function paintPause() {
       pause.innerHTML = svg(userPaused ? "play" : "pause");
@@ -610,7 +639,7 @@
       slides.forEach(function (slide, i) {
         var video = slide.querySelector("video");
         if (!video) return;
-        if (i === current && !reduced) {
+        if (i === current && !reduced && !offscreen) {
           var playing = video.play();
           if (playing && playing.catch) playing.catch(function () {});
         } else {
@@ -624,6 +653,8 @@
     function show(index, dir) {
       var from = shown ? current : -1;
       current = (index + items.length) % items.length;
+      warmSlide(slides[current]);
+      if (from !== -1) warmSlide(slides[(current + 1) % items.length]);
       if (carPlan) {
         var step = dir || (current >= from ? 1 : -1);
         fxCat.carouselGo(root, slides, from, current, step);
@@ -656,10 +687,10 @@
       stop();
       var playing = !userPaused && !document.hidden && items.length > 1;
       root.classList.toggle("is-playing", playing);
-      root.classList.toggle("is-paused", hoverPaused);
+      root.classList.toggle("is-paused", hoverPaused || offscreen);
       frame.setAttribute("aria-live", playing ? "off" : "polite");
       restartProgress();
-      if (!playing || hoverPaused) return;
+      if (!playing || hoverPaused || offscreen) return;
       timer = setInterval(function () {
         show(current + 1, 1);
       }, interval);
@@ -670,6 +701,8 @@
       if (state) {
         stop();
         root.classList.add("is-paused");
+        warmSlide(slides[(current + 1) % items.length]);
+        warmSlide(slides[(current - 1 + items.length) % items.length]);
       } else {
         root.classList.remove("is-paused");
         start();
@@ -701,7 +734,29 @@
       if (hoverPaused) hold(false);
     }, options);
     document.addEventListener("visibilitychange", start, options);
+    root.addEventListener("touchstart", function () {
+      warmSlide(slides[(current + 1) % items.length]);
+      warmSlide(slides[(current - 1 + items.length) % items.length]);
+    }, { signal: listeners.signal, passive: true });
+    var viewObserver = null;
+    if ("IntersectionObserver" in window) {
+      viewObserver = new IntersectionObserver(function (entries) {
+        var next = !entries[entries.length - 1].isIntersecting;
+        if (next === offscreen) return;
+        offscreen = next;
+        start();
+        syncVideos();
+      }, { rootMargin: "80px 0px" });
+      viewObserver.observe(root);
+    }
+    if (items.length > 1) {
+      Forma.afterImageSettled(slides[0].querySelector("img.hero-slider__media-main, img"), function () {
+        if (sliderAlive) warmSlide(slides[(current + 1) % items.length]);
+      });
+    }
     teardownSlider = function () {
+      sliderAlive = false;
+      if (viewObserver) viewObserver.disconnect();
       listeners.abort();
       stop();
       slides.forEach(function (slide) {
@@ -845,6 +900,26 @@
   };
 
   var lastCollectionsKey = "";
+  var COL_RATIO_KEY = "ff-col-ratios";
+
+  function readColRatios() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(COL_RATIO_KEY) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function rememberColRatio(url, ratio) {
+    var map = readColRatios();
+    if (map[url] === ratio) return;
+    delete map[url];
+    map[url] = ratio;
+    var keys = Object.keys(map);
+    while (keys.length > 60) delete map[keys.shift()];
+    try { localStorage.setItem(COL_RATIO_KEY, JSON.stringify(map)); } catch (e) {}
+  }
 
   function initCollections(products, settings) {
     var root = document.querySelector("#collections-grid");
@@ -890,6 +965,7 @@
     if (colKey === lastCollectionsKey && root.children.length > 0) return;
     lastCollectionsKey = colKey;
 
+    root.querySelectorAll(".col-card").forEach(Forma.unwatchOffscreen);
     root.replaceChildren();
     if (!list.length) {
       root.append(el("li", "text-mute", "Коллекции пока не добавлены."));
@@ -934,19 +1010,27 @@
         ? "col-card__media relative w-full shrink-0 overflow-hidden"
         : "col-card__media relative w-full shrink-0 overflow-hidden bg-night/80";
       var media = el("div", mediaCls);
-      media.style.aspectRatio = isAutoAspect ? "auto" : aspect;
+      var knownRatio = isAutoAspect && coverUrl ? readColRatios()[coverUrl] : "";
+      media.style.aspectRatio = isAutoAspect ? (/^\d+ \/ \d+$/.test(knownRatio) ? knownRatio : "4 / 3") : aspect;
 
       if (coverUrl) {
         var img = el("img", "col-card__img");
-        img.src = coverUrl;
         img.alt = col.title || "";
-        img.loading = "lazy";
+        if (isAutoAspect) {
+          img.addEventListener("load", function () {
+            if (!img.naturalWidth || !img.naturalHeight) return;
+            var ratio = img.naturalWidth + " / " + img.naturalHeight;
+            media.style.aspectRatio = ratio;
+            rememberColRatio(coverUrl, ratio);
+          });
+        }
+        Forma.setImageSource(img, coverUrl, { priority: "lazy" });
         var cssPos = COL_POSITIONS[pos] || COL_POSITIONS.center;
         var resolvedFit = (fit === "natural") ? "contain" : fit;
         img.style.setProperty("--col-zoom", String(zoom / 100));
         img.style.transformOrigin = cssPos;
         img.style.width = "100%";
-        img.style.height = isAutoAspect ? "auto" : "100%";
+        img.style.height = "100%";
         img.style.display = "block";
         img.style.objectFit = resolvedFit;
         img.style.objectPosition = cssPos;
@@ -977,6 +1061,7 @@
       item.style.setProperty("--col-span-m", String(Math.min(span, colsMobile)));
       item.append(link);
       root.append(item);
+      Forma.watchOffscreen(link);
     });
   }
 
@@ -1064,7 +1149,7 @@
     showcaseState.settings = settings;
     var cfg = (settings && settings.homeShowcase) || {};
     var picked = pickShowcaseProducts(products, cfg);
-    var key = picked.map(function (p) { return p.id; }).join("|");
+    var key = (heroHasImage ? "h|" : "c|") + picked.map(function (p) { return p.id; }).join("|");
     if (key === lastShowcaseKey && grid.children.length > 0) return;
     lastShowcaseKey = key;
 
@@ -1076,9 +1161,15 @@
       grid.append(empty);
       return;
     }
+    var gridTop = grid.getBoundingClientRect().top;
+    var aboveFold = gridTop < (window.innerHeight || 800);
+    var eagerCount = aboveFold ? Forma.firstScreenCount(grid) : 0;
+    var keyIndex = heroHasImage ? -1 : 0;
     picked.forEach(function (product, index) {
       grid.append(Forma.createProductCard(product, index, headingLevel, {
-        isNew: Forma.isNewProduct(product)
+        isNew: Forma.isNewProduct(product),
+        eagerCount: eagerCount,
+        keyIndex: keyIndex
       }));
     });
   }
@@ -1098,17 +1189,18 @@
   var cachedInitial = typeof Forma.getCachedProducts === "function" ? Forma.getCachedProducts() : null;
   var productsReady = Forma.loadProducts().catch(function () { return cachedInitial; });
   var sliderKey = "";
+  var heroHasImage = false;
 
   function paintSlider(products, slider, carousel, hero, effects) {
     var heroMedia = hero && hero.media && hero.media.source === "custom" && hero.media.imageUrl ? hero.media : null;
-    var key = JSON.stringify([slider, carousel, heroMedia, heroMotion(effects), effects && effects.lowPowerMode]);
+    var items = heroMedia
+      ? [{ type: "custom", image: heroMedia.imageUrl, name: "", title: "" }]
+      : slideItems(products || [], slider);
+    var key = JSON.stringify([slider, carousel, heroMedia, heroMotion(effects), effects && effects.lowPowerMode, items]);
     if (key === sliderKey) return;
     sliderKey = key;
-    if (heroMedia) {
-      initSlider([{ type: "custom", image: heroMedia.imageUrl, name: "", title: "" }], slider, carousel, effects);
-      return;
-    }
-    initSlider(slideItems(products || [], slider), slider, carousel, effects);
+    heroHasImage = Boolean(items[0] && items[0].image);
+    initSlider(items, slider, carousel, effects);
   }
 
   function paintHomeCta(homeCta) {
@@ -1158,6 +1250,8 @@
     paintHomeCta(settings.homeCta);
     if (cachedInitial) {
       paintCount(cachedInitial, settings.hero);
+      paintSlider(cachedInitial, settings.slider, settings.carousel, settings.hero, settings.effects);
+      document.documentElement.classList.remove("ff-hero-pending");
       initHomeShowcase(cachedInitial, settings);
       initCollections(cachedInitial, settings);
     }

@@ -107,7 +107,8 @@
     var heroSection = document.querySelector("section.hero");
     var isCatalogPage = Boolean(document.querySelector("section#catalog.hero")) && !document.querySelector("#hero-bg");
     if (heroSection && !document.querySelector("#hero-bg")) {
-      window.FormaSettings.load().then(function (settings) {
+      window.FormaSettings.load().then(function (result) {
+        var settings = result && result.settings ? result.settings : result;
         var catBg = isCatalogPage ? (settings && settings.catalogBackground) : null;
         if (isCatalogPage && catBg) {
           applyCatalogBackground(catBg);
@@ -125,7 +126,8 @@
         heroSection.classList.toggle("hero--no-glow", !glowOn);
         window.FFHeroAtmosphere.mount(heroSection, {
           effect: bg.overlayEffect || "none",
-          intensity: bg.overlayIntensity != null ? bg.overlayIntensity : 65
+          intensity: bg.overlayIntensity != null ? bg.overlayIntensity : 65,
+          viewportHeight: isCatalogPage
         });
       });
     }

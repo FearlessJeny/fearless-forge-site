@@ -63,6 +63,12 @@
     return false;
   }
 
+  function setScrollRestoration(mode) {
+    if ("scrollRestoration" in history) {
+      try { history.scrollRestoration = mode; } catch (e) {}
+    }
+  }
+
   var params = new URLSearchParams(location.search);
   var hasRestoreParam = params.get("restore") === "1";
   var pendingReturn = null;
@@ -70,6 +76,7 @@
     var savedReturn = readSavedReturn();
     if (savedReturn && (hasRestoreParam || isBackForwardNav())) {
       pendingReturn = savedReturn;
+      setScrollRestoration("manual");
     } else if (savedReturn) {
       clearSavedReturn();
     }
@@ -537,6 +544,12 @@
     });
 
     box.setAttribute("aria-hidden", "false");
+    if (restoring && !box.classList.contains("is-open")) {
+      box.classList.add("is-instant", "is-open");
+      void box.offsetHeight;
+      box.classList.remove("is-instant");
+      return;
+    }
     box.classList.add("is-open");
   }
 
@@ -568,6 +581,7 @@
   }
 
   var lastGridKey = "";
+  var restoring = Boolean(pendingReturn);
 
   function paintGrid() {
     var list = products
@@ -592,9 +606,28 @@
       grid.setAttribute("data-ff-view", viewMode);
       if (typeof Forma.cleanupCards === "function") Forma.cleanupCards(grid);
       grid.replaceChildren();
+      var eagerFrom = 0;
+      var eagerCount = Forma.firstScreenCount(grid);
+      var keyIndex = 0;
+      if (pendingReturn && pendingReturn.productId) {
+        var savedIndex = -1;
+        for (var s = 0; s < list.length; s++) {
+          if (String(list[s].product.id) === String(pendingReturn.productId)) { savedIndex = s; break; }
+        }
+        if (savedIndex !== -1) {
+          var cols = Forma.gridColumns(grid);
+          var row = Math.floor(savedIndex / cols);
+          eagerFrom = Math.max(0, (row - 1) * cols);
+          eagerCount = cols * 3;
+          keyIndex = savedIndex;
+        }
+      }
       list.forEach(function (entry, index) {
         grid.append(Forma.createProductCard(entry.product, index, headingLevel, {
-          isNew: Forma.isNewProduct(entry.product)
+          isNew: Forma.isNewProduct(entry.product),
+          eagerFrom: eagerFrom,
+          eagerCount: eagerCount,
+          keyIndex: keyIndex
         }));
       });
       if (!list.length) grid.append(emptyState());
@@ -712,25 +745,68 @@
     return null;
   }
 
+  var restoreSession = null;
+  var RESTORE_INPUTS = ["wheel", "touchstart", "pointerdown", "keydown"];
+
   function restoreScrollPosition(saved, finalize) {
     if (!isCatalogPage || !saved) return;
-    requestAnimationFrame(function () {
-      var targetY = typeof saved.scrollY === "number" && saved.scrollY >= 0 ? saved.scrollY : 0;
-      window.scrollTo(0, targetY);
+    if (restoreSession && restoreSession.saved === saved) {
+      if (finalize) restoreSession.finalize();
+      else restoreSession.apply();
+      return;
+    }
+    if (restoreSession) restoreSession.stop();
+    setScrollRestoration("manual");
+
+    var targetY = typeof saved.scrollY === "number" && saved.scrollY >= 0 ? saved.scrollY : 0;
+    var timers = [];
+    var stopped = false;
+    var finalized = false;
+
+    function apply() {
+      if (stopped) return;
+      var current = window.scrollY || window.pageYOffset || 0;
       var card = findCardByProductId(saved.productId);
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var nextY = targetY;
       if (card) {
         var rect = card.getBoundingClientRect();
-        var vh = window.innerHeight || document.documentElement.clientHeight || 0;
-        var visible = rect.bottom > 0 && rect.top < vh;
-        if (!visible) {
-          card.scrollIntoView({ block: "center", behavior: "auto" });
+        var top = rect.top + current;
+        var bottom = rect.bottom + current;
+        if (!(bottom > targetY && top < targetY + vh)) {
+          nextY = Math.max(0, Math.round(top - (vh - rect.height) / 2));
         }
       }
-      if (finalize) {
-        pendingReturn = null;
-        clearSavedReturn();
-      }
-    });
+      if (Math.abs(current - nextY) > 1) window.scrollTo(0, nextY);
+    }
+
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      timers.forEach(clearTimeout);
+      RESTORE_INPUTS.forEach(function (evt) { window.removeEventListener(evt, stop, true); });
+      pendingReturn = null;
+      restoring = false;
+      restoreSession = null;
+      clearSavedReturn();
+      setScrollRestoration("auto");
+    }
+
+    function finish() {
+      if (stopped || finalized) return;
+      finalized = true;
+      apply();
+      requestAnimationFrame(apply);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(apply);
+      [100, 250, 450, 650].forEach(function (delay) { timers.push(setTimeout(apply, delay)); });
+      timers.push(setTimeout(function () { apply(); stop(); }, 800));
+    }
+
+    RESTORE_INPUTS.forEach(function (evt) { window.addEventListener(evt, stop, { capture: true, passive: true }); });
+    restoreSession = { saved: saved, apply: apply, stop: stop, finalize: finish };
+    apply();
+    requestAnimationFrame(apply);
+    if (finalize) finish();
   }
 
   if (isCatalogPage) {
@@ -762,23 +838,31 @@
     ? FormaSettings.load().then(function (res) { return res && res.settings ? res.settings : null; }).catch(function () { return null; })
     : Promise.resolve(null);
 
+  function applyCatalogSettings(settings) {
+    collections = (settings && Array.isArray(settings.collections)) ? settings.collections : [];
+    if (settings && settings.catalog) {
+      catalogConfig = settings.catalog;
+    } else if (window.FormaSettings && FormaSettings.normalizeCatalog) {
+      catalogConfig = FormaSettings.normalizeCatalog(null);
+    }
+  }
+
   var cachedInitial = typeof Forma.getCachedProducts === "function" ? Forma.getCachedProducts() : null;
   if (cachedInitial && cachedInitial.length) {
-    products = cachedInitial;
-    loaded = true;
-    paint();
-    if (pendingReturn) restoreScrollPosition(pendingReturn, false);
+    settingsPromise.then(function (settings) {
+      if (loaded) return;
+      applyCatalogSettings(settings);
+      products = cachedInitial;
+      loaded = true;
+      paint();
+      if (pendingReturn) restoreScrollPosition(pendingReturn, false);
+    });
   }
 
   Promise.all([Forma.loadProducts(), settingsPromise])
     .then(function (values) {
       products = values[0];
-      collections = (values[1] && Array.isArray(values[1].collections)) ? values[1].collections : [];
-      if (values[1] && values[1].catalog) {
-        catalogConfig = values[1].catalog;
-      } else if (window.FormaSettings && FormaSettings.normalizeCatalog) {
-        catalogConfig = FormaSettings.normalizeCatalog(null);
-      }
+      applyCatalogSettings(values[1]);
       loaded = true;
       paint();
       if (pendingReturn) {
@@ -788,6 +872,19 @@
       }
     })
     .catch(function () {
-      if (!loaded && count) count.textContent = "Каталог не загрузился. Откройте сайт через локальный адрес или GitHub Pages.";
+      if (pendingReturn) {
+        if (loaded) restoreScrollPosition(pendingReturn, true);
+        else {
+          pendingReturn = null;
+          restoring = false;
+          clearSavedReturn();
+          setScrollRestoration("auto");
+        }
+      }
+      if (!loaded) {
+        grid.style.minHeight = "0";
+        if (filters) filters.hidden = true;
+        if (count) count.textContent = "Каталог не загрузился. Откройте сайт через локальный адрес или GitHub Pages.";
+      }
     });
 })();

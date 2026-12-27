@@ -586,6 +586,7 @@
         if (winterSnowState.raf) cancelAnimationFrame(winterSnowState.raf);
         if (winterSnowState.onVis) document.removeEventListener("visibilitychange", winterSnowState.onVis);
         if (winterSnowState.onResize) window.removeEventListener("resize", winterSnowState.onResize);
+        if (winterSnowState.resizeTimer) clearTimeout(winterSnowState.resizeTimer);
         if (winterSnowState.canvas && winterSnowState.canvas.parentNode) {
           winterSnowState.canvas.parentNode.removeChild(winterSnowState.canvas);
         }
@@ -633,7 +634,9 @@
         var w = Math.max(1, window.innerWidth || 1);
         var h = Math.max(1, window.innerHeight || 1);
         var dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-        st.w = w; st.h = h;
+        // Mobile address-bar show/hide only nudges the height; keep the current flakes.
+        if (st.flakes.length && w === st.w && dpr === st.dpr && Math.abs(h - st.h) < 160) return;
+        st.w = w; st.h = h; st.dpr = dpr;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -677,7 +680,15 @@
         if (document.hidden) { if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; } }
         else start();
       };
-      st.onResize = resize;
+      st.onResize = function () {
+        clearTimeout(st.resizeTimer);
+        st.resizeTimer = setTimeout(function () {
+          if (winterSnowState !== st) return;
+          var prevW = st.w, prevH = st.h, prevDpr = st.dpr;
+          resize();
+          if ((prevW !== st.w || prevH !== st.h || prevDpr !== st.dpr) && !st.raf && !document.hidden) draw(0, 0);
+        }, 180);
+      };
       document.addEventListener("visibilitychange", st.onVis);
       window.addEventListener("resize", st.onResize);
       winterSnowState = st;
@@ -1751,12 +1762,21 @@
     localStorage.removeItem(DRAFT_KEY);
   }
 
+  var sharedSettingsUsed = false;
+
   function loadPublished() {
     // GitHub Pages CDN caches JSON for ~10 min regardless of cache: "no-store"; a unique query bypasses it.
-    return fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" }).then(function (response) {
-      if (!response.ok) throw new Error("Нет data/settings.json");
-      return response.json();
-    }).then(normalize);
+    var request;
+    if (!sharedSettingsUsed && window.Forma && typeof window.Forma.fetchRawSettings === "function") {
+      sharedSettingsUsed = true;
+      request = window.Forma.fetchRawSettings().then(clone);
+    } else {
+      request = fetch("data/settings.json?t=" + Date.now(), { cache: "no-store" }).then(function (response) {
+        if (!response.ok) throw new Error("Нет data/settings.json");
+        return response.json();
+      });
+    }
+    return request.then(normalize);
   }
 
   var latestSettings = null;
