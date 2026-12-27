@@ -72,8 +72,8 @@
       "showGlow": true,
       "starsEnabled": false,
       "purpleGlow": true,
-      "overlayEffect": "none",
-      "overlayIntensity": 77
+      "overlayEffect": "rain",
+      "overlayIntensity": 38
     }
   },
   "slider": {
