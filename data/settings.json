@@ -80,7 +80,19 @@
     "mode": "new",
     "count": 4,
     "selected": [],
-    "slides": [],
+    "slides": [
+      {
+        "badge": "Акция",
+        "title": "Новый баннер",
+        "caption": "",
+        "button": "Открыть",
+        "linkType": "url",
+        "linkValue": "https://veyvo.co/il",
+        "image": "",
+        "video": "",
+        "newTab": false
+      }
+    ],
     "autoplay": true,
     "interval": 3
   },
@@ -549,11 +561,11 @@
   },
   "carousel": {
     "shape": "rounded",
-    "radiusPx": 91,
-    "sizePct": 100,
-    "sizeDesktopPct": 100,
-    "sizeMobilePct": 100,
-    "borderWidthPx": 0,
+    "radiusPx": 32,
+    "sizePct": 97,
+    "sizeDesktopPct": 97,
+    "sizeMobilePct": 75,
+    "borderWidthPx": 3,
     "borderColor": "#a855f7",
     "glowSizePx": 0,
     "glowColor": "#a855f7",
@@ -566,8 +578,8 @@
     "mediaScale": 100,
     "mediaOffsetX": 0,
     "mediaOffsetY": 0,
-    "showPrice": false,
-    "showFilename": false,
+    "showPrice": true,
+    "showFilename": true,
     "showBadge": true
   },
   "theme": {
